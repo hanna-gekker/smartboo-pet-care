@@ -500,7 +500,7 @@ Data: `PetRecord` gains `said` (the owner's words to Boo), `question` and `answe
 
 ## 35. Quick add (Nov 29, 2026)
 
-No new component: `QuickAdd` in `ui.tsx` is a wrapping row of **Chips** with `role="button"` — Weight · Note · Reminder · Vaccine · Expense. An action chip is filled (`accent/primary-subtle`, `accent/on-subtle` label, no edge), so it doesn't read as an outlined filter chip; with a leading plus icon in the Pet folder (under the header), and `plain` (no icons) inside Today's Boo card under an "Add by hand" caption (Nov 30, 2026). A tap opens that by-hand form in the Boo sheet (`openBoo('hand', '', { what, petId })`).
+No new component: `QuickAdd` in `ui.tsx` is a wrapping row of **Chips** with `role="button"` — Weight · Note · Reminder · Vaccine · Expense. An action chip is filled (`accent/primary-subtle`, `accent/on-subtle` label, no edge), so it doesn't read as an outlined filter chip; with a leading plus icon in the Pet folder (under the header), and `plain` inside Today's Boo card under an "Add by hand" caption: no icons, and `tone="card"` — a white `surface/card` pill with the `border/card` edge, like the field above it, because the filled chip melted into the card's tint (Nov 30, 2026). A tap opens that by-hand form in the Boo sheet (`openBoo('hand', '', { what, petId })`).
 
 ## 36. Boo reacts (Nov 29, 2026)
 
@@ -519,3 +519,12 @@ Chosen from two rough layouts in chat ("Records feed" vs "Papers shelf"); no Fig
 ## 38. Text field · multiline (Nov 30, 2026)
 
 **Text field** gets `multiline`: the same field as a four-line text area (no resize handle), for Care notes in Edit pet. Same label, states and tokens as the one-line field.
+
+## 39. Contrast and touch-target pass (Nov 30, 2026)
+
+Measured on nine screens and the Boo sheet, form and task sheet, light and dark: every text at least 4.5:1 (3:1 for large), every tap target at least 44 × 44. Fixed in this pass:
+- Boo sheet, the highlighted **Talk** tile: its label is `accent/on-subtle` (5.4:1 on `accent/primary-subtle`); `accent/primary` there was 4.1:1.
+- Boo sheet, the typing field's placeholder on `surface/subtle`: `text/secondary`; `text/tertiary` was 4.2:1 in dark.
+- **Segmented control**: a 52 track with 4 inside, so each segment is 44 high (it was 38).
+- **Text link** (e.g. Edit in a nav bar): at least 44 wide as well as high.
+- **Chip** gets `tone` for action chips: `filled` or `card` (see §35).
