@@ -192,6 +192,18 @@ export function PetFolder() {
         </Card>
       )}
 
+      {/* Care notes: what someone looking after the pet needs to know (it goes into the Pet sitter record) */}
+      <SectionTitle action={<TextLink onClick={() => navigate(`/pets/${pet.id}/edit`)}>Edit</TextLink>}>Care notes</SectionTitle>
+      <Card className="p-24">
+        {pet.careNotes ? (
+          <p className="text-body whitespace-pre-line text-text-primary">{pet.careNotes}</p>
+        ) : (
+          <button type="button" onClick={() => navigate(`/pets/${pet.id}/edit`)} className="press -m-8 min-h-control-44 rounded-16 p-8 text-body font-medium text-accent-primary">
+            Add
+          </button>
+        )}
+      </Card>
+
       {/* History */}
       <div ref={historyRef} className="scroll-mt-16">
         <SectionTitle action={allRecords.length > 0 && <TextLink onClick={() => setSearching((v) => !v)}>Search</TextLink>}>History</SectionTitle>

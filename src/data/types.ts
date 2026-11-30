@@ -28,6 +28,8 @@ export type Pet = {
   /** lb / kg for larger pets, g / oz for small ones. */
   weightUnit: WeightUnit
   allergies: string[]
+  /** What someone looking after the pet needs to know: food, walks, habits. Free text, written by the owner. */
+  careNotes?: string
   microchip?: string
   insurance?: string
   vet?: Vet
