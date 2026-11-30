@@ -3,6 +3,7 @@
 
 import type { ReactNode } from 'react'
 import { useNavigate } from 'react-router'
+import { Icon, type IconName } from './Icon'
 import { IconButton } from './IconButton'
 import type { ShowState } from './showState'
 
@@ -70,34 +71,58 @@ export function StackScreen({
 }
 
 /** Figma "Filter chip": a pill in a swipeable row. Selected = F2 (Nov 25): accent/primary-subtle with a 1.5px
- *  accent/primary edge inside and an accent/on-subtle label. A tab (filters) or a radio (one answer). */
+ *  accent/primary edge inside and an accent/on-subtle label. A tab (filters), a radio (one answer), or a plain
+ *  action (`role="button"`, with an optional leading icon: the quick-add row). */
 export function Chip({
   children,
   active,
   onClick,
   role = 'tab',
+  icon,
   disabled,
   'data-state': state,
 }: {
   children: ReactNode
   active?: boolean
   onClick: () => void
-  role?: 'tab' | 'radio'
+  role?: 'tab' | 'radio' | 'button'
+  icon?: IconName
   disabled?: boolean
   'data-state'?: ShowState
 }) {
   return (
     <button
       type="button"
-      role={role}
+      role={role === 'button' ? undefined : role}
       aria-selected={role === 'tab' ? active : undefined}
       aria-checked={role === 'radio' ? Boolean(active) : undefined}
       onClick={onClick}
       disabled={disabled}
       data-state={state}
-      className={`press min-h-control-44 shrink-0 rounded-full px-16 text-body-s font-regular disabled:opacity-40 ${active ? 'bg-accent-primary-subtle text-accent-on-subtle ring-[1.5px] ring-inset ring-accent-primary active:bg-accent-primary-soft data-[state=pressed]:bg-accent-primary-soft' : 'bg-surface-card text-text-primary ring-1 ring-inset ring-border-control active:bg-surface-subtle data-[state=pressed]:bg-surface-subtle'}`}
+      className={`press flex min-h-control-44 shrink-0 items-center gap-4 rounded-full px-16 text-body-s font-regular disabled:opacity-40 ${active ? 'bg-accent-primary-subtle text-accent-on-subtle ring-[1.5px] ring-inset ring-accent-primary active:bg-accent-primary-soft data-[state=pressed]:bg-accent-primary-soft' : 'bg-surface-card text-text-primary ring-1 ring-inset ring-border-control active:bg-surface-subtle data-[state=pressed]:bg-surface-subtle'}`}
     >
+      {icon && <Icon name={icon} size={16} className="shrink-0 text-accent-primary" />}
       {children}
     </button>
+  )
+}
+
+/** Quick add: a swipeable row of chips that open the by-hand forms in one tap (Today, Pet folder). */
+export function QuickAdd({ onAdd }: { onAdd: (what: 'weight' | 'note' | 'reminder' | 'vaccine') => void }) {
+  return (
+    <div aria-label="Add by hand" role="group" className="swipe-row -mx-16 -my-4 flex gap-8 px-16 py-4">
+      {(
+        [
+          ['weight', 'Weight'],
+          ['note', 'Note'],
+          ['reminder', 'Reminder'],
+          ['vaccine', 'Vaccine'],
+        ] as const
+      ).map(([what, label]) => (
+        <Chip key={what} role="button" icon="plus" onClick={() => onAdd(what)}>
+          {label}
+        </Chip>
+      ))}
+    </div>
   )
 }
