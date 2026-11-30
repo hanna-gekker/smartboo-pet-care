@@ -505,3 +505,13 @@ No new component: `QuickAdd` in `ui.tsx` is a swipeable row of **Chips** with `r
 ## 36. Boo reacts (Nov 29, 2026)
 
 No new component. **Tab bar** gets `cheer` (a number that changes when something was just saved): the Boo button hops once (`.boo-hop`, 520 ms; off with Reduce Motion) and shows the `happy` pose for about 1.6 s. Today's "All good." card shows the mini Boo (48, `happy`) instead of the check when tasks were checked off today. Birthdays on Today use **Boo hint** (`pose="happy"`) and a **List row** with the pet's photo in its flower frame.
+
+## 37. Paper tile and the Papers tab (Nov 30, 2026)
+
+Chosen from two rough layouts in chat ("Records feed" vs "Papers shelf"); no Figma frame yet.
+
+| Component | File | What it is |
+|---|---|---|
+| **Paper tile** *(new)* | `PaperTile.tsx` | One vet paper on the Papers shelf. A 4:3 window with the kept photo (cropped from its top, where the clinic's header is) or a 24 file icon on `surface/subtle`; radius 16, a 1px `border/card` edge inside. Under it the title (Body S Strong, one line) and a grey line (Caption), e.g. "Rocky · May 6". A real button; the whole tile is the tap area. Props: `title` · `meta` · `picture` · `onOpen`. |
+
+**Tab bar**: Today · Papers · Pets. Papers uses the `file-text` icon in both states (there is no filled one yet; the selected tab is marked by its pill). The overdue dot moved to Today.

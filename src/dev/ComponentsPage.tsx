@@ -366,7 +366,7 @@ function Board({ theme }: { theme: 'light' | 'dark' }) {
           <TabBar key={active ?? 'none'} active={active} onBoo={() => {}} docked={false} />
         ))}
         <TabBar active="today" overdue onBoo={() => {}} docked={false} />
-        <TabBar active="schedule" overdue onBoo={() => {}} docked={false} />
+        <TabBar active="papers" overdue onBoo={() => {}} docked={false} />
         <TabBar active="today" onBoo={() => {}} docked={false} data-state="pressed" />
         <TabBar active="today" onBoo={() => {}} docked={false} data-state="focus" />
       </Section>

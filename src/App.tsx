@@ -13,6 +13,7 @@ import { taskState } from './lib/tasks'
 import { PetFolder } from './screens/PetFolder'
 import { AddPet } from './screens/AddPet'
 import { PetForm } from './screens/PetForm'
+import { Papers } from './screens/Papers'
 import { PetList } from './screens/PetList'
 import { Schedule } from './screens/Schedule'
 import { Settings } from './screens/Settings'
@@ -34,7 +35,9 @@ const NO_TAB_BAR = ['/welcome', '/pets/new', '/share', '/settings/profile', '/se
 /** The tab that is open for a path, if any (Settings has none). */
 function tabFor(pathname: string): Tab | undefined {
   if (pathname === '/') return 'today'
-  if (pathname.startsWith('/schedule')) return 'schedule'
+  // Schedule opens from Today and stays under its tab
+  if (pathname.startsWith('/schedule')) return 'today'
+  if (pathname.startsWith('/papers')) return 'papers'
   if (pathname.startsWith('/pets')) return 'pets'
 }
 
@@ -45,7 +48,7 @@ function Shell() {
   const { pathname } = useLocation()
   const hasPets = useApp((s) => s.pets.length > 0)
   const openBoo = useUi((s) => s.openBoo)
-  // A dot on Schedule while anything is overdue
+  // A dot on Today while anything is overdue
   const overdue = useApp((s) => s.tasks.some((x) => taskState(x) === 'waiting'))
   // Boo hops when something was saved or done (not when something was deleted, skipped or stopped)
   const cheer = useUi((s) => (s.toast && GOOD_NEWS.test(s.toast.text) ? s.toast.id : undefined))
@@ -94,6 +97,7 @@ const router = createBrowserRouter([
       { path: '/welcome', element: <Welcome /> },
       { path: '/', element: <Today /> },
       { path: '/schedule', element: <Schedule /> },
+      { path: '/papers', element: <Papers /> },
       { path: '/pets', element: <PetList /> },
       { path: '/pets/new', element: <AddPet /> },
       { path: '/pets/:id', element: <PetFolder /> },

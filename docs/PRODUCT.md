@@ -116,10 +116,11 @@ Same sheet as a Boo answer: what you gave Boo (a small thumbnail of the paper, o
 
 ## Screens in the first version
 
-Tab bar: a floating capsule with **Today · Schedule · Pets**, and **Boo** to the right of it. Boo carries a small accent "+" badge: this is where things are added. The Pets screen is titled "Pets", like its tab ("Your pack" is the block on Today) — decided Nov 30. Settings: icon in the top-right corner of Today.
+Tab bar: a floating capsule with **Today · Papers · Pets**, and **Boo** to the right of it (decided Nov 30: the two reasons people keep the app are "put the paper somewhere safe" and "show it right now", so papers get a tab; Schedule, which is rarely opened on its own, moved under Today). Boo carries a small accent "+" badge: this is where things are added. The Pets screen is titled "Pets", like its tab ("Your pack" is the block on Today) — decided Nov 30. Settings: icon in the top-right corner of Today.
 
 1. **Welcome** — Boo on a calm glow; a white card "Everything about your pets, in one place." / "Just hand it to Boo."; one field "Tell me about your pet…" with camera and mic inside; a secondary "Add your pet"; a quiet link "Try with sample pets" (fills the app with a sample household to look around); at the bottom "Boo keeps your pet's records. It isn't a vet."
 2. **Today** — what's due soon:
+   - header: the logo, then a calendar button (opens Schedule) and Settings; the red "overdue" dot sits on the Today tab;
    - Boo card with a text field, mic and camera;
    - **Next up** — the single most urgent item with actions [Done] / [Book vet];
    - **Coming up** — the next few items (vaccines, med courses, lab rechecks, insurance deadlines), overdue on top, with "See schedule"; daily chores only if the owner set them up. Works like a checklist: a task done today stays in place, checked and crossed out;
@@ -127,7 +128,8 @@ Tab bar: a floating capsule with **Today · Schedule · Pets**, and **Boo** to t
    - a pet's birthday (a real date of birth, not one worked out from an age): on the day a Boo card on top, "Rocky turns 8 today"; in the week before, a quiet row "Rocky’s birthday · turns 8 in 4 days";
    - Boo reacts to good news (decided Nov 29): the Boo button in the tab bar hops and looks happy for a moment when something was saved or checked off (not on a delete, skip or stop); with Reduce Motion he only changes his face. When everything for today is checked off, the "All good." card shows a happy Boo in place of the check. No guilt, no streaks;
    - empty day: "All good. Next: Bordetella in 5 months." + one Boo hint about a gap ("I don't know Milo's shots yet. Snap his last vet paper?"); "Not now" hides it for a week.
-3. **Schedule** — a calendar on top and the selected day below:
+3. **Papers** — the shelf of vet papers for every pet: a caption ("5 papers"), the title, a camera button (Snap a vet paper); chips **All pets** and each pet with papers; a two-column grid of tiles, newest first — the paper's picture (or a file icon for a PDF or a paper from before originals were kept), its title and "Rocky · May 6"; a tap opens the paper's record with the paper itself, Share and Delete. Under the grid: **Share records**. Empty: Boo, "Just hand it to Boo." and Snap a vet paper.
+3a. **Schedule** — opens from Today (the calendar button in the header, and "See schedule"); Back returns to Today, and the Today tab stays selected. A calendar on top and the selected day below:
    - Week / Month switch; Week is a strip of day tiles, Month a compact 7-column grid: short tiles with a dot under the date instead of photos (accent when something is planned, rose when something is overdue), so the selected day's list shows under the calendar (decided Nov 30). A tile shows the date and up to two pet photos of that day (or one photo and "+N"); today has the date in a blue circle;
    - the selected day's title, e.g. "Wednesday, Nov 4", with a **Today** link when another day is selected and a **+** that adds a reminder on that day;
    - **To do** ("{done} of {total} done"): that day's tasks, overdue first, in rose, with just when they were due ("{Pet} · 8 AM", or "{Pet} · Tue 12 PM" on a past day), then open ones, then done ones (checked and crossed out). Tapping a task's circle checks it in place; tap again to undo;

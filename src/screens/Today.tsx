@@ -90,7 +90,10 @@ export function Today() {
       <header>
         <div className="flex h-control-44 items-center justify-between">
           <Logo />
-          <IconButton variant="secondary" icon="settings" label="Settings" onClick={() => navigate('/settings')} className="-mr-2" />
+          <div className="-mr-2 flex gap-8">
+            <IconButton variant="secondary" icon="calendar" label="Schedule" onClick={() => navigate('/schedule')} />
+            <IconButton variant="secondary" icon="settings" label="Settings" onClick={() => navigate('/settings')} />
+          </div>
         </div>
         <div className="flex flex-col gap-8 pt-24 pb-16">
           <p className="text-body-s text-text-secondary">{formatDay(t, { weekday: 'long', month: 'short', day: 'numeric' })}</p>

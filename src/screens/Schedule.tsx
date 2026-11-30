@@ -6,7 +6,6 @@ import { Button } from '../components/Button'
 import { Calendar } from '../components/Calendar'
 import { IconButton } from '../components/IconButton'
 import { ListRow } from '../components/ListRow'
-import { Logo } from '../components/Logo'
 import { SegmentedControl } from '../components/SegmentedControl'
 import { TaskRow } from '../components/TaskRow'
 import { TextLink } from '../components/ui'
@@ -86,7 +85,8 @@ export function Schedule() {
       {/* Header: the same as Today (the month over the title only when Schedule is empty) */}
       <header>
         <div className="flex h-control-44 items-center justify-between">
-          <Logo />
+          {/* Schedule opens from Today: Back in place of the logo */}
+          <IconButton icon="chevron-left" label="Back" onClick={() => navigate('/')} className="-ml-2" />
           <IconButton variant="secondary" icon="settings" label="Settings" onClick={() => navigate('/settings')} className="-mr-2" />
         </div>
         <div className="flex flex-col gap-8 pt-24 pb-24">
