@@ -109,7 +109,7 @@ Same sheet as a Boo answer: what you gave Boo (a small thumbnail of the paper, o
 
 Tab bar: a floating capsule with **Today · Schedule · Pets**, and **Boo** to the right of it. Settings: icon in the top-right corner of Today.
 
-1. **Welcome** — Boo on a calm glow; a white card "Everything about your pets, in one place." / "Just hand it to Boo."; one field "Tell me about your pet…" with camera and mic inside; a secondary "Add your pet"; at the bottom "Boo keeps your pet's records. It isn't a vet."
+1. **Welcome** — Boo on a calm glow; a white card "Everything about your pets, in one place." / "Just hand it to Boo."; one field "Tell me about your pet…" with camera and mic inside; a secondary "Add your pet"; a quiet link "Try with sample pets" (fills the app with a sample household to look around); at the bottom "Boo keeps your pet's records. It isn't a vet."
 2. **Today** — what's due soon:
    - Boo card with a text field, mic and camera;
    - **Next up** — the single most urgent item with actions [Done] / [Book vet];
