@@ -43,6 +43,50 @@ export async function clearData(): Promise<void> {
   } catch {
     // Nothing to delete.
   }
+  try {
+    await Filesystem.rmdir({ path: PAPERS, directory: Directory.Data, recursive: true })
+  } catch {
+    // No papers kept.
+  }
+}
+
+// The vet papers themselves (the photo, made smaller, or the PDF) are kept as files next to the data,
+// smartboo/papers/<name>, so the data file stays small. A document points to its file by name.
+const PAPERS = 'smartboo/papers'
+
+export async function savePaperFile(name: string, base64: string): Promise<boolean> {
+  try {
+    await Filesystem.writeFile({ path: `${PAPERS}/${name}`, data: base64, directory: Directory.Data, recursive: true })
+    return true
+  } catch (error) {
+    console.error('SmartBoo: could not keep the paper', error)
+    return false
+  }
+}
+
+/** The paper as base64, or null when it isn't there (an older document, or the file could not be kept). */
+export async function readPaperFile(name: string): Promise<string | null> {
+  try {
+    const { data } = await Filesystem.readFile({ path: `${PAPERS}/${name}`, directory: Directory.Data })
+    if (typeof data === 'string') return data
+    return await new Promise((resolve) => {
+      const reader = new FileReader()
+      reader.onload = () => resolve(String(reader.result).split(',')[1] ?? null)
+      reader.onerror = () => resolve(null)
+      reader.readAsDataURL(data)
+    })
+  } catch {
+    return null
+  }
+}
+
+/** Where the paper is on the phone (for the share sheet / Quick Look). */
+export async function paperFileUri(name: string): Promise<string | null> {
+  try {
+    return (await Filesystem.getUri({ path: `${PAPERS}/${name}`, directory: Directory.Data })).uri
+  } catch {
+    return null
+  }
 }
 
 async function writeFile(json: string): Promise<boolean> {

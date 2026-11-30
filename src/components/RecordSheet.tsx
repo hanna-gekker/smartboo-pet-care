@@ -31,6 +31,8 @@ export type RecordSheetProps = {
   answers?: string[]
   onAnswer?: (answers: string[]) => void
   details?: string
+  /** The paper itself, on a document's own record: the photo, or a row that opens the PDF */
+  paper?: { picture?: string; pdf?: { title: string; onOpen: () => void } }
   /** The vet paper this record came from */
   source?: { title: string; subtitle?: string; onOpen: () => void }
   onShare?: () => void
@@ -41,7 +43,7 @@ export type RecordSheetProps = {
   onDelete: () => void
 }
 
-export function RecordSheet({ icon, kind, title, pet, when, said, saidWhen, question, choices, answers = [], onAnswer, details, source, onShare, onEdit, action, onDelete }: RecordSheetProps) {
+export function RecordSheet({ icon, kind, title, pet, when, said, saidWhen, question, choices, answers = [], onAnswer, details, paper, source, onShare, onEdit, action, onDelete }: RecordSheetProps) {
   return (
     <div className="flex flex-col gap-24 pt-8 pb-24">
       <div className="flex items-center gap-12">
@@ -81,6 +83,17 @@ export function RecordSheet({ icon, kind, title, pet, when, said, saidWhen, ques
       {details && (
         <Block label="Details">
           <p className="text-body text-text-primary">{details}</p>
+        </Block>
+      )}
+
+      {paper && (paper.picture || paper.pdf) && (
+        <Block label="Vet paper">
+          {paper.picture && <img src={paper.picture} alt="" className="w-full rounded-16 ring-1 ring-inset ring-border-card" />}
+          {paper.pdf && (
+            <div className="-mx-24">
+              <ListRow icon="file-text" title={paper.pdf.title} subtitle="PDF" trailing="chevron" onClick={paper.pdf.onOpen} />
+            </div>
+          )}
         </Block>
       )}
 
