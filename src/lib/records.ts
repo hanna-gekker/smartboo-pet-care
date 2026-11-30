@@ -11,6 +11,7 @@ export const recordIcon: Record<RecordType, IconName> = {
   weight: 'weight',
   document: 'file-text',
   note: 'sparkle-ai',
+  expense: 'bag',
 }
 
 /** The small accent line over a record's title in its sheet. */
@@ -21,6 +22,7 @@ export const recordKind: Record<RecordType, string> = {
   weight: 'Weight',
   document: 'Document',
   note: 'Note',
+  expense: 'Expense',
 }
 
 /** The last thing filed for a pet, for the "last" line under its name: "3 weeks ago · Vet visit",

@@ -118,7 +118,7 @@ export function sampleData(): AppData {
       { id: 'r4', petId: 'rocky', type: 'health', date: d(-26), time: '08:40', title: 'Threw up after breakfast', detail: 'once, eating fine', said: 'Rocky threw up after breakfast. Just once, he’s eating fine.', question: 'Just once? Is Rocky eating normally?', answers: ['Once', 'Eating fine'] },
       { id: 'r5', petId: 'rocky', type: 'health', date: d(-28), title: 'Vet visit · ear infection', detail: 'Dr. Lee · Apoquel 16 mg for 30 days', documentId: 'doc-rocky-2' },
       { id: 'r6', medId: 'm1', petId: 'rocky', type: 'meds', date: d(-11), title: 'Started Apoquel 16 mg', detail: 'daily for 30 days', documentId: 'doc-rocky-2' },
-      { id: 'r7', petId: 'rocky', type: 'document', date: d(-28), title: 'Invoice · $148.00', documentId: 'doc-rocky-2' },
+      { id: 'r7', petId: 'rocky', type: 'document', date: d(-28), title: 'Invoice · $148.00', amount: 148, documentId: 'doc-rocky-2' },
       { id: 'r8', petId: 'rocky', type: 'vaccine', date: spring, title: 'Vaccines · Bordetella, Leptospirosis', documentId: 'doc-rocky-3' },
       { id: 'r9', petId: 'rocky', type: 'document', date: spring, title: 'Vaccine certificate', documentId: 'doc-rocky-3' },
       { id: 'r10', petId: 'milo', type: 'weight', date: addMonths(t, -2), title: 'Weight', value: 11.2 },

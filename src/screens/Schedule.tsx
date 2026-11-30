@@ -13,6 +13,7 @@ import { petById, useApp } from '../data/useApp'
 import { useUi } from '../data/useUi'
 import type { Pet, PetRecord, Task } from '../data/types'
 import { addDays, addMonths, formatDay, formatTime, fromDay, relative, today } from '../lib/dates'
+import { formatUsd } from '../lib/money'
 import { rowDetail, taskMeta, taskState } from '../lib/tasks'
 import { RecordDetail } from './RecordDetail'
 import { TaskDetail } from './TaskDetail'
@@ -77,7 +78,7 @@ export function Schedule() {
       const change = diff === undefined ? '' : diff === 0 ? 'same as last time' : `${diff > 0 ? '+' : '−'}${Math.abs(diff)} ${pet.weightUnit} since ${formatDay(prev.date)}`
       return { title: `${pet.name} weighs ${r.value} ${pet.weightUnit}`, subtitle: [time, change].filter(Boolean).join(' · ') }
     }
-    return { title: r.title, subtitle: [time, r.detail].filter(Boolean).join(' · ') }
+    return { title: r.title, subtitle: [time, r.type === 'expense' && r.amount !== undefined ? formatUsd(r.amount) : r.detail].filter(Boolean).join(' · ') }
   }
 
   return (

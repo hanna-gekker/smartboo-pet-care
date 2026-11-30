@@ -96,7 +96,7 @@ export function buildRecord(set: SetKey, petIds: string[], data: AppData): Share
                 {
                   title: 'History',
                   lines: data.records
-                    .filter((r) => r.petId === p.id && r.type !== 'weight')
+                    .filter((r) => r.petId === p.id && r.type !== 'weight' && r.type !== 'expense')
                     .sort((a, b) => b.date.localeCompare(a.date))
                     .slice(0, 12)
                     .map((r) => ({ text: `${long(r.date)} — ${r.title}${r.detail ? ` · ${r.detail}` : ''}` })),

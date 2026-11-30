@@ -13,6 +13,7 @@ import { canListen, listen } from '../lib/speech'
 import { BOO_ERRORS, BooPaperError, type BooErrorCase } from '../lib/booErrors'
 import { askPermission, openAppSettings, spanLabel, syncReminders } from '../lib/reminders'
 import { addDays, ageShort, formatDay, nowTime, today } from '../lib/dates'
+import { parseUsd } from '../lib/money'
 import { keepPaper, paperFileName } from '../lib/papers'
 import { PET_PHOTO_SIDE, shrinkPhoto } from '../lib/photo'
 import { carePresets, speciesLabel } from '../lib/species'
@@ -695,7 +696,8 @@ function PaperReview({ paper, onConfirm }: { paper: ParsedPaper; onConfirm: (sav
         return { petId, petName: pet.name, documentId, isNew: false }
       }
       const records: PetRecord[] = [
-        { id: newId('rec'), petId, type: 'document', date: paper.date, title: paper.title, detail: [paper.clinic, paper.amount].filter(Boolean).join(' · '), documentId },
+        // The total is filed once, with the first pet on the paper (it is one sum; splitting it would be made up)
+        { id: newId('rec'), petId, type: 'document', date: paper.date, title: paper.title, detail: [paper.clinic, paper.amount].filter(Boolean).join(' · '), documentId, ...(i === 0 && { amount: parseUsd(paper.amount) }) },
       ]
       if (vaccines.length)
         records.push({ id: newId('rec'), petId, type: 'vaccine', date: paper.date, title: `${form.vaccines.map((v) => shortVaccine(v.name)).join(', ')} given`, documentId })
@@ -1107,12 +1109,13 @@ function ReminderReview({ pet, result, said }: { pet: Pet; result: Extract<BooRe
   )
 }
 
-type HandKind = 'weight' | 'note' | 'vaccine' | 'reminder'
-const HAND_KINDS: { what: HandKind; label: string; icon: 'weight' | 'file-text' | 'syringe' | 'bell' }[] = [
+type HandKind = 'weight' | 'note' | 'vaccine' | 'reminder' | 'expense'
+const HAND_KINDS: { what: HandKind; label: string; icon: 'weight' | 'file-text' | 'syringe' | 'bell' | 'bag' }[] = [
   { what: 'weight', label: 'Weight', icon: 'weight' },
   { what: 'note', label: 'Note', icon: 'file-text' },
   { what: 'vaccine', label: 'Vaccine', icon: 'syringe' },
   { what: 'reminder', label: 'Reminder', icon: 'bell' },
+  { what: 'expense', label: 'Expense', icon: 'bag' },
 ]
 
 /** Add by hand: the pet (picked, never guessed), the few fields of that kind, Save. Saved like Boo saves it. */
@@ -1128,15 +1131,18 @@ function HandForm({ what }: { what: HandKind }) {
   const [time, setTime] = useState('')
   const [due, setDue] = useState('')
   const [repeat, setRepeat] = useState<Repeat | ''>('')
+  const [amount, setAmount] = useState('')
   const pet = petById(app.pets, petId)
   const value = parseFloat(weight.replace(',', '.'))
-  const ready = !!pet && !!date && (what === 'weight' ? value > 0 : title.trim() !== '')
+  const spent = parseFloat(amount.replace(',', '.'))
+  const ready = !!pet && !!date && (what === 'weight' ? value > 0 : title.trim() !== '') && (what !== 'expense' || spent > 0)
 
   const save = () => {
     if (!pet || !ready) return
     const before = useApp.getState()
     const name = title.trim()
     if (what === 'weight') app.addRecord({ id: newId('rec'), petId, type: 'weight', date, time: date === today() ? nowTime() : undefined, title: 'Weight', value })
+    else if (what === 'expense') app.addRecord({ id: newId('rec'), petId, type: 'expense', date, title: name, amount: Math.round(spent * 100) / 100 })
     else if (what === 'note') app.addRecord({ id: newId('rec'), petId, type: 'note', date, time: date === today() ? nowTime() : undefined, title: name })
     else if (what === 'vaccine') {
       // Like a vaccine from a paper: the vaccine, a line in History, and a reminder if the next one is still ahead
@@ -1198,6 +1204,11 @@ function HandForm({ what }: { what: HandKind }) {
           <div className="grid grid-cols-2 gap-8">
             <TextField label="Given" type="date" max={today()} value={date} onChange={(e) => setDate(e.target.value)} />
             <TextField label="Due" type="date" value={due} onChange={(e) => setDue(e.target.value)} />
+          </div>
+        ) : what === 'expense' ? (
+          <div className="grid grid-cols-2 gap-8">
+            <TextField label="Amount ($)" inputMode="decimal" value={amount} onChange={(e) => setAmount(e.target.value)} autoComplete="off" />
+            <TextField label="Date" type="date" max={today()} value={date} onChange={(e) => setDate(e.target.value)} />
           </div>
         ) : (
           <TextField label="Date" type="date" max={today()} trailingIcon="calendar" value={date} onChange={(e) => setDate(e.target.value)} />

@@ -108,7 +108,7 @@ export function Chip({
 }
 
 /** Quick add: a swipeable row of chips that open the by-hand forms in one tap (Today, Pet folder). */
-export function QuickAdd({ onAdd }: { onAdd: (what: 'weight' | 'note' | 'reminder' | 'vaccine') => void }) {
+export function QuickAdd({ onAdd }: { onAdd: (what: 'weight' | 'note' | 'reminder' | 'vaccine' | 'expense') => void }) {
   return (
     <div aria-label="Add by hand" role="group" className="swipe-row -mx-16 -my-4 flex gap-8 px-16 py-4">
       {(
@@ -117,6 +117,7 @@ export function QuickAdd({ onAdd }: { onAdd: (what: 'weight' | 'note' | 'reminde
           ['note', 'Note'],
           ['reminder', 'Reminder'],
           ['vaccine', 'Vaccine'],
+          ['expense', 'Expense'],
         ] as const
       ).map(([what, label]) => (
         <Chip key={what} role="button" icon="plus" onClick={() => onAdd(what)}>

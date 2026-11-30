@@ -33,7 +33,8 @@ export type Pet = {
   vet?: Vet
 }
 
-export type RecordType = 'health' | 'meds' | 'vaccine' | 'weight' | 'document' | 'note'
+/** `expense`: money spent on the pet, added by hand. A document (an invoice) can carry an amount too. */
+export type RecordType = 'health' | 'meds' | 'vaccine' | 'weight' | 'document' | 'note' | 'expense'
 
 export type PetRecord = {
   id: string
@@ -45,6 +46,8 @@ export type PetRecord = {
   title: string
   detail?: string
   value?: number // weight
+  /** Money spent, in US dollars: an expense added by hand, or the total on an invoice Boo read. */
+  amount?: number
   documentId?: string // a record extracted from a document links back to it
   /** What the owner told Boo, word for word (Talk or Type). Older records have none. */
   said?: string

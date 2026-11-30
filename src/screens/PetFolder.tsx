@@ -14,12 +14,14 @@ import { petById, useApp } from '../data/useApp'
 import { useUi } from '../data/useUi'
 import type { PetRecord, RecordType } from '../data/types'
 import { ageLong, daysBetween, formatDay, today } from '../lib/dates'
+import { formatUsd, spentInYear } from '../lib/money'
 import { petColor } from '../lib/petColors'
 import { currentVaccines, vaccineSummary } from '../lib/vaccines'
 import { recordIcon } from '../lib/records'
 import { RecordDetail } from './RecordDetail'
 import { getsVaccines, speciesLabel } from '../lib/species'
 
+// `expense` shows everything with an amount: invoices Boo read and expenses added by hand
 const filters: { key: 'all' | RecordType; label: string }[] = [
   { key: 'all', label: 'All' },
   { key: 'health', label: 'Health' },
@@ -27,6 +29,7 @@ const filters: { key: 'all' | RecordType; label: string }[] = [
   { key: 'vaccine', label: 'Vaccines' },
   { key: 'weight', label: 'Weight' },
   { key: 'document', label: 'Documents' },
+  { key: 'expense', label: 'Expenses' },
 ]
 
 
@@ -58,6 +61,7 @@ export function PetFolder() {
   const weights = records.filter((r) => r.petId === pet.id && r.type === 'weight' && r.value !== undefined).sort((a, b) => a.date.localeCompare(b.date))
   const lastWeight = weights.at(-1)
   const weightText = (v: number) => `${v} ${pet.weightUnit}`
+  const spent = spentInYear(records, pet.id, t.slice(0, 4))
   const claim = tasks.filter((x) => x.petId === pet.id && x.kind === 'insurance' && !x.doneAt && !x.skippedAt).sort((a, b) => a.date.localeCompare(b.date))[0]
   // Mark done on the Attention card: the overdue vaccine tasks (as Done on Today)
   const overdueVaxTasks = tasks.filter((x) => x.petId === pet.id && x.kind === 'vaccine' && !x.doneAt && !x.skippedAt && x.date < t)
@@ -76,7 +80,7 @@ export function PetFolder() {
 
   const history = records
     .filter((r) => r.petId === pet.id)
-    .filter((r) => filter === 'all' || r.type === filter)
+    .filter((r) => filter === 'all' || (filter === 'expense' ? r.amount !== undefined : r.type === filter))
     .filter((r) => !query || `${r.title} ${r.detail ?? ''}`.toLowerCase().includes(query.toLowerCase()))
     .sort((a, b) => b.date.localeCompare(a.date) || (b.time ?? '').localeCompare(a.time ?? ''))
 
@@ -169,6 +173,9 @@ export function PetFolder() {
             trailing="chevron"
             onClick={() => navigate(`/pets/${pet.id}/edit`)}
           />
+          {spent > 0 && (
+            <ListRow icon="bag" label="Spent this year" title={formatUsd(spent)} trailing="chevron" onClick={() => showHistory('expense')} />
+          )}
           {pet.vet && (
             <ListRow icon="stethoscope" label="Vet" title={pet.vet.name} subtitle={pet.vet.clinic} trailing={{ label: 'Call', icon: 'phone' }} href={`tel:${pet.vet.phone}`} />
           )}
@@ -306,7 +313,8 @@ function HistoryItem({ record, unit, clinic, before, onOpen }: { record: PetReco
       const diff = Math.round((record.value! - before.value!) * 10) / 10
       line = `${diff > 0 ? '+' : diff < 0 ? '−' : '±'}${Math.abs(diff)} ${unit} since ${formatDay(before.date, { month: 'short' })}`
     }
-  } else if (record.type === 'document') line = ['Document', clinic].filter(Boolean).join(' · ')
+  } else if (record.type === 'expense') line = record.amount !== undefined ? `Expense · ${formatUsd(record.amount)}` : 'Expense'
+  else if (record.type === 'document') line = ['Document', clinic, record.amount !== undefined && formatUsd(record.amount)].filter(Boolean).join(' · ')
   else if (!record.detail && record.documentId) line = [clinic, 'from vet paper'].filter(Boolean).join(' · ')
   else if (record.type === 'health' && !record.documentId && record.detail) line = `Health note · ${record.detail}`
   const sameYear = record.date.slice(0, 4) === today().slice(0, 4)
