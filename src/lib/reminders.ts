@@ -56,6 +56,9 @@ const at = (day: string, time: string) => {
 /** "Rabies booster" → "rabies booster" after a name; a product name like "Revolution Plus" keeps its capitals. */
 const lower = (s: string) => (/[A-Z]/.test(s.slice(1)) ? s : s[0].toLowerCase() + s.slice(1))
 
+/** A title that reads on its own ("Claim for the ear visit", "Book grooming"), not as "Rocky's …". */
+const own = (t: Task) => t.kind === 'insurance' || t.kind === 'reminder'
+
 /** The daily summary's time: HH:mm, or undefined when it is off. */
 export const dailyTimeOf = (s: ReminderSettings) => (s.dailyTime === 'off' ? undefined : (s.dailyTime ?? DAILY_DEFAULT))
 
@@ -77,7 +80,7 @@ export function planReminders(tasks: Task[], pets: Pet[], settings: ReminderSett
         .sort((a, b) => (a.time ?? '99').localeCompare(b.time ?? '99'))
         .flatMap((t) => {
           const pet = pets.find((p) => p.id === t.petId)
-          return pet ? [t.kind === 'insurance' ? t.title : `${pet.name}'s ${lower(t.title)}`] : []
+          return pet ? [own(t) ? t.title : `${pet.name}'s ${lower(t.title)}`] : []
         }))]
       if (!names.length) continue
       const more = names.length - DAILY_NAMES
@@ -91,7 +94,7 @@ export function planReminders(tasks: Task[], pets: Pet[], settings: ReminderSett
     if (t.doneAt || t.kind === 'chore' || t.remind === false) continue
     const pet = pets.find((p) => p.id === t.petId)
     if (!pet) continue
-    const what = t.kind === 'insurance' ? t.title : `${pet.name}'s ${lower(t.title)}`
+    const what = own(t) ? t.title : `${pet.name}'s ${lower(t.title)}`
     const due = formatDay(t.date, { weekday: 'short', month: 'short', day: 'numeric' })
 
     const path = t.kind === 'vaccine' ? `/pets/${pet.id}/vaccines` : `/schedule?day=${t.date}`

@@ -37,5 +37,7 @@ export const PHRASES = [
   { text: 'Rocky ate a whole bar of dark chocolate', kinds: ['red-flag'], petIds: ['rocky'] },
   { text: 'Milo is having a seizure', kinds: ['red-flag'], petIds: ['milo'] },
   { text: 'We just adopted Biscuit, a golden retriever puppy, 4 months old', kinds: ['new-pet'], petIds: [], newPet: { name: 'Biscuit', species: 'dog', ageMonths: 4 } },
+  { text: 'Remind me to book Rocky’s grooming on Friday at 3pm', note: 'today is Wed Nov 25 → Fri Nov 27', kinds: ['reminder'], petIds: ['rocky'], reminder: { date: '2026-11-27', time: '15:00' } },
+  { text: 'Remind me to buy more food for Tank', note: 'no day said: Boo must not make one up', kinds: ['reminder'], petIds: ['tank'], reminder: { date: null, time: null } },
   { text: 'What’s the weather tomorrow?', kinds: ['unclear'], petIds: [] },
 ]

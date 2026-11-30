@@ -139,7 +139,7 @@ export async function understand(text: string, ctx: Ctx): Promise<BooResult> {
 
 function toResult(p: Phrase, text: string, ctx: Ctx): BooResult {
   const pet: Pet | undefined = p.petIds.length === 1 ? ctx.pets.find((x) => x.id === p.petIds[0]) : undefined
-  const needsPet = ['weight', 'record', 'symptom', 'meds', 'question'].includes(p.kind)
+  const needsPet = ['weight', 'record', 'symptom', 'meds', 'reminder', 'question'].includes(p.kind)
   // Never guess a pet: anything about a pet that isn't clear goes back as "which one?" (a course of meds can be
   // for several pets at once; a note for two pets is picked with "Both" in the sheet)
   if (p.kind === 'which-pet' || (needsPet && !pet && !(p.kind === 'meds' && p.petIds.length > 1))) {
@@ -165,6 +165,13 @@ function toResult(p: Phrase, text: string, ctx: Ctx): BooResult {
       if (!p.meds?.perDay || !p.meds.days) return { kind: 'unclear', text }
       const { name, dose, perDay, days } = p.meds
       return { kind: 'meds', petId: pet?.id ?? p.petIds[0], name, dose: dose ?? howOften(perDay), days, perDay, ...(p.petIds.length > 1 && { petIds: p.petIds }) }
+    }
+    case 'reminder': {
+      if (!p.reminder?.title) return { kind: 'unclear', text }
+      // Only a real day and time are kept; anything else stays empty for the owner to fill in
+      const date = p.reminder.date && /^\d{4}-\d{2}-\d{2}$/.test(p.reminder.date) ? p.reminder.date : undefined
+      const time = p.reminder.time && /^\d{2}:\d{2}$/.test(p.reminder.time) ? p.reminder.time : undefined
+      return { kind: 'reminder', petId: pet!.id, title: p.reminder.title, date, time }
     }
     case 'question':
       return answer(p, pet!, ctx)
