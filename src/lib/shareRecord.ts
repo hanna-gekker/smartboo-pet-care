@@ -18,7 +18,10 @@ export const SETS: { key: SetKey; icon: 'home' | 'stethoscope' | 'shield-alert';
 
 export type RecordLine = { text: string; warn?: boolean }
 export type RecordSection = { title?: string; lines: RecordLine[] }
-export type ShareRecord = { title: string; date: string; pets: { heading: string; sections: RecordSection[] }[]; contacts: RecordSection }
+/** A vet paper kept on the phone that goes with the record: a photo becomes a page of the PDF, a PDF is sent
+ *  along as its own file. */
+export type SharePaper = { fileName: string; title: string; detail: string }
+export type ShareRecord = { title: string; date: string; pets: { heading: string; sections: RecordSection[] }[]; contacts: RecordSection; papers: SharePaper[] }
 
 const long = (day: string) => formatDay(day, { month: 'short', day: 'numeric', year: 'numeric' })
 
@@ -33,7 +36,25 @@ export function petLine(pet: Pet, data: Pick<AppData, 'vaccines'>): { text: stri
 export function buildRecord(set: SetKey, petIds: string[], data: AppData): ShareRecord {
   const t = today()
   const pets = petIds.map((id) => data.pets.find((p) => p.id === id)).filter((p): p is Pet => !!p)
+  // The papers themselves: boarding gets the ones the current vaccines came from (the proof they ask for), a new
+  // vet gets every kept paper, an emergency record none. A paper for two pets is sent once.
+  const paperIds = new Set(
+    set === 'emergency'
+      ? []
+      : set === 'boarding'
+        ? pets.flatMap((p) => currentVaccines(data.vaccines, p.id).map((v) => v.documentId))
+        : data.documents.filter((d) => pets.some((p) => p.id === d.petId)).map((d) => d.id),
+  )
+  const papers = [
+    ...new Map(
+      data.documents
+        .filter((d) => paperIds.has(d.id) && d.fileName)
+        .sort((a, b) => b.date.localeCompare(a.date))
+        .map((d) => [d.fileName!, { fileName: d.fileName!, title: d.title, detail: [d.clinic, long(d.date)].filter(Boolean).join(' · ') }]),
+    ).values(),
+  ]
   return {
+    papers,
     title: SETS.find((s) => s.key === set)!.record,
     date: long(t),
     pets: pets.map((p) => {

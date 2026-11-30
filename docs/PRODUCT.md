@@ -144,7 +144,7 @@ Tab bar: a floating capsule with **Today · Schedule · Pets**, and **Boo** to t
 6. **Share** — from the pet folder (that pet is already picked, so step 2 is skipped; Back from the preview opens it), via Boo ("send Rocky's shots to the boarding"), or from the menu on Today:
    1. pick a set: 🏨 Boarding & groomer (vaccines, vet, owner contacts) · 🩺 New vet (everything) · 🚨 Emergency (current meds, allergies, symptoms from the last 2 weeks, vet, weight);
    2. pick one or more pets;
-   3. PDF preview → the iOS share sheet.
+   3. PDF preview → the iOS share sheet. The papers themselves go with it (decided Nov 30): Boarding & groomer gets the papers the current vaccines came from (the proof they ask for), New vet gets every kept paper, Emergency none. A paper kept as a photo becomes a page of the PDF under its title; one kept as a PDF is sent along as its own file. The preview lists them under **Vet papers**. Only papers read since the app started keeping originals have a file.
 
 ## Not now
 

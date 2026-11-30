@@ -158,6 +158,17 @@ export function Share() {
                 ))}
               </div>
             ))}
+            {/* The papers that go with it: photos become pages of the PDF, PDFs are sent along as files */}
+            {record.papers.length > 0 && (
+              <div className="flex flex-col gap-2">
+                <p className="text-body font-medium text-text-primary">Vet papers</p>
+                {record.papers.map((p) => (
+                  <p key={p.fileName} className="text-text-secondary">
+                    {[p.title, p.detail].filter(Boolean).join(' · ')}
+                  </p>
+                ))}
+              </div>
+            )}
             {record.contacts.lines.length > 0 && (
               <div className="flex flex-col gap-2">
                 <p className="text-body font-medium text-text-primary">{record.contacts.title}</p>
