@@ -69,6 +69,18 @@ export function relative(day: string, from = today()): string {
   return `in ${Math.round(n / 30)} months`
 }
 
+/** How long ago: "today", "yesterday", "5 days ago", "3 weeks ago", "5 months ago", "2 years ago". */
+export function ago(day: string, from = today()): string {
+  const n = daysBetween(day, from)
+  if (n <= 0) return 'today'
+  if (n === 1) return 'yesterday'
+  if (n < 14) return `${n} days ago`
+  if (n < 60) return `${Math.round(n / 7)} weeks ago`
+  if (n < 365) return `${Math.round(n / 30)} months ago`
+  const years = Math.floor(n / 365)
+  return `${years} year${years === 1 ? '' : 's'} ago`
+}
+
 export function age(birthDate?: string): string {
   if (!birthDate) return ''
   const months = Math.floor(daysBetween(birthDate, today()) / 30.44)
