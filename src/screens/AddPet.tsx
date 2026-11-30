@@ -1,10 +1,10 @@
 import { useRef, useState } from 'react'
 import { useNavigate } from 'react-router'
-import { BooHint } from '../components/BooHint'
 import { Button } from '../components/Button'
 import { Card } from '../components/Card'
 import { Checkbox } from '../components/Checkbox'
 import { ColorSwatches } from '../components/ColorSwatches'
+import { PackCard, type PackStat } from '../components/PackCard'
 import { PetAvatar } from '../components/PetAvatar'
 import { SpeciesTile } from '../components/SpeciesTile'
 import { StepBar } from '../components/StepBar'
@@ -15,8 +15,9 @@ import { useUi } from '../data/useUi'
 import type { Pet, PetColor, Species, WeightUnit } from '../data/types'
 import { addMonths, ageLong, nowTime, today } from '../lib/dates'
 import { pickPetColor, SPECIES_COLOR } from '../lib/petColors'
+import { sharePackCard } from '../lib/packCard'
 import { petPhoto } from '../lib/photo'
-import { getsVaccines, POPULAR_BREEDS, SPECIES, speciesLabel } from '../lib/species'
+import { POPULAR_BREEDS, SPECIES, speciesLabel } from '../lib/species'
 import { getsWeighed, weightUnits } from '../lib/weight'
 
 type Step = 'species' | 'photo' | 'name' | 'breed' | 'birthday' | 'weight' | 'done'
@@ -49,7 +50,7 @@ export function AddPet() {
   const [unit, setUnit] = useState<WeightUnit>('lb')
   const [saved, setSaved] = useState<Pet>()
   const [savedWeight, setSavedWeight] = useState(0)
-  const [hint, setHint] = useState(true)
+  const [sharing, setSharing] = useState(false)
   const [cutout, setCutout] = useState(false)
   const [cutting, setCutting] = useState(false)
   const photoInput = useRef<HTMLInputElement>(null)
@@ -104,66 +105,43 @@ export function AddPet() {
   const back = () => (index > 0 ? setStep(flow[index - 1]) : navigate(-1))
   const finish = () => navigate(isFirst ? '/' : `/pets/${saved!.id}`, { replace: true })
 
-  // Step 6: the pet's card and, for species that get vaccines, Boo asks for the last vet paper
+  // The last step: Welcome to the pack — the pet's Pack card, to share or keep (decided Nov 30)
   if (step === 'done' && saved) {
-    const stats = [
-      saved.breed && { value: saved.breed, label: saved.species === 'fish' ? 'Type' : 'Breed' },
-      saved.birthDate && { value: ageLong(saved.birthDate), label: 'Age' },
-      savedWeight > 0 && { value: `${savedWeight} ${saved.weightUnit}`, label: 'Weight' },
-    ].filter(Boolean) as { value: string; label: string }[]
+    const subtitle = [speciesLabel(saved.species), saved.breed].filter(Boolean).join(' · ')
+    const place = pets.findIndex((p) => p.id === saved.id) + 1 || pets.length
+    const stats: PackStat[] = [
+      ...(saved.birthDate ? [{ value: ageLong(saved.birthDate), label: 'Age' }] : []),
+      ...(savedWeight > 0 ? [{ value: `${savedWeight} ${saved.weightUnit}`, label: 'Weight' }] : []),
+      { value: `No. ${place}`, label: 'In the pack' },
+    ]
+    const share = async () => {
+      if (sharing) return
+      setSharing(true)
+      try {
+        await sharePackCard(saved, subtitle, stats)
+      } finally {
+        setSharing(false)
+      }
+    }
     return (
       <StackScreen
         title="Add your pet"
         back={false}
         withTabBar={false}
         footer={
-          <Button full size="large" onClick={finish}>
-            Done
-          </Button>
+          <div className="flex flex-col gap-12">
+            <Button full size="large" variant="secondary" icon="share" loading={sharing} onClick={share}>
+              Share card
+            </Button>
+            <Button full size="large" onClick={finish}>
+              Done
+            </Button>
+          </div>
         }
       >
-        <div className="mt-16 flex flex-col gap-16">
-          <Card className="p-24">
-            <div className="flex flex-col items-center gap-16 text-center">
-              <PetAvatar pet={saved} size="card" petals={saved.color} />
-              <div className="flex flex-col gap-8">
-                <h2 className="font-display text-title font-medium">{saved.name} is all set</h2>
-                <p className="text-body-s text-text-secondary">{speciesLabel(saved.species)}</p>
-              </div>
-              {stats.length > 0 && (
-                <dl className="flex w-full items-center justify-center">
-                  {stats.map((s, i) => (
-                    <div key={s.label} className={`flex min-w-0 flex-1 flex-col gap-2 px-8 ${i > 0 ? 'border-l border-border-card' : ''}`}>
-                      <dd className="truncate text-body font-medium text-text-primary">{s.value}</dd>
-                      <dt className="order-last text-caption text-text-secondary">{s.label}</dt>
-                    </div>
-                  ))}
-                </dl>
-              )}
-            </div>
-          </Card>
-          {hint && getsVaccines(saved.species) && (
-            <BooHint
-              pose="happy"
-              actions={
-                <>
-                  <Button
-                    onClick={() => {
-                      finish()
-                      openBoo('snap')
-                    }}
-                  >
-                    Snap a vet paper
-                  </Button>
-                  <Button variant="ghost" onClick={() => setHint(false)}>
-                    Not now
-                  </Button>
-                </>
-              }
-            >
-              I don’t know {saved.name}’s shots yet. Snap the last vet paper?
-            </BooHint>
-          )}
+        <div className="flex flex-col items-center gap-24 pt-24 pb-24">
+          <h2 className="text-center font-display text-title font-medium text-balance">Welcome to the pack, {saved.name}!</h2>
+          <PackCard pet={saved} subtitle={subtitle} stats={stats} animated />
         </div>
       </StackScreen>
     )

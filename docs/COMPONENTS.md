@@ -536,3 +536,13 @@ Figma: page "✏️ Drafts" → section "Add pet · photo, welcome, passport · 
 - A cut-out photo (a PNG with a see-through background, made by `petPhoto` in `src/lib/photo.ts`) sits on the pet's frame colour inside the flower; a plain photo fills the circle as before.
 - The cut-out itself is a small native plugin, `PhotoCutout` (`ios/App/App/PhotoCutout.swift`, Apple Vision, iOS 17+), registered in `AppViewController`. On older iOS, in the simulator and on the web it returns nothing and the plain photo is used.
 - The same `petPhoto` is used in Edit pet and in Boo's photo step.
+
+## 41. Pack card (Nov 30, 2026)
+
+Figma: page "✏️ Drafts" → section "Add pet · photo, welcome, passport · draft · 2026-11-30", frames "W2 · Pack card" (light, dark, no photo). Chosen by Anna after Dribbble research (collectible cards, badges); replaces W1 and the Pet passport draft.
+
+| Component | File | Props | Notes |
+|---|---|---|---|
+| **Pack card** *(new)* | `PackCard.tsx` | `pet` · `subtitle` (species · breed) · `stats` (`{ value, label }[]`, up to three) · `animated` (the arrival motion) | A 310 card (radius 24) with a gradient from `pet/<colour>` to `pet/<colour>-deep`, a soft white shine band and four sparkles (`pet/animal`). A cut-out photo pops 40 over the card's top edge, behind the info panel; a plain photo fills the card's top (radius 24 at the top); no photo → the species drawing (`PetPlaceholder`). Info panel: `surface/card`, radius 16, the name (SB/Display), the subtitle (SB/Body S, `text/secondary`) and the stats (value SB/Body Strong, label SB/Caption). Boo (mini, wave, 64) at the bottom-left corner. All of it is decorative except the text; the card reads "{Name}'s pack card". Motion (`.pack-in`, `.pack-pop`, `.pack-shine`): rises and turns in (600 ms), the pet pops up (450 ms, 250 ms later), the shine crosses once; none with Reduce Motion |
+
+`lib/packCard.ts` draws the same card on a canvas (2×) for **Share card**: a PNG through the iOS share sheet (a download in a desktop browser), with "Made with SmartBoo" under the card.
