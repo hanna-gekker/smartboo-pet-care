@@ -13,6 +13,7 @@ import { canListen, listen } from '../lib/speech'
 import { BOO_ERRORS, BooPaperError, type BooErrorCase } from '../lib/booErrors'
 import { askPermission, openAppSettings, spanLabel, syncReminders } from '../lib/reminders'
 import { addDays, ageShort, formatDay, nowTime, today } from '../lib/dates'
+import { keepPaper, paperFileName } from '../lib/papers'
 import { PET_PHOTO_SIDE, shrinkPhoto } from '../lib/photo'
 import { speciesLabel } from '../lib/species'
 import { convertWeight, weightUnits } from '../lib/weight'
@@ -351,12 +352,11 @@ function StepView({ step, setStep, text, setText, sendNow }: { step: Step; setSt
       return (
         <PaperReview
           paper={step.paper}
-          onConfirm={(saved) => {
+          onConfirm={(saved, ahead) => {
             navigator.vibrate?.(10)
             // The photo question is for the first new pet (or the first pet); reminders only if a vaccine is still ahead
             const first = saved.find((x) => x.isNew) ?? saved[0]
             const next = { petId: first.petId, petName: first.petName }
-            const ahead = step.paper.pets.some((p) => p.vaccines.some((v) => v.due && v.due >= today()))
             setStep(ahead ? { name: 'remind', documents: saved, ...next } : { name: 'photo', ...next })
           }}
         />
@@ -658,22 +658,33 @@ function NewPetReview({ found, onConfirm }: { found: Extract<BooResult, { kind: 
 type SavedPet = { petId: string; petName: string; documentId: string; isNew: boolean }
 
 /** Review card for a paper: every pet on it with its vaccines and medicines, uncertain fields highlighted, "Looks right". */
-function PaperReview({ paper, onConfirm }: { paper: ParsedPaper; onConfirm: (saved: SavedPet[]) => void }) {
+function PaperReview({ paper, onConfirm }: { paper: ParsedPaper; onConfirm: (saved: SavedPet[], ahead: boolean) => void }) {
   const app = useApp()
-  const [forms, setForms] = useState(paper.pets.map((p) => ({ name: p.name, breed: p.breed, birthDate: p.birthDate })))
+  // Everything Boo read can be corrected before it is saved. `same`: the answer to "Is this the same Rocky?"
+  const [forms, setForms] = useState(paper.pets.map((p) => ({ name: p.name, species: p.species, breed: p.breed, birthDate: p.birthDate, vaccines: p.vaccines, same: undefined as boolean | undefined })))
   const edit = (i: number, patch: Partial<(typeof forms)[number]>) => setForms((fs) => fs.map((f, j) => (j === i ? { ...f, ...patch } : f)))
   const existingOf = (name: string) => app.pets.find((p) => p.name.toLowerCase() === name.trim().toLowerCase())
+  /** A pet with this name is already here: true — the same pet, false — a new one, undefined — Boo has to ask.
+   *  The same name and species is taken as the same pet unless the owner says otherwise. */
+  const sameOf = (form: (typeof forms)[number]) => {
+    const match = existingOf(form.name)
+    return match ? (form.same ?? (match.species === form.species ? true : undefined)) : false
+  }
+  const editVaccine = (i: number, j: number, patch: Partial<{ given: string; due: string }>) => edit(i, { vaccines: forms[i].vaccines.map((v, k) => (k === j ? { ...v, ...patch } : v)) })
+  // The paper itself is kept under the first document's name
+  const file = useUi.getState().paperFile
 
   const confirm = () => {
+    let fileName: string | undefined
     const saved = paper.pets.map((found, i): SavedPet => {
       const form = forms[i]
-      const existing = existingOf(form.name)
+      const existing = sameOf(form) ? existingOf(form.name) : undefined
       const petId = existing?.id ?? newId('pet')
-      const pet: Pet = existing ?? { id: petId, name: form.name.trim(), species: found.species, breed: form.breed, birthDate: form.birthDate, weightUnit: weightUnits(found.species)[0], allergies: [] }
+      const pet: Pet = existing ?? { id: petId, name: form.name.trim(), species: form.species, breed: form.breed, birthDate: form.birthDate, weightUnit: weightUnits(form.species)[0], allergies: [] }
       // The same paper snapped twice: nothing is filed again, only a vaccine the folder doesn't have yet
       const same = existing && app.documents.find((d) => d.petId === petId && d.title === paper.title && d.date === paper.date && (d.clinic ?? '') === (paper.clinic ?? ''))
       const documentId = same?.id ?? newId('doc')
-      const vaccines: Vaccine[] = found.vaccines
+      const vaccines: Vaccine[] = form.vaccines
         .filter((v) => !app.vaccines.some((x) => x.petId === petId && x.documentId && x.name === v.name && x.given === v.given))
         .map((v) => ({ id: newId('vax'), petId, documentId, ...v }))
       if (same) {
@@ -684,7 +695,7 @@ function PaperReview({ paper, onConfirm }: { paper: ParsedPaper; onConfirm: (sav
         { id: newId('rec'), petId, type: 'document', date: paper.date, title: paper.title, detail: [paper.clinic, paper.amount].filter(Boolean).join(' · '), documentId },
       ]
       if (vaccines.length)
-        records.push({ id: newId('rec'), petId, type: 'vaccine', date: paper.date, title: `${found.vaccines.map((v) => shortVaccine(v.name)).join(', ')} given`, documentId })
+        records.push({ id: newId('rec'), petId, type: 'vaccine', date: paper.date, title: `${form.vaccines.map((v) => shortVaccine(v.name)).join(', ')} given`, documentId })
       const clinic = found.meds.filter((m) => m.where === 'clinic')
       if (clinic.length)
         records.push({ id: newId('rec'), petId, type: 'meds', date: paper.date, title: `Given at the clinic: ${clinic.map((m) => m.name).join(', ')}`, documentId })
@@ -708,11 +719,13 @@ function PaperReview({ paper, onConfirm }: { paper: ParsedPaper; onConfirm: (sav
           ])
         } else records.push({ id: newId('rec'), petId, type: 'meds', date: paper.date, title: m.name, detail: medLine(m) || undefined, documentId })
       }
-      app.addPaper({ pet, isNewPet: !existing, document: { id: documentId, petId, title: paper.title, clinic: paper.clinic, date: paper.date }, vaccines, records })
+      fileName ??= file && paperFileName(documentId, file)
+      app.addPaper({ pet, isNewPet: !existing, document: { id: documentId, petId, title: paper.title, clinic: paper.clinic, date: paper.date, fileName }, vaccines, records })
       for (const c of courses) app.addMed(...c)
       return { petId, petName: pet.name, documentId, isNew: !existing }
     })
-    onConfirm(saved)
+    if (file && fileName) void keepPaper(fileName, file)
+    onConfirm(saved, forms.some((f) => f.vaccines.some((v) => v.due && v.due >= today())))
   }
 
   return (
@@ -729,44 +742,55 @@ function PaperReview({ paper, onConfirm }: { paper: ParsedPaper; onConfirm: (sav
       )}
 
       {paper.pets.map((found, i) => {
-        const existing = existingOf(forms[i].name)
+        const match = existingOf(forms[i].name)
+        const same = sameOf(forms[i])
         const home = found.meds.filter((m) => m.where !== 'clinic')
         const clinic = found.meds.filter((m) => m.where === 'clinic')
         return (
           <section key={i} aria-label={forms[i].name || undefined} className={i > 0 ? 'mt-24 border-t border-border-card pt-16' : ''}>
-            {existing ? (
-              <p className="mt-16 rounded-16 bg-accent-primary-subtle p-12 text-body-s text-accent-primary">This goes into {existing.name}’s folder.</p>
+            {match ? (
+              <div className="mt-16 flex flex-col gap-8 rounded-16 bg-accent-primary-subtle p-12">
+                <p className="text-body-s font-medium text-accent-primary">Is this the same {match.name}?</p>
+                <div role="radiogroup" aria-label={`Is this the same ${match.name}?`} className="flex flex-wrap gap-8">
+                  <Chip role="radio" active={same === true} onClick={() => edit(i, { same: true })}>
+                    Yes
+                  </Chip>
+                  <Chip role="radio" active={same === false} onClick={() => edit(i, { same: false })}>
+                    No, a new pet
+                  </Chip>
+                </div>
+                {same === true && <p className="text-body-s text-accent-primary">This goes into {match.name}’s folder.</p>}
+              </div>
             ) : (
               <p className="mt-16 text-body-s text-text-secondary">New pet — I’ll create a folder.</p>
             )}
 
             <div className="mt-12 grid grid-cols-2 gap-8">
               <TextField label="Name" value={forms[i].name} onChange={(e) => edit(i, { name: e.target.value })} />
-              <TextField label="Species" value={found.species} readOnly />
+              <TextField
+                label="Species"
+                value={forms[i].species}
+                onChange={(e: ChangeEvent<HTMLSelectElement>) => edit(i, { species: e.target.value as Species })}
+                options={SPECIES.map((s) => ({ value: s, label: speciesLabel(s) }))}
+              />
               <TextField label="Breed" value={forms[i].breed} onChange={(e) => edit(i, { breed: e.target.value })} />
               <TextField label="Born" type="date" max={today()} value={forms[i].birthDate} onChange={(e) => edit(i, { birthDate: e.target.value })} needsCheck={found.unsure.includes('birthDate')} />
             </div>
 
-            {found.vaccines.length > 0 && (
+            {forms[i].vaccines.length > 0 && (
               <Card variant="list" className="mt-12 overflow-hidden">
-                <table className="w-full text-body-s">
-                  <thead className="text-caption font-medium text-text-secondary">
-                    <tr>
-                      <th className="px-16 pt-12 pb-4 text-left font-medium">Vaccine</th>
-                      <th className="pt-12 pb-4 text-right font-medium">Given</th>
-                      <th className="px-16 pt-12 pb-4 text-right font-medium">Due</th>
-                    </tr>
-                  </thead>
-                  <tbody>
-                    {found.vaccines.map((v, j) => (
-                      <tr key={j} className="border-t border-surface-subtle">
-                        <td className="px-16 py-8 font-medium">{v.name}</td>
-                        <td className="py-8 text-right whitespace-nowrap text-text-secondary">{formatDay(v.given)}</td>
-                        <td className="px-16 py-8 text-right whitespace-nowrap">{v.due ? formatDay(v.due, { month: 'short', day: 'numeric', year: 'numeric' }) : '—'}</td>
-                      </tr>
-                    ))}
-                  </tbody>
-                </table>
+                <p className="px-16 pt-12 pb-4 text-caption font-medium text-text-secondary">Vaccines</p>
+                <ul>
+                  {forms[i].vaccines.map((v, j) => (
+                    <li key={j} className="flex flex-col gap-8 border-t border-surface-subtle px-16 py-12">
+                      <p className="text-body-s font-medium text-text-primary">{v.name}</p>
+                      <div className="grid grid-cols-2 gap-8">
+                        <TextField label="Given" type="date" max={today()} value={v.given} onChange={(e) => editVaccine(i, j, { given: e.target.value })} needsCheck={found.unsure.includes(`vaccines[${j}].given`)} />
+                        <TextField label="Due" type="date" value={v.due} onChange={(e) => editVaccine(i, j, { due: e.target.value })} needsCheck={found.unsure.includes(`vaccines[${j}].due`)} />
+                      </div>
+                    </li>
+                  ))}
+                </ul>
               </Card>
             )}
 
@@ -791,7 +815,7 @@ function PaperReview({ paper, onConfirm }: { paper: ParsedPaper; onConfirm: (sav
       {paper.amount && <p className="mt-8 text-body-s text-text-secondary">Amount: {paper.amount}</p>}
 
       <div className="mt-16">
-        <Button full icon="check" onClick={confirm} disabled={forms.some((f) => !f.name.trim())}>
+        <Button full icon="check" onClick={confirm} disabled={forms.some((f) => !f.name.trim() || sameOf(f) === undefined || f.vaccines.some((v) => !v.given))}>
           Looks right
         </Button>
       </div>

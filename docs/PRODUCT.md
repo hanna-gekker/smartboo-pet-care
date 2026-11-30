@@ -39,7 +39,7 @@ The first screen puts talking to Boo first. Most owners don't have a vet paper a
   6. Done: the pet's folder holds the paper and the vaccines; Today shows "Next: Bordetella in 5 months".
 - **Add your pet** — a secondary button that opens a short step-by-step form, one question per screen (see "Add your pet" below). Papers can come later.
 
-If a pet with the same name already exists, the paper goes into that pet's folder; when unsure, Boo asks "Is this the same Rocky?". If a paper covers several pets, Boo finds or creates each of them.
+If a pet with the same name already exists, the review card asks **"Is this the same Rocky?"** — **Yes** / **No, a new pet**. With the same species "Yes" is already picked ("This goes into Rocky’s folder."); with a different species nothing is picked and Looks right waits for the answer. On the review card the name, species, breed, date of birth and each vaccine's Given and Due dates can be corrected. The paper itself (the photo, made smaller, or the PDF) is kept on the phone and shows in the document's record under **Vet paper**. If a paper covers several pets, Boo finds or creates each of them.
 
 ## Add your pet — step by step
 

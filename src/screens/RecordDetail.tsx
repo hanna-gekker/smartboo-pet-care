@@ -2,7 +2,7 @@
 // lets the owner change a symptom's answers, share it, open the vet paper it came from, stop the course of meds it
 // started, or delete it (with Undo).
 
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import { Capacitor } from '@capacitor/core'
 import { Share } from '@capacitor/share'
 import { BottomSheet } from '../components/BottomSheet'
@@ -14,6 +14,7 @@ import { useUi } from '../data/useUi'
 import type { Pet, PetRecord } from '../data/types'
 import { answersLine, SYMPTOM_CHOICES } from '../lib/boo'
 import { formatDay, formatTime, today } from '../lib/dates'
+import { openPaperPdf, paperIsPdf, paperPicture } from '../lib/papers'
 import { recordIcon, recordKind } from '../lib/records'
 
 const canShare = () => Capacitor.isNativePlatform() || typeof navigator.share === 'function'
@@ -27,6 +28,17 @@ export function RecordDetail({ recordId, onClose }: { recordId: string | null; o
   const id = shownId ?? recordId
   const record = records.find((r) => r.id === id)
   const pet = record && petById(pets, record.petId)
+  // A document's own record shows the paper that was kept with it
+  const paperFile = record?.type === 'document' ? documents.find((d) => d.id === record.documentId)?.fileName : undefined
+  const [shown, setShown] = useState<{ file: string; picture?: string }>()
+  useEffect(() => {
+    let live = true
+    if (paperFile) void paperPicture(paperFile).then((p) => live && setShown({ file: paperFile, picture: p }))
+    return () => {
+      live = false
+    }
+  }, [paperFile])
+  const picture = shown?.file === paperFile ? shown?.picture : undefined
   const close = () => {
     setEditing(false)
     setShownId(null)
@@ -84,6 +96,7 @@ export function RecordDetail({ recordId, onClose }: { recordId: string | null; o
           })
         }
         details={details}
+        paper={paperFile ? { picture, pdf: paperIsPdf(paperFile) ? { title: record.title, onOpen: () => void openPaperPdf(paperFile, record.title) } : undefined } : undefined}
         source={
           docRecord && doc
             ? {

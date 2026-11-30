@@ -85,7 +85,8 @@ export async function readPaper(file: File): Promise<ParsedPaper> {
   }
 }
 
-async function prepare(file: File): Promise<{ mediaType: string; data: string }> {
+/** The paper as it is sent and kept: a photo made smaller (JPEG), a PDF as it is. */
+export async function prepare(file: File): Promise<{ mediaType: string; data: string }> {
   if (file.type === 'application/pdf') {
     if (file.size > MAX_PDF) throw new BooPaperError('failed')
     return { mediaType: 'application/pdf', data: await base64(file) }
