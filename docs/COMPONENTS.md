@@ -500,7 +500,7 @@ Data: `PetRecord` gains `said` (the owner's words to Boo), `question` and `answe
 
 ## 35. Quick add (Nov 29, 2026)
 
-No new component: `QuickAdd` in `ui.tsx` is a wrapping row of **Chips** with `role="button"` — Weight · Note · Reminder · Vaccine · Expense. An action chip is filled (`accent/primary-subtle`, `accent/on-subtle` label, no edge), so it doesn't read as an outlined filter chip; with a leading plus icon in the Pet folder (under the header), and `plain` inside Today's Boo card under an "Add by hand" caption: no icons, and `tone="card"` — a white `surface/card` pill with the `border/card` edge, like the field above it, because the filled chip melted into the card's tint (Nov 30, 2026). A tap opens that by-hand form in the Boo sheet (`openBoo('hand', '', { what, petId })`).
+No new component: `QuickAdd` in `ui.tsx` is a wrapping row of **Chips** with `role="button"` — Weight · Note · Reminder · Vaccine · Expense. An action chip is filled (`accent/primary-subtle`, `accent/on-subtle` label, no edge), so it doesn't read as an outlined filter chip; with a leading plus icon in the Pet folder (under the header), and `plain` inside Today's Boo card under an "Add by hand" caption: `tone="compact"` — a 36 pill (the tap area stays 44), `accent/primary-subtle` with a 1px `accent/primary-soft` edge, a 14 plus icon and a Caption label. Chosen by Anna from three options on Nov 30, 2026: the filled chip melted into the card's tint, and a white one looked like the field and the status pill. A tap opens that by-hand form in the Boo sheet (`openBoo('hand', '', { what, petId })`).
 
 ## 36. Boo reacts (Nov 29, 2026)
 
@@ -527,4 +527,4 @@ Measured on nine screens and the Boo sheet, form and task sheet, light and dark:
 - Boo sheet, the typing field's placeholder on `surface/subtle`: `text/secondary`; `text/tertiary` was 4.2:1 in dark.
 - **Segmented control**: a 52 track with 4 inside, so each segment is 44 high (it was 38).
 - **Text link** (e.g. Edit in a nav bar): at least 44 wide as well as high.
-- **Chip** gets `tone` for action chips: `filled` or `card` (see §35).
+- **Chip** gets `tone` for action chips: `filled` or `compact` (see §35).

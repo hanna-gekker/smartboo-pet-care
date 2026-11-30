@@ -88,13 +88,23 @@ export function Chip({
   onClick: () => void
   role?: 'tab' | 'radio' | 'button'
   icon?: IconName
-  /** An action chip (`role="button"`): `filled` (accent/primary-subtle) on a plain surface, or `card` — a white
-   *  surface/card pill with the border/card edge, like a field — on a tinted card (inside the Boo card), where the
-   *  filled one would melt into the tint. */
-  tone?: 'filled' | 'card'
+  /** An action chip (`role="button"`): `filled` (accent/primary-subtle) on a plain surface, or `compact` on a tinted
+   *  card (inside the Boo card): a smaller 36 pill, accent/primary-subtle with a 1px accent/primary-soft edge and a
+   *  Caption label, so it doesn't look like the white field or a status pill. Its tap area stays 44 high. */
+  tone?: 'filled' | 'compact'
   disabled?: boolean
   'data-state'?: ShowState
 }) {
+  if (role === 'button' && tone === 'compact')
+    return (
+      // The 44 tap area is the button; the visible pill inside it is 36 high
+      <button type="button" onClick={onClick} disabled={disabled} data-state={state} className="group flex min-h-control-44 shrink-0 items-center rounded-full disabled:opacity-40 focus-visible:outline-none">
+        <span className="press flex h-[36px] items-center gap-4 rounded-full bg-accent-primary-subtle px-12 text-caption text-accent-on-subtle ring-1 ring-inset ring-accent-primary-soft group-focus-visible:ring-2 group-focus-visible:ring-text-primary group-active:bg-accent-primary-soft group-data-[state=pressed]:bg-accent-primary-soft">
+          {icon && <Icon name={icon} size={14} className="shrink-0 text-accent-primary" />}
+          {children}
+        </span>
+      </button>
+    )
   return (
     <button
       type="button"
@@ -104,7 +114,7 @@ export function Chip({
       onClick={onClick}
       disabled={disabled}
       data-state={state}
-      className={`press flex min-h-control-44 shrink-0 items-center gap-4 rounded-full px-16 text-body-s font-regular disabled:opacity-40 ${active ? 'bg-accent-primary-subtle text-accent-on-subtle ring-[1.5px] ring-inset ring-accent-primary active:bg-accent-primary-soft data-[state=pressed]:bg-accent-primary-soft' : role === 'button' ? (tone === 'card' ? 'bg-surface-card text-accent-on-subtle ring-1 ring-inset ring-border-card active:bg-surface-subtle data-[state=pressed]:bg-surface-subtle' : 'bg-accent-primary-subtle text-accent-on-subtle active:bg-accent-primary-soft data-[state=pressed]:bg-accent-primary-soft') : 'bg-surface-card text-text-primary ring-1 ring-inset ring-border-control active:bg-surface-subtle data-[state=pressed]:bg-surface-subtle'}`}
+      className={`press flex min-h-control-44 shrink-0 items-center gap-4 rounded-full px-16 text-body-s font-regular disabled:opacity-40 ${active ? 'bg-accent-primary-subtle text-accent-on-subtle ring-[1.5px] ring-inset ring-accent-primary active:bg-accent-primary-soft data-[state=pressed]:bg-accent-primary-soft' : role === 'button' ? 'bg-accent-primary-subtle text-accent-on-subtle active:bg-accent-primary-soft data-[state=pressed]:bg-accent-primary-soft' : 'bg-surface-card text-text-primary ring-1 ring-inset ring-border-control active:bg-surface-subtle data-[state=pressed]:bg-surface-subtle'}`}
     >
       {icon && <Icon name={icon} size={16} className="shrink-0 text-accent-primary" />}
       {children}
@@ -114,10 +124,11 @@ export function Chip({
 
 /** Quick add: chips that open the by-hand forms in one tap (Today, inside the Boo card; Pet folder). Filled, so
  *  they read as actions and not as the outlined filter chips. */
-export function QuickAdd({ onAdd, plain }: { onAdd: (what: 'weight' | 'note' | 'reminder' | 'vaccine' | 'expense') => void; /** Inside the Boo card: no plus icons (an "Add by hand" caption says it) and white chips, like the field above */ plain?: boolean }) {
+export function QuickAdd({ onAdd, plain }: { onAdd: (what: 'weight' | 'note' | 'reminder' | 'vaccine' | 'expense') => void; /** Inside the Boo card: compact chips (see Chip `tone`) under an "Add by hand" caption */ plain?: boolean }) {
   return (
     // They wrap onto a second line instead of running off the edge, so all five are always in sight
-    <div aria-label="Add by hand" role="group" className="flex flex-wrap gap-8">
+    // Compact chips: their 44 tap areas touch vertically, so the visible pills are 8 apart
+    <div aria-label="Add by hand" role="group" className={`flex flex-wrap gap-x-8 ${plain ? '-my-4' : 'gap-y-8'}`}>
       {(
         [
           ['weight', 'Weight'],
@@ -127,7 +138,7 @@ export function QuickAdd({ onAdd, plain }: { onAdd: (what: 'weight' | 'note' | '
           ['expense', 'Expense'],
         ] as const
       ).map(([what, label]) => (
-        <Chip key={what} role="button" icon={plain ? undefined : 'plus'} tone={plain ? 'card' : 'filled'} onClick={() => onAdd(what)}>
+        <Chip key={what} role="button" icon="plus" tone={plain ? 'compact' : 'filled'} onClick={() => onAdd(what)}>
           {label}
         </Chip>
       ))}
