@@ -21,7 +21,9 @@ import { DayTile } from '../components/DayTile'
 import { SpeciesTile } from '../components/SpeciesTile'
 import { Chip } from '../components/ui'
 import { NextUpCard } from '../components/NextUpCard'
+import { PackCard } from '../components/PackCard'
 import { PetAvatar } from '../components/PetAvatar'
+import rockyCut from '../stories/rocky-cut.png?inline'
 import { SegmentedControl } from '../components/SegmentedControl'
 import { PhotoPick } from '../components/PhotoPick'
 import { PickerRow } from '../components/PickerRow'
@@ -314,6 +316,11 @@ function Board({ theme }: { theme: 'light' | 'dark' }) {
         </Row>
       </Section>
 
+      <Section title="Pack card" note="Cut-out pet · plain photo · no photo (Welcome to the pack)">
+        <PackCard pet={{ ...rocky, photo: rockyCut }} subtitle="Dog · Beagle" stats={[{ value: '7 years', label: 'Age' }, { value: '24.6 lb', label: 'Weight' }, { value: 'No. 3', label: 'In the pack' }]} />
+        <PackCard pet={{ ...rocky, photo: '/pets/rocky.jpg' }} subtitle="Dog · Beagle" stats={[{ value: 'No. 1', label: 'In the pack' }]} />
+        <PackCard pet={{ ...rocky, photo: undefined }} subtitle="Dog · Beagle" stats={[{ value: 'No. 2', label: 'In the pack' }]} />
+      </Section>
       <Section title="List row" note="Leading: icon · photo · emoji · none. Trailing: chevron · action · value.">
         <Card variant="list" className="overflow-hidden">
           <ListRow icon="heart-pulse" title="Title" subtitle="Subtitle" trailing="chevron" onClick={() => {}} />

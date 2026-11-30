@@ -13,9 +13,11 @@ type PetPlaceholderProps = {
   color: PetColor
   /** Draw the eyes, nose and smile (off for 24 and less). */
   face?: boolean
+  /** Only the animal, on whatever is behind it: no circle, nothing clipped (the Pack card). */
+  bare?: boolean
 }
 
-export function PetPlaceholder({ species, color, face = true }: PetPlaceholderProps) {
+export function PetPlaceholder({ species, color, face = true, bare }: PetPlaceholderProps) {
   const id = useId().replace(/:/g, '')
   const butter = color === 'butter'
   return (
@@ -35,11 +37,15 @@ export function PetPlaceholder({ species, color, face = true }: PetPlaceholderPr
           </linearGradient>
         )}
       </defs>
-      <g clipPath={`url(#${id}-c)`}>
-        <rect width="100" height="100" style={{ fill: `var(--pet-${color})` }} />
-        <rect width="100" height="100" opacity="0.75" style={{ fill: butter ? `url(#${id}-deep)` : `var(--pet-${color}-deep)` }} />
-        <rect width="100" height="100" opacity="0.75" fill={`url(#${id}-light)`} />
-        <g transform="translate(50 50) scale(1.17) translate(-50 -50)">
+      <g clipPath={bare ? undefined : `url(#${id}-c)`}>
+        {!bare && (
+          <>
+            <rect width="100" height="100" style={{ fill: `var(--pet-${color})` }} />
+            <rect width="100" height="100" opacity="0.75" style={{ fill: butter ? `url(#${id}-deep)` : `var(--pet-${color}-deep)` }} />
+            <rect width="100" height="100" opacity="0.75" fill={`url(#${id}-light)`} />
+          </>
+        )}
+        <g transform={bare ? undefined : 'translate(50 50) scale(1.17) translate(-50 -50)'}>
           {animals[species]
             .filter((p) => face || !p.face)
             .map((p, i) => {
