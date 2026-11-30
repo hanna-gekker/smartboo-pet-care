@@ -9,7 +9,7 @@ import { Card } from '../components/Card'
 import { ListRow } from '../components/ListRow'
 import { PetAvatar } from '../components/PetAvatar'
 import { TextField } from '../components/TextField'
-import { Chip, SectionTitle, StackScreen, TextLink } from '../components/ui'
+import { Chip, QuickAdd, SectionTitle, StackScreen, TextLink } from '../components/ui'
 import { petById, useApp } from '../data/useApp'
 import { useUi } from '../data/useUi'
 import type { PetRecord, RecordType } from '../data/types'
@@ -93,6 +93,10 @@ export function PetFolder() {
         <Button variant="secondary" icon="share" onClick={() => navigate(`/share?pet=${pet.id}`)} className="mt-24">
           Share records
         </Button>
+      </div>
+
+      <div className="mt-24">
+        <QuickAdd onAdd={(what) => openBoo('hand', '', { what, petId: pet.id })} />
       </div>
 
       {/* Shown while the overdue vaccine tasks are open; Mark done closes them and files each vaccine as given today

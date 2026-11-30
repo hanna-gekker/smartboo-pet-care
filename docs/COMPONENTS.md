@@ -497,3 +497,7 @@ Data: `PetRecord` gains `said` (the owner's words to Boo), `question` and `answe
 | Component | File | What it is |
 |---|---|---|
 | **Intro** *(new)* | `Intro.tsx`, shown by `App.tsx` | A short hello when the app starts on the iPhone, right after the launch screen. It begins exactly like the launch screen (`surface/canvas`, Boo idle at 180 in the centre), then Boo waves — the idle and wave pictures take turns three times — while the SmartBoo logo fades in under him; after about 1.7 s it fades into the app. A tap skips it. With Reduce Motion on, Boo just shows the wave pose and the intro fades out. Only on a cold start in the iPhone app (not when coming back to it); in a browser only with `?intro` in the address, for checking. Props: `onDone`. |
+
+## 35. Quick add (Nov 29, 2026)
+
+No new component: `QuickAdd` in `ui.tsx` is a swipeable row of **Chips** with `role="button"` and a leading plus icon (`icon`, 16, `accent/primary`) — Weight · Note · Reminder · Vaccine. On Today under the Boo card and in the Pet folder under the header. A tap opens that by-hand form in the Boo sheet (`openBoo('hand', '', { what, petId })`).

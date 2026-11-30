@@ -72,8 +72,8 @@ export function BooSheet() {
 
 /** One opening of the sheet. A new key on every opening starts it fresh. */
 function BooFlow() {
-  const { booStart, booText } = useUi()
-  const [step, setStep] = useState<Step>(booStart === 'send' ? { name: 'thinking' } : ({ name: booStart } as Step))
+  const { booStart, booText, booHand } = useUi()
+  const [step, setStep] = useState<Step>(booStart === 'send' ? { name: 'thinking' } : booStart === 'hand' && booHand ? { name: 'hand-form', what: booHand.what } : ({ name: booStart } as Step))
   const [text, setText] = useState(booText)
   return <StepView step={step} setStep={setStep} text={text} setText={setText} sendNow={booStart === 'send'} />
 }
@@ -1114,10 +1114,12 @@ const HAND_KINDS: { what: HandKind; label: string; icon: 'weight' | 'file-text' 
 function HandForm({ what }: { what: HandKind }) {
   const app = useApp()
   const { closeBoo, showToast } = useUi()
-  const [petId, setPetId] = useState(app.pets.length === 1 ? app.pets[0].id : '')
+  // Opened from a quick-add chip: the pet (in its folder) and the day (in Schedule) are already known
+  const asked = useUi((s) => (s.booStart === 'hand' ? s.booHand : undefined))
+  const [petId, setPetId] = useState(asked?.petId ?? (app.pets.length === 1 ? app.pets[0].id : ''))
   const [title, setTitle] = useState('')
   const [weight, setWeight] = useState('')
-  const [date, setDate] = useState(what === 'reminder' ? '' : today())
+  const [date, setDate] = useState(asked?.date ?? (what === 'reminder' ? '' : today()))
   const [time, setTime] = useState('')
   const [due, setDue] = useState('')
   const pet = petById(app.pets, petId)

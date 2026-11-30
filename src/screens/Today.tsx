@@ -11,6 +11,7 @@ import { Logo } from '../components/Logo'
 import { NextUpCard } from '../components/NextUpCard'
 import { PetAvatar } from '../components/PetAvatar'
 import { TaskRow } from '../components/TaskRow'
+import { QuickAdd } from '../components/ui'
 import { petById, useApp } from '../data/useApp'
 import { useUi } from '../data/useUi'
 import type { Task } from '../data/types'
@@ -153,6 +154,8 @@ export function Today() {
             <AskBooInput placeholder="Tell Boo anything…" onType={() => openBoo('type')} onSnap={() => openBoo('snap')} onTalk={() => openBoo('talk')} />
           </section>
         )}
+
+        <QuickAdd onAdd={(what) => openBoo('hand', '', { what })} />
 
         {comingUp.length > 0 && (
           <section aria-label="Coming up" className="panel-card overflow-hidden rounded-24">
