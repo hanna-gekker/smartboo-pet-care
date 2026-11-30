@@ -57,6 +57,7 @@ export function Schedule() {
     const pet = petById(pets, x.petId)
     if (pet && !list.includes(pet)) list.push(pet)
   }
+  const overdueDays = new Set(tasks.filter((x) => taskState(x) === 'waiting').map((x) => x.date))
   for (const day in petsByDay) petsByDay[day].sort((a, b) => pets.indexOf(a) - pets.indexOf(b))
 
   // ‹ › : a week in Week (the same weekday), a month in Month (from the 1st, so Jan 31 + 1 is February)
@@ -124,6 +125,7 @@ export function Schedule() {
           today={t}
           petsByDay={petsByDay}
           countByDay={countByDay}
+          overdueDays={overdueDays}
           onSelect={setSelected}
           onPrev={() => shift(-1)}
           onNext={() => shift(1)}
