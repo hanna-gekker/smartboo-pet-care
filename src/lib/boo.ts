@@ -264,3 +264,19 @@ export const SYMPTOM_CHOICES: string[][] = [
 
 /** The picked answers as a record's detail line: "once, eating fine". */
 export const answersLine = (answers: string[]) => answers.map((a) => a.toLowerCase()).join(', ')
+
+/** The stand-in Boo for "Fill it in": every line of the care notes that gives a clock time ("Breakfast 7:30 am —
+ *  1 cup") becomes an item. No AI; good enough for the demo and Storybook. */
+export function routineFake(notes: string): { time?: string; title: string; detail?: string }[] {
+  const items: { time?: string; title: string; detail?: string }[] = []
+  for (const line of notes.split('\n')) {
+    const m = line.match(/(\d{1,2})(?::(\d{2}))?\s*(am|pm)\b/i)
+    if (!m) continue
+    let h = Number(m[1]) % 12
+    if (m[3].toLowerCase() === 'pm') h += 12
+    const time = `${String(h).padStart(2, '0')}:${m[2] ?? '00'}`
+    const [title, ...rest] = line.replace(m[0], '').replace(/\bat\b/i, '').split(/[—,:-]/).map((x) => x.trim()).filter(Boolean)
+    if (title) items.push({ time, title: title[0].toUpperCase() + title.slice(1), ...(rest.length && { detail: rest.join(', ') }) })
+  }
+  return items.sort((a, b) => a.time!.localeCompare(b.time!))
+}

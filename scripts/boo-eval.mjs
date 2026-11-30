@@ -1,30 +1,34 @@
 // Checks Boo's server function end to end, the way the app will call it:
-// the made-up papers (evals/boo/out, from make-papers.mjs) and the test phrases (evals/boo/phrases.mjs).
+// the made-up papers (evals/boo/out, from make-papers.mjs), the test phrases (evals/boo/phrases.mjs) and the care
+// notes for Fill it in (evals/boo/routines.mjs).
 //
 // Run:  npm run functions          (in another terminal: the function on http://localhost:8788)
-//       node scripts/boo-eval.mjs [--url=https://smartboo-pet-care.pages.dev] [--only=papers|phrases]
+//       node scripts/boo-eval.mjs [--url=https://smartboo-pet-care.pages.dev] [--only=papers|phrases|routines] [--device=eval-2]
 
 import fs from 'node:fs'
 import path from 'node:path'
 import { PAPERS } from '../evals/boo/papers.mjs'
 import { CONTEXT, PHRASES } from '../evals/boo/phrases.mjs'
+import { ROUTINES } from '../evals/boo/routines.mjs'
 import { scorePaper } from '../evals/boo/score.mjs'
 
 const option = (name) => process.argv.find((a) => a.startsWith(`--${name}=`))?.split('=')[1]
 const URL_ = `${option('url') ?? 'http://localhost:8788'}/api/boo`
 const ONLY = option('only')
+// The function counts calls per device per day (50); another made-up device id for a second run on the same day
+const DEVICE = option('device') ?? 'eval-script'
 const MEDIA = { '.jpg': 'image/jpeg', '.png': 'image/png', '.pdf': 'application/pdf' }
 
 const ask = async (body) => {
   const started = performance.now()
-  const res = await fetch(URL_, { method: 'POST', headers: { 'Content-Type': 'application/json', 'X-Boo-Device': 'eval-script' }, body: JSON.stringify(body) })
+  const res = await fetch(URL_, { method: 'POST', headers: { 'Content-Type': 'application/json', 'X-Boo-Device': DEVICE }, body: JSON.stringify(body) })
   return { status: res.status, json: await res.json().catch(() => null), sec: ((performance.now() - started) / 1000).toFixed(1) }
 }
 
 let ok = 0, all = 0
 const tally = (score) => { const [a, b] = score.split('/').map(Number); ok += a; all += b }
 
-if (ONLY !== 'phrases') {
+if (!ONLY || ONLY === 'papers') {
   console.log(`\nPapers → ${URL_}`)
   for (const p of PAPERS) {
     const file = path.join('evals/boo/out', p.file)
@@ -36,7 +40,7 @@ if (ONLY !== 'phrases') {
   }
 }
 
-if (ONLY !== 'papers') {
+if (!ONLY || ONLY === 'phrases') {
   console.log(`\nPhrases → ${URL_}`)
   for (const c of PHRASES) {
     const { status, json, sec } = await ask({ type: 'phrase', text: c.text, context: CONTEXT })
@@ -58,6 +62,26 @@ if (ONLY !== 'papers') {
     ok += checks - misses.length; all += checks
     const extra = got?.symptom?.question ? `  “${got.symptom.question}”` : ''
     console.log(`  ${misses.length ? '✗' : '✓'} ${c.text.padEnd(64)} ${got?.kind ?? ''} ${sec}s${extra}${misses.length ? `  ${misses.join(' · ')}` : ''}`)
+  }
+}
+
+if (!ONLY || ONLY === 'routines') {
+  console.log(`\nRoutines → ${URL_}`)
+  for (const c of ROUTINES) {
+    const { status, json, sec } = await ask({ type: 'routine', notes: c.notes, pet: c.pet })
+    const items = json?.routine?.items
+    const misses = []
+    let checks = 0
+    const check = (label, pass) => { checks++; if (!pass) misses.push(label) }
+    if (status !== 200 || !items) { checks++; misses.push(`HTTP ${status} ${JSON.stringify(json)}`) } else {
+      check(`count ${items.length} not in ${c.count.join('–')}`, items.length >= c.count[0] && items.length <= c.count[1])
+      for (const w of c.want) check(`missing ${w.title} @ ${w.time}`, items.some((i) => w.title.test(`${i.title} ${i.detail ?? ''}`) && (i.time ?? null) === w.time))
+      for (const n of c.never) check(`has ${n}`, !items.some((i) => n.test(`${i.title} ${i.detail ?? ''}`)))
+      if (c.allTimesNull) check('made up a time', items.every((i) => i.time === null))
+    }
+    ok += checks - misses.length; all += checks
+    const seen = items?.map((i) => `${i.time ?? '—'} ${i.title}${i.detail ? ` (${i.detail})` : ''}`).join(' · ') ?? ''
+    console.log(`  ${misses.length ? '✗' : '✓'} ${c.name.padEnd(48)} ${sec}s  ${seen}${misses.length ? `  ✗ ${misses.join(' · ')}` : ''}`)
   }
 }
 
