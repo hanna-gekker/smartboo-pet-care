@@ -14,6 +14,7 @@ import { useUi } from '../data/useUi'
 import type { Pet, PetRecord } from '../data/types'
 import { answersLine, SYMPTOM_CHOICES } from '../lib/boo'
 import { formatDay, formatTime, today } from '../lib/dates'
+import { formatUsd } from '../lib/money'
 import { openPaperPdf, paperIsPdf, paperPicture } from '../lib/papers'
 import { recordIcon, recordKind } from '../lib/records'
 
@@ -58,7 +59,7 @@ export function RecordDetail({ recordId, onClose }: { recordId: string | null; o
   // The record that started a course of meds: the course can be stopped here, and Delete takes the course with it
   const med = medOfRecord(record, meds)
   const running = med && (!med.until || med.until >= today())
-  const details = record.answers?.length ? undefined : record.type === 'weight' ? undefined : record.detail
+  const details = record.answers?.length ? undefined : record.type === 'weight' ? undefined : record.type === 'expense' && record.amount !== undefined ? formatUsd(record.amount) : record.detail
 
   if (editing)
     return (
@@ -163,17 +164,21 @@ async function share(r: PetRecord, pet: Pet, title: string, details?: string) {
 /** The fields to correct a record: its title and day; for a weight, the number. */
 function RecordEdit({ record, unit, onSave, onCancel }: { record: PetRecord; unit: string; onSave: (patch: Partial<PetRecord>) => void; onCancel: () => void }) {
   const isWeight = record.type === 'weight'
+  // An amount can be corrected where there is one: an expense, or an invoice Boo read
+  const hasAmount = record.type === 'expense' || record.amount !== undefined
+  const [amount, setAmount] = useState(record.amount !== undefined ? String(record.amount) : '')
+  const spent = parseFloat(amount.replace(',', '.'))
   const [title, setTitle] = useState(record.title)
   const [date, setDate] = useState(record.date)
   const [weight, setWeight] = useState(record.value !== undefined ? String(record.value) : '')
   const value = parseFloat(weight.replace(',', '.'))
-  const ready = !!date && (isWeight ? value > 0 : title.trim() !== '')
+  const ready = !!date && (isWeight ? value > 0 : title.trim() !== '') && (record.type !== 'expense' || spent > 0)
   return (
     <form
       noValidate
       onSubmit={(e) => {
         e.preventDefault()
-        if (ready) onSave(isWeight ? { date, value } : { date, title: title.trim() })
+        if (ready) onSave(isWeight ? { date, value } : { date, title: title.trim(), ...(hasAmount && { amount: spent > 0 ? Math.round(spent * 100) / 100 : undefined }) })
       }}
       className="flex flex-col gap-16 pt-8 pb-24"
     >
@@ -183,6 +188,7 @@ function RecordEdit({ record, unit, onSave, onCancel }: { record: PetRecord; uni
         ) : (
           <TextField label="Title" value={title} onChange={(e) => setTitle(e.target.value)} autoComplete="off" />
         )}
+        {hasAmount && <TextField label="Amount ($)" inputMode="decimal" value={amount} onChange={(e) => setAmount(e.target.value)} autoComplete="off" />}
         <TextField label="Date" type="date" max={today()} trailingIcon="calendar" value={date} onChange={(e) => setDate(e.target.value)} />
       </div>
       <div className="flex flex-col gap-8">

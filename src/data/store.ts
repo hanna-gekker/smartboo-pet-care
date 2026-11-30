@@ -7,6 +7,7 @@
 // After the demo: rewrite only this module for Supabase.
 
 import { Directory, Encoding, Filesystem } from '@capacitor/filesystem'
+import { parseUsd } from '../lib/money'
 import { petColorAt } from '../lib/petColors'
 import type { AppData, Pet } from './types'
 
@@ -127,6 +128,8 @@ const OLD_SPECIES: Record<string, Pet['species']> = { reptile: 'lizard', 'small 
 function migrate(data: AppData): AppData {
   return {
     ...data,
+    // Invoices read before amounts were kept as numbers have theirs in the title or the detail ("Invoice · $148.00")
+    records: data.records.map((r) => (r.type === 'document' && r.amount === undefined ? { ...r, amount: parseUsd(r.title) ?? parseUsd(r.detail) } : r)),
     pets: data.pets.map((p, i) => ({
       ...p,
       species: OLD_SPECIES[p.species] ?? p.species,

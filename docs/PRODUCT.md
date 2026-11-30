@@ -139,8 +139,9 @@ Tab bar: a floating capsule with **Today · Papers · Pets**, and **Boo** to the
 4. **Boo (bottom sheet)** — Talk / Snap / Type → toast, review card, or answer.
 5. **Pet folder**:
    - header: photo in the flower frame, name, species and breed, age, **Share** button;
+   - **Expenses** (decided Nov 30): what was spent on the pet. The total on an invoice Boo read is kept as a number (filed once, with the first pet on the paper; never split), and an expense can be added by hand (**+ Expense**: Title, Amount, Date). The Health list shows **Spent this year** with the sum for the calendar year; a tap opens History on the **Expenses** filter. US dollars only: an amount in another currency stays as the text Boo read. An amount can be corrected in the record's Edit. Expenses don't go into shared records;
    - **Key facts** tiles: Vaccines · Meds now · Weight (sparkline) · Allergies · Vet (call); the Vaccines tile is hidden for species that don't need vaccines;
-   - **History** — one timeline by date with filters All · Health · Meds · Vaccines · Weight · Documents, plus search; documents sit in the timeline on the visit date, and records extracted from a document link back to it;
+   - **History** — one timeline by date with filters All · Health · Meds · Vaccines · Weight · Documents · Expenses, plus search; documents sit in the timeline on the visit date, and records extracted from a document link back to it;
    - profile (species, breed, date of birth, microchip, insurance, vet) — editable;
    - plus the pet list (Pets tab) and adding a pet.
 6. **Share** — from the pet folder (that pet is already picked, so step 2 is skipped; Back from the preview opens it), via Boo ("send Rocky's shots to the boarding"), or from the menu on Today:

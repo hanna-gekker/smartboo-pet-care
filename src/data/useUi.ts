@@ -7,7 +7,7 @@ import { create } from 'zustand'
 export type BooStart = 'menu' | 'talk' | 'snap' | 'type' | 'reading' | 'send' | 'hand'
 
 /** `hand`: straight to a by-hand form (the quick-add chips), with the pet already picked when it is known. */
-export type BooHand = { what: 'weight' | 'note' | 'vaccine' | 'reminder'; petId?: string; date?: string }
+export type BooHand = { what: 'weight' | 'note' | 'vaccine' | 'reminder' | 'expense'; petId?: string; date?: string }
 
 type Toast = { id: number; text: string; undo?: () => void }
 
