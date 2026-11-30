@@ -73,6 +73,9 @@ export type Med = {
 /** `reminder`: something the owner asked to be reminded of (by hand, or "remind me to…"). */
 export type TaskKind = 'vaccine' | 'med' | 'lab' | 'insurance' | 'chore' | 'vet' | 'reminder'
 
+/** How often a reminder comes back. The next one is counted from the day it was actually done. */
+export type Repeat = 'day' | 'week' | 'month' | 'year'
+
 export type Task = {
   id: string
   petId: string
@@ -84,6 +87,8 @@ export type Task = {
   date: string // YYYY-MM-DD
   time?: string // HH:mm
   doneAt?: string // ISO time when crossed out
+  /** A repeating reminder: when this one is done (or skipped), the next is made, counted from that day. */
+  repeat?: Repeat
   /** ISO time when the owner chose Skip: it stays on its day, greyed, and is no longer asked for. */
   skippedAt?: string
   remind?: boolean

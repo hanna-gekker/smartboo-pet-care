@@ -83,6 +83,8 @@ Boo takes three kinds of input:
   - Overdue means the day has passed. A task whose time has passed today is not red yet (Next up still says "Waiting · 8 AM"), so an evening is not a wall of red.
   - A vet paper: deleting it also deletes what was filed from it (its vaccines and their reminders, its records, the courses of meds it started). Undo puts it all back.
   - A vet: a tap on the vet in Settings opens the same form as Add a vet, with **Save** and **Delete vet** ("Dr. Lee deleted" + Undo). A change or a delete applies to every pet with that vet. Call stays on its own button.
+  - **Repeating reminders** (decided Nov 29): a reminder has **Repeat** — Never · Every day · Every week · Every month · Every year (in the by-hand form, on Boo's review card, in a task's Edit). When it is checked off, or skipped, the next one is made, counted from that day, not from the planned date. Unchecking takes the next one back. Boo sets Repeat only when the phrase says how often ("every month").
+  - A vaccine's **Given** and **Due** dates can be corrected on the Vaccines screen (tap the vaccine). Its reminder follows the due date.
   - Checking off a vaccine task (Done, Mark done) files the vaccine as given today, with a "Rabies given" line in History; its next due date stays empty until a new paper comes in. Unchecking takes it back.
 - A symptom's follow-up answers are chips: **Once** · **More than once**, **Eating fine** · **Not eating**.
 - If it's unclear which pet is meant, Boo doesn't guess — it asks: [Milo] [Cleo] [Both].

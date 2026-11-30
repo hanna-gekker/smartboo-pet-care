@@ -1,8 +1,8 @@
 // What a task row shows: its state and the grey line under the title.
 // Kept out of TaskRow, so the component only draws what it is given.
 
-import type { Task } from '../data/types'
-import { daysBetween, formatDay, formatTime, relative, today } from './dates'
+import type { Repeat, Task } from '../data/types'
+import { addDays, addMonths, daysBetween, formatDay, formatTime, relative, today } from './dates'
 
 export type TaskState = 'default' | 'done' | 'waiting' | 'skipped'
 
@@ -84,4 +84,25 @@ export function petStatus(tasks: Task[], petId: string, horizonDays = 60): { lab
   if (!next) return { label: 'All good', overdue: false, due: false }
   if (next.date === t) return { label: `${next.title} today`, overdue: false, due: true }
   return { label: `${next.title} ${formatDay(next.date)}`, overdue: false, due: false }
+}
+
+/** Repeat choices, as the forms show them. */
+export const REPEATS: { value: Repeat | ''; label: string }[] = [
+  { value: '', label: 'Never' },
+  { value: 'day', label: 'Every day' },
+  { value: 'week', label: 'Every week' },
+  { value: 'month', label: 'Every month' },
+  { value: 'year', label: 'Every year' },
+]
+export const repeatLabel = (r?: Repeat) => (r ? REPEATS.find((x) => x.value === r)!.label : undefined)
+
+const after = (day: string, r: Repeat) => (r === 'day' ? addDays(day, 1) : r === 'week' ? addDays(day, 7) : addMonths(day, r === 'month' ? 1 : 12))
+
+/** The id of the task that follows a repeating one (so undoing "done" can take it back). */
+export const nextIdOf = (id: string) => `next-${id}`
+
+/** The next round of a repeating task, counted from the day it was done or skipped (`from`). */
+export function nextRound(task: Task, from = today()): Task | undefined {
+  if (!task.repeat) return undefined
+  return { ...task, id: nextIdOf(task.id), date: after(from, task.repeat), doneAt: undefined, skippedAt: undefined }
 }

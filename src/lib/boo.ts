@@ -2,7 +2,7 @@
 // The real Boo is src/lib/booClient.ts, which calls the server function functions/api/boo.
 
 import type { Paper } from '../../server/boo/paper.ts'
-import type { Pet, PetDocument, PetRecord, Species, Task, Vaccine, WeightUnit } from '../data/types'
+import type { Pet, PetDocument, PetRecord, Repeat, Species, Task, Vaccine, WeightUnit } from '../data/types'
 import { addDays, addMonths, formatDay, relative, today } from './dates'
 
 const wait = (ms: number) => new Promise((r) => setTimeout(r, ms))
@@ -71,7 +71,7 @@ export type BooResult =
   | { kind: 'symptom'; petId: string; title: string; question: string }
   | { kind: 'meds'; petId: string; name: string; dose: string; days: number; perDay: number; /** Both (8b): the same course for each. */ petIds?: string[] }
   /** "Remind me to book grooming on Friday at 3": a review card; the day stays empty if none was said. */
-  | { kind: 'reminder'; petId: string; title: string; date?: string; time?: string }
+  | { kind: 'reminder'; petId: string; title: string; date?: string; time?: string; repeat?: Repeat }
   | {
       kind: 'answer'
       text: string

@@ -6,7 +6,7 @@ import { useNavigate } from 'react-router'
 import { Capacitor } from '@capacitor/core'
 import { newId, petById, useApp } from '../data/useApp'
 import { useUi } from '../data/useUi'
-import { SPECIES, type Pet, type PetRecord, type Species, type Task, type Vaccine } from '../data/types'
+import { SPECIES, type Pet, type PetRecord, type Repeat, type Species, type Task, type Vaccine } from '../data/types'
 import { answersLine, howOften, samplePaper, type BooResult, type PaperMed, type ParsedPaper } from '../lib/boo'
 import { readPaper, understand } from '../lib/booClient'
 import { canListen, listen } from '../lib/speech'
@@ -17,6 +17,7 @@ import { keepPaper, paperFileName } from '../lib/papers'
 import { PET_PHOTO_SIDE, shrinkPhoto } from '../lib/photo'
 import { speciesLabel } from '../lib/species'
 import { convertWeight, weightUnits } from '../lib/weight'
+import { REPEATS } from '../lib/tasks'
 import { shortVaccine } from '../lib/vaccines'
 import { BottomSheet } from './BottomSheet'
 import { BooCharacter, type BooPose } from './BooCharacter'
@@ -1077,6 +1078,7 @@ function ReminderReview({ pet, result, said }: { pet: Pet; result: Extract<BooRe
   const [title, setTitle] = useState(result.title)
   const [date, setDate] = useState(result.date ?? '')
   const [time, setTime] = useState(result.time ?? '')
+  const [repeat, setRepeat] = useState<Repeat | ''>(result.repeat ?? '')
   return (
     <div className="flex flex-col gap-16 pt-8">
       {said}
@@ -1088,7 +1090,7 @@ function ReminderReview({ pet, result, said }: { pet: Pet; result: Extract<BooRe
         confirmDisabled={!title.trim() || !date}
         onConfirm={() => {
           const id = newId('task')
-          app.addTask({ id, petId: pet.id, kind: 'reminder', title: title.trim(), date, time: time || undefined, remind: true })
+          app.addTask({ id, petId: pet.id, kind: 'reminder', title: title.trim(), date, time: time || undefined, remind: true, repeat: repeat || undefined })
           showToast(`${title.trim()} added to ${pet.name}’s schedule`, () => app.removeTask(id))
           closeBoo()
         }}
@@ -1097,6 +1099,7 @@ function ReminderReview({ pet, result, said }: { pet: Pet; result: Extract<BooRe
           <TextField label="Date" type="date" value={date} onChange={(e) => setDate(e.target.value)} needsCheck={!result.date && !date} />
           <TextField label="Time" type="time" value={time} onChange={(e) => setTime(e.target.value)} />
         </div>
+        <TextField label="Repeat" className="mt-8" value={repeat} onChange={(e: ChangeEvent<HTMLSelectElement>) => setRepeat(e.target.value as Repeat | '')} options={REPEATS} />
       </ReviewShell>
     </div>
   )
@@ -1122,6 +1125,7 @@ function HandForm({ what }: { what: HandKind }) {
   const [date, setDate] = useState(asked?.date ?? (what === 'reminder' ? '' : today()))
   const [time, setTime] = useState('')
   const [due, setDue] = useState('')
+  const [repeat, setRepeat] = useState<Repeat | ''>('')
   const pet = petById(app.pets, petId)
   const value = parseFloat(weight.replace(',', '.'))
   const ready = !!pet && !!date && (what === 'weight' ? value > 0 : title.trim() !== '')
@@ -1139,7 +1143,7 @@ function HandForm({ what }: { what: HandKind }) {
         records: [...s.records, { id: newId('rec'), petId, type: 'vaccine', date, title: `${shortVaccine(name)} given` }],
         tasks: due && due >= today() ? [...s.tasks, { id: newId('task'), petId, kind: 'vaccine', title: name, detail: 'vaccine due', vaccine: name, date: due, remind: true }] : s.tasks,
       }))
-    } else app.addTask({ id: newId('task'), petId, kind: 'reminder', title: name, date, time: time || undefined, remind: true })
+    } else app.addTask({ id: newId('task'), petId, kind: 'reminder', title: name, date, time: time || undefined, remind: true, repeat: repeat || undefined })
     const undo = () => app.restore({ records: before.records, vaccines: before.vaccines, tasks: before.tasks })
     showToast(what === 'reminder' ? `${name} added to ${pet.name}’s schedule` : `Saved to ${pet.name}’s history`, undo)
     closeBoo()
@@ -1171,10 +1175,13 @@ function HandForm({ what }: { what: HandKind }) {
           <TextField label={what === 'vaccine' ? 'Vaccine' : 'Title'} value={title} onChange={(e) => setTitle(e.target.value)} autoComplete="off" />
         )}
         {what === 'reminder' ? (
-          <div className="grid grid-cols-2 gap-8">
-            <TextField label="Date" type="date" value={date} onChange={(e) => setDate(e.target.value)} />
-            <TextField label="Time" type="time" value={time} onChange={(e) => setTime(e.target.value)} />
-          </div>
+          <>
+            <div className="grid grid-cols-2 gap-8">
+              <TextField label="Date" type="date" value={date} onChange={(e) => setDate(e.target.value)} />
+              <TextField label="Time" type="time" value={time} onChange={(e) => setTime(e.target.value)} />
+            </div>
+            <TextField label="Repeat" value={repeat} onChange={(e: ChangeEvent<HTMLSelectElement>) => setRepeat(e.target.value as Repeat | '')} options={REPEATS} />
+          </>
         ) : what === 'vaccine' ? (
           <div className="grid grid-cols-2 gap-8">
             <TextField label="Given" type="date" max={today()} value={date} onChange={(e) => setDate(e.target.value)} />
