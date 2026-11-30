@@ -461,6 +461,13 @@ body::after {
   50% { transform: rotate(0) translateY(0); }
   75% { transform: rotate(3deg) translateY(-2%); }
 }
+/* A small hop when something was saved (the Boo button in the tab bar) */
+.boo-hop { animation: boo-hop 520ms cubic-bezier(0.3, 1.4, 0.5, 1); }
+@keyframes boo-hop {
+  0% { transform: translateY(0) scale(1); }
+  35% { transform: translateY(-8px) scale(1.08); }
+  100% { transform: translateY(0) scale(1); }
+}
 @keyframes boo-listen {
   from { transform: scale(0.97); }
   to { transform: scale(1.03); }
@@ -493,6 +500,7 @@ body::after {
   .animate-fade-in,
   .animate-pulse-dot,
   .animate-intro-logo,
+  .boo-hop,
   .animate-spin,
   .boo-plush,
   .boo-scan {

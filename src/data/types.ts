@@ -17,6 +17,9 @@ export type Pet = {
   species: Species
   breed?: string
   birthDate?: string // YYYY-MM-DD
+  /** The birthday was worked out from an age ("he's 7"), not given as a date: fine for the age, but there is
+   *  no real birthday to celebrate. */
+  birthApprox?: boolean
   photo?: string
   /** Frame colour, picked when the pet is added. Older pets have none and get one by their place in the list. */
   color?: PetColor

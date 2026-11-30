@@ -501,3 +501,7 @@ Data: `PetRecord` gains `said` (the owner's words to Boo), `question` and `answe
 ## 35. Quick add (Nov 29, 2026)
 
 No new component: `QuickAdd` in `ui.tsx` is a swipeable row of **Chips** with `role="button"` and a leading plus icon (`icon`, 16, `accent/primary`) — Weight · Note · Reminder · Vaccine. On Today under the Boo card and in the Pet folder under the header. A tap opens that by-hand form in the Boo sheet (`openBoo('hand', '', { what, petId })`).
+
+## 36. Boo reacts (Nov 29, 2026)
+
+No new component. **Tab bar** gets `cheer` (a number that changes when something was just saved): the Boo button hops once (`.boo-hop`, 520 ms; off with Reduce Motion) and shows the `happy` pose for about 1.6 s. Today's "All good." card shows the mini Boo (48, `happy`) instead of the check when tasks were checked off today. Birthdays on Today use **Boo hint** (`pose="happy"`) and a **List row** with the pet's photo in its flower frame.

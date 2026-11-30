@@ -25,6 +25,9 @@ import { Today } from './screens/Today'
 import { Vaccines } from './screens/Vaccines'
 import { Welcome } from './screens/Welcome'
 
+/** Toasts that are good news: "Saved …", "… added to Rocky’s schedule", "Ear drops — done", "3 reminders set". */
+const GOOD_NEWS = /^Saved|added to|— done$|reminders? set$/
+
 /** Screens without the tab bar: first launch and focused flows. */
 const NO_TAB_BAR = ['/welcome', '/pets/new', '/share', '/settings/profile', '/settings/vet']
 
@@ -44,6 +47,8 @@ function Shell() {
   const openBoo = useUi((s) => s.openBoo)
   // A dot on Schedule while anything is overdue
   const overdue = useApp((s) => s.tasks.some((x) => taskState(x) === 'waiting'))
+  // Boo hops when something was saved or done (not when something was deleted, skipped or stopped)
+  const cheer = useUi((s) => (s.toast && GOOD_NEWS.test(s.toast.text) ? s.toast.id : undefined))
 
   useEffect(() => {
     window.scrollTo(0, 0)
@@ -63,7 +68,7 @@ function Shell() {
   return (
     <div className="mx-auto max-w-560">
       {redirect ? <Navigate to={redirect} replace /> : <Outlet />}
-      {!redirect && !hideTabBar && <TabBar active={tabFor(pathname)} overdue={overdue} onBoo={() => openBoo()} />}
+      {!redirect && !hideTabBar && <TabBar active={tabFor(pathname)} overdue={overdue} cheer={cheer} onBoo={() => openBoo()} />}
       <BooSheet />
       <Toast />
     </div>

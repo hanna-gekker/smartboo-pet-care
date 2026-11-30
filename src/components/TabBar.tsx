@@ -5,6 +5,7 @@
 // accent/primary-soft + text/primary; CSS .tab-on), marked for VoiceOver with aria-current="page".
 // A coral dot on Schedule when something is overdue. Content scrolls under the bar; no fade behind it.
 
+import { useEffect, useState } from 'react'
 import { Link } from 'react-router'
 import { BooCharacter } from './BooCharacter'
 import { Icon, type IconName } from './Icon'
@@ -24,13 +25,26 @@ type TabBarProps = {
   overdue?: boolean
   /** What the Boo button does. */
   onBoo: () => void
+  /** Changes each time something was just saved: Boo hops and looks happy for a moment. */
+  cheer?: number
   /** Pinned to the bottom of the screen (the app). Off on /components, where it sits in the page. */
   docked?: boolean
   /** /components only: show this state on the first tab that isn't open. */
   'data-state'?: 'pressed' | 'focus'
 }
 
-export function TabBar({ active, overdue = false, onBoo, docked = true, 'data-state': state }: TabBarProps) {
+export function TabBar({ active, overdue = false, onBoo, cheer, docked = true, 'data-state': state }: TabBarProps) {
+  // Happy for a moment after each new `cheer`, then back to idle
+  const [happy, setHappy] = useState<number>()
+  useEffect(() => {
+    if (cheer === undefined) return
+    const on = setTimeout(() => setHappy(cheer), 0)
+    const off = setTimeout(() => setHappy(undefined), 1600)
+    return () => {
+      clearTimeout(on)
+      clearTimeout(off)
+    }
+  }, [cheer])
   const target = tabs.find((t) => t.key !== active)?.key
   const bar = (
     <div className="pointer-events-auto flex w-full max-w-420 items-center gap-8">
@@ -65,7 +79,10 @@ export function TabBar({ active, overdue = false, onBoo, docked = true, 'data-st
       </nav>
       {/* Boo: just the mini flower at the bar's height, breathing instead of a glow */}
       <button type="button" aria-label="Open Boo" onClick={onBoo} className="press flex size-[62px] shrink-0 items-center justify-center rounded-full">
-        <BooCharacter look="mini" size={62} />
+        {/* The key restarts the hop on every new save */}
+        <span key={happy ?? 'idle'} className={happy !== undefined ? 'boo-hop block' : 'block'}>
+          <BooCharacter look="mini" size={62} pose={happy !== undefined ? 'happy' : undefined} />
+        </span>
       </button>
     </div>
   )

@@ -15,7 +15,7 @@ import { QuickAdd } from '../components/ui'
 import { petById, useApp } from '../data/useApp'
 import { useUi } from '../data/useUi'
 import type { Task } from '../data/types'
-import { addDays, formatDay, greeting, relative, toDay, today } from '../lib/dates'
+import { addDays, birthdaySoon, formatDay, greeting, relative, toDay, today } from '../lib/dates'
 import { petColor } from '../lib/petColors'
 import { getsVaccines } from '../lib/species'
 import { lastEvent } from '../lib/records'
@@ -56,6 +56,11 @@ export function Today() {
   const hintHidden = !!settings.gapHintHiddenUntil && settings.gapHintHiddenUntil > t
   const noShots = hintHidden || nextUp ? undefined : pets.find((p) => getsVaccines(p.species) && !vaccines.some((v) => v.petId === p.id))
 
+  const birthdays = pets.flatMap((pet) => {
+    const b = pet.birthApprox ? undefined : birthdaySoon(pet.birthDate, 7, t)
+    return b ? [{ pet, ...b }] : []
+  })
+
   /** Figma 4 "Task done": checking something off says so, with Undo. */
   const markDone = (items: Task[], title: string) => {
     const ids = items.filter((x) => !x.doneAt).map((x) => x.id)
@@ -94,6 +99,18 @@ export function Today() {
       </header>
 
       <div className="flex flex-col gap-16">
+        {/* A real birthday (not one worked out from an age): today Boo says so; in the week before, a quiet row */}
+        {birthdays.map(({ pet, inDays, turns }) =>
+          inDays === 0 ? (
+            <BooHint key={pet.id} pose="happy">
+              {pet.name} turns {turns} today
+            </BooHint>
+          ) : (
+            <section key={pet.id} className="panel-card overflow-hidden rounded-24">
+              <ListRow pet={pet} petals={petColor(pet, pets)} title={`${pet.name}’s birthday`} subtitle={`turns ${turns} ${relative(addDays(t, inDays))}`} onClick={() => navigate(`/pets/${pet.id}`)} />
+            </section>
+          ),
+        )}
         {nextUp ? (
           <NextUpCard
             pet={nextUpPet}
@@ -112,9 +129,14 @@ export function Today() {
         ) : noShots ? null : (
           // Figma 6h "All good card": a 48 soft check, "All good." and what comes next ("Next: Bordetella in 5 months.")
           <Card className="flex items-center gap-16 p-24">
-            <span className="flex size-avatar-48 shrink-0 items-center justify-center rounded-full bg-accent-primary-subtle text-accent-on-subtle" aria-hidden="true">
-              <Icon name="check" size={24} />
-            </span>
+            {/* Everything for today checked off: a happy Boo in place of the check */}
+            {doneToday.length > 0 ? (
+              <BooCharacter look="mini" size={48} pose="happy" />
+            ) : (
+              <span className="flex size-avatar-48 shrink-0 items-center justify-center rounded-full bg-accent-primary-subtle text-accent-on-subtle" aria-hidden="true">
+                <Icon name="check" size={24} />
+              </span>
+            )}
             <div className="flex min-w-0 flex-col gap-2">
               <p className="text-body font-medium text-text-primary">All good.</p>
               <p className="text-body-s text-text-secondary">{nextBig ? `Next: ${nextBig.title} ${relative(nextBig.date)}.` : 'Nothing due soon.'}</p>

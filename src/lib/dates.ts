@@ -111,3 +111,17 @@ export function greeting(): string {
   if (h < 18) return 'Good afternoon'
   return 'Good evening'
 }
+
+/** A pet's next birthday within `days` from today: how many days away (0 = today) and the age it turns.
+ *  Undefined when there is no birthday, or it is further away. */
+export function birthdaySoon(birthDate: string | undefined, days = 7, from = today()): { inDays: number; turns: number } | undefined {
+  if (!birthDate) return undefined
+  const year = Number(from.slice(0, 4))
+  for (const y of [year, year + 1]) {
+    const day = `${y}${birthDate.slice(4)}`
+    const inDays = daysBetween(from, day)
+    const turns = y - Number(birthDate.slice(0, 4))
+    if (inDays >= 0 && inDays <= days && turns > 0) return { inDays, turns }
+  }
+  return undefined
+}

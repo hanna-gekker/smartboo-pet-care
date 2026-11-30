@@ -74,6 +74,7 @@ export function AddPet() {
       breed: notSure ? undefined : breed.trim() || undefined,
       // Without the exact date, an approximate age gives an approximate birthday (so the age keeps counting)
       birthDate: noDate ? (ageYears > 0 ? addMonths(today(), -Math.round(ageYears * 12)) : undefined) : birthDate || undefined,
+      birthApprox: noDate && ageYears > 0 ? true : undefined,
     }
     addPet(final)
     const value = skipWeight || step !== 'weight' ? 0 : parseFloat(weight.replace(',', '.'))
