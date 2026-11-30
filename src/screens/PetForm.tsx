@@ -7,6 +7,7 @@ import { PetAvatar } from '../components/PetAvatar'
 import { TextField } from '../components/TextField'
 import { StackScreen } from '../components/ui'
 import { newId, petById, useApp } from '../data/useApp'
+import { useUi } from '../data/useUi'
 import type { Pet, Species, Vet } from '../data/types'
 import { petColor } from '../lib/petColors'
 import { PET_PHOTO_SIDE, shrinkPhoto } from '../lib/photo'
@@ -16,7 +17,8 @@ import { SPECIES, speciesLabel } from '../lib/species'
 export function PetForm() {
   const { id } = useParams()
   const navigate = useNavigate()
-  const { pets, settings, addPet, updatePet } = useApp()
+  const { pets, settings, addPet, updatePet, removePet, restore } = useApp()
+  const showToast = useUi((s) => s.showToast)
   const existing = id ? petById(pets, id) : undefined
   const isFirst = pets.length === 0
 
@@ -121,6 +123,21 @@ export function PetForm() {
         <Button type="submit" full size="large" disabled={!pet.name.trim()}>
           {existing ? 'Save' : `Add ${pet.name.trim() || 'pet'}`}
         </Button>
+        {existing && (
+          <Button
+            full
+            variant="ghost"
+            onClick={() => {
+              // Everything filed for the pet goes with it; Undo puts it all back
+              const { pets, records, vaccines, meds, tasks, documents } = useApp.getState()
+              removePet(existing.id)
+              showToast(`${existing.name} deleted`, () => restore({ pets, records, vaccines, meds, tasks, documents }))
+              navigate('/pets', { replace: true })
+            }}
+          >
+            Delete {existing.name}
+          </Button>
+        )}
         {!existing && <p className="text-center text-body-s text-text-secondary">Papers can come later — just hand them to Boo.</p>}
       </form>
     </StackScreen>

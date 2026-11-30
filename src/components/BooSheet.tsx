@@ -668,16 +668,17 @@ function PaperReview({ paper, onConfirm }: { paper: ParsedPaper; onConfirm: (sav
       for (const m of found.meds.filter((x) => x.where !== 'clinic')) {
         const until = m.perDay && m.days && m.where === 'home' ? addDays(paper.date, m.days - 1) : undefined
         if (until && until >= today()) {
+          const medId = newId('med')
           const tasks: Task[] = []
           for (let day = paper.date > today() ? paper.date : today(); day <= until; day = addDays(day, 1))
             for (const time of courseTimes(m.perDay!)) {
               if (day === today() && time <= nowTime()) continue
-              tasks.push({ id: newId('task'), petId, kind: 'med', title: m.name, date: day, time })
+              tasks.push({ id: newId('task'), petId, kind: 'med', title: m.name, date: day, time, medId })
             }
           courses.push([
-            { id: newId('med'), petId, name: m.name, dose: m.dose || howOften(m.perDay!), start: paper.date, until },
+            { id: medId, petId, name: m.name, dose: m.dose || howOften(m.perDay!), start: paper.date, until },
             tasks,
-            { id: newId('rec'), petId, type: 'meds', date: paper.date, title: `Started ${m.name}`, detail: medLine(m), documentId },
+            { id: newId('rec'), petId, type: 'meds', date: paper.date, title: `Started ${m.name}`, detail: medLine(m), documentId, medId },
           ])
         } else records.push({ id: newId('rec'), petId, type: 'meds', date: paper.date, title: m.name, detail: medLine(m) || undefined, documentId })
       }
@@ -914,15 +915,17 @@ function ResultView({ result, phrase, onBack, onPick }: { result: BooResult; phr
           onConfirm={() => {
             const times = courseTimes(result.perDay)
             for (const pet of pets) {
+              const medId = newId('med')
               const tasks: Task[] = []
               for (let i = 0; i < result.days; i++)
                 for (const time of times) {
                   // Today's doses whose time has already passed are not planned (they would be late at once)
                   if (i === 0 && time <= nowTime()) continue
-                  tasks.push({ id: newId('task'), petId: pet.id, kind: 'med', title: result.name, date: addDays(today(), i), time })
+                  tasks.push({ id: newId('task'), petId: pet.id, kind: 'med', title: result.name, date: addDays(today(), i), time, medId })
                 }
-              app.addMed({ id: newId('med'), petId: pet.id, name: result.name, dose: result.dose, start: today(), until }, tasks, {
+              app.addMed({ id: medId, petId: pet.id, name: result.name, dose: result.dose, start: today(), until }, tasks, {
                 id: newId('rec'),
+                medId,
                 petId: pet.id,
                 type: 'meds',
                 date: today(),

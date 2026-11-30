@@ -33,4 +33,10 @@ export const FromAVetPaper: Story = {
 /** An older record: no words saved, nothing to share on this device */
 export const Plain: Story = { args: { icon: 'weight', kind: 'Weight', title: 'Weight · 24.6 lb', when: 'Tue, Oct 20', onShare: undefined } }
 /** Focus on the answer chips */
+/** The record that started a course of meds: Stop course above Delete */
+export const CourseOfMeds: Story = { args: { icon: 'pill', kind: 'Meds', title: 'Started Apoquel', when: 'Wed, Nov 18', details: '16 mg for 30 days', onShare: undefined, action: { label: 'Stop course', onClick: fn() } } }
+
+/** A task from Today or Schedule */
+export const Task: Story = { args: { icon: 'pill', kind: 'Reminder', title: 'Ear drops', when: 'Sun, Nov 29 · 8 PM', details: 'Otomax · 4 drops', onShare: undefined } }
+
 export const Focus: Story = { ...HealthNoteFromTalk, parameters: { pseudo: { focusVisible: ['[role=radio]'] } } }

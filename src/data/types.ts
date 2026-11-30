@@ -48,6 +48,8 @@ export type PetRecord = {
   /** Boo's follow-up question (a symptom) and the answers the owner picked. */
   question?: string
   answers?: string[]
+  /** A "Started …" record: the course of meds it started (Stop course, and Delete takes the course with it). */
+  medId?: string
 }
 
 export type Vaccine = {
@@ -82,6 +84,8 @@ export type Task = {
   time?: string // HH:mm
   doneAt?: string // ISO time when crossed out
   remind?: boolean
+  /** A dose of a course of meds: which course. Older tasks have none and are matched by the medicine's name. */
+  medId?: string
 }
 
 export type PetDocument = {

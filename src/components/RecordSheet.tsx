@@ -1,6 +1,7 @@
 // Record sheet — one record from a pet's History or Schedule → Happened, opened in a bottom sheet
 // (Figma ✏️ Drafts → "Record detail sheet"). What it is, the pet and when, the owner's own words to Boo,
-// Boo's follow-up question with the answers, the details, the vet paper it came from, then Share and Delete.
+// Boo's follow-up question with the answers, the details, the vet paper it came from, then Share, an extra action
+// (Stop course) and Delete. A task from Today or Schedule opens in the same sheet (screens/TaskDetail).
 // Each block shows only when there is something in it. Texts and data come in through props.
 
 import type { ReactNode } from 'react'
@@ -33,10 +34,12 @@ export type RecordSheetProps = {
   /** The vet paper this record came from */
   source?: { title: string; subtitle?: string; onOpen: () => void }
   onShare?: () => void
+  /** One more thing to do with it, above Delete, e.g. "Stop course" on the record that started a course of meds */
+  action?: { label: string; onClick: () => void }
   onDelete: () => void
 }
 
-export function RecordSheet({ icon, kind, title, pet, when, said, saidWhen, question, choices, answers = [], onAnswer, details, source, onShare, onDelete }: RecordSheetProps) {
+export function RecordSheet({ icon, kind, title, pet, when, said, saidWhen, question, choices, answers = [], onAnswer, details, source, onShare, action, onDelete }: RecordSheetProps) {
   return (
     <div className="flex flex-col gap-24 pt-8 pb-24">
       <div className="flex items-center gap-12">
@@ -91,6 +94,11 @@ export function RecordSheet({ icon, kind, title, pet, when, said, saidWhen, ques
         {onShare && (
           <Button full size="large" variant="secondary" icon="share" onClick={onShare}>
             Share
+          </Button>
+        )}
+        {action && (
+          <Button full size="large" variant="secondary" onClick={action.onClick}>
+            {action.label}
           </Button>
         )}
         <Button full variant="ghost" onClick={onDelete}>
