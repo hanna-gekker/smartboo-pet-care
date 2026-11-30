@@ -14,13 +14,14 @@ import { useUi } from '../data/useUi'
 import type { Pet, PetRecord, Task } from '../data/types'
 import { addDays, addMonths, formatDay, formatTime, fromDay, relative, today } from '../lib/dates'
 import { formatUsd } from '../lib/money'
-import { rowDetail, taskMeta, taskState } from '../lib/tasks'
+import { isOpen, rowDetail, taskMeta, taskState } from '../lib/tasks'
 import { RecordDetail } from './RecordDetail'
 import { TaskDetail } from './TaskDetail'
 
 const byTime = (a: Task, b: Task) => (a.date + (a.time ?? '99')).localeCompare(b.date + (b.time ?? '99'))
-// Inside a day: overdue first, then open ones by time, done ones at the end (Figma "Schedule · unified")
-const rank = (x: Task) => (x.doneAt || x.skippedAt ? 2 : taskState(x) === 'waiting' ? 0 : 1)
+// Inside a day: overdue first, then the day in time order — a done (or skipped) task stays at its time, crossed out,
+// so the day reads as a timeline (Nov 30; it used to move to the end)
+const rank = (x: Task) => (!x.doneAt && !x.skippedAt && taskState(x) === 'waiting' ? 0 : 1)
 const byDay = (a: Task, b: Task) => rank(a) - rank(b) || byTime(a, b)
 
 /** Figma "Schedule · unified" (S1–S5): header like Today, Week / Month, the calendar of Day tiles, then the selected day. */
@@ -28,6 +29,7 @@ export function Schedule() {
   const navigate = useNavigate()
   const { pets, tasks, records, toggleTask } = useApp()
   const openBoo = useUi((s) => s.openBoo)
+  const showToast = useUi((s) => s.showToast)
   const t = today()
   // ?day=2026-12-09 (a tapped reminder) opens on that day
   const [params] = useSearchParams()
@@ -64,6 +66,8 @@ export function Schedule() {
   const shift = (n: number) => (view === 'week' ? setSelected((d) => addDays(d, 7 * n)) : setMonth((m) => addMonths(m.slice(0, 8) + '01', n)))
 
   const toDo = tasks.filter((x) => x.date === selected).sort(byDay)
+  // On today: what is still not done from earlier days, on top (it is on Today's Coming up too; Nov 30)
+  const overdue = selected === t ? tasks.filter((x) => x.date < t && isOpen(x, t) && taskState(x) === 'waiting').sort(byTime) : []
   const doneCount = toDo.filter((x) => x.doneAt).length
   const happened = records.filter((r) => r.date === selected).sort((a, b) => (a.time ?? '99').localeCompare(b.time ?? '99'))
   const next = tasks.filter((x) => !x.doneAt && !x.skippedAt && x.date > selected && x.date >= t).sort(byTime)[0]
@@ -153,6 +157,30 @@ export function Schedule() {
           </div>
         )}
 
+        {overdue.length > 0 && (
+          <Section title="Overdue" trailing={`${overdue.length}`}>
+            {overdue.map((x) => {
+              const pet = petById(pets, x.petId)
+              return (
+                <TaskRow
+                  key={x.id}
+                  title={x.title}
+                  detail={rowDetail(x)}
+                  meta={taskMeta(x, pet?.name)}
+                  state={taskState(x)}
+                  pet={pet}
+                  // It leaves this list once done (it belongs to its own day), so say so, with Undo
+                  onToggle={() => {
+                    toggleTask(x.id)
+                    showToast(`${x.title} — done`, () => toggleTask(x.id))
+                  }}
+                  onOpen={() => setOpenTask(x.id)}
+                />
+              )
+            })}
+          </Section>
+        )}
+
         {toDo.length > 0 && (
           <Section title="To do" trailing={`${doneCount} of ${toDo.length} done`}>
             {toDo.map((x) => {
@@ -186,7 +214,7 @@ export function Schedule() {
             Nothing planned yet. Reminders show up here once I read a vet paper.
           </BooBubble>
         )}
-        {tasks.length > 0 && toDo.length === 0 && happened.length === 0 && (
+        {tasks.length > 0 && toDo.length === 0 && overdue.length === 0 && happened.length === 0 && (
           <BooHint title="All good." pose="sleeping">{next ? `Next: ${next.title} for ${nextPet?.name} ${relative(next.date)}.` : 'Nothing due soon.'}</BooHint>
         )}
       </div>
