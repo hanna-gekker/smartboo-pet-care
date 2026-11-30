@@ -6,6 +6,8 @@ import { useState } from 'react'
 import { Capacitor } from '@capacitor/core'
 import { Share } from '@capacitor/share'
 import { BottomSheet } from '../components/BottomSheet'
+import { Button } from '../components/Button'
+import { TextField } from '../components/TextField'
 import { RecordSheet } from '../components/RecordSheet'
 import { medOfRecord, petById, useApp } from '../data/useApp'
 import { useUi } from '../data/useUi'
@@ -17,7 +19,8 @@ import { recordIcon, recordKind } from '../lib/records'
 const canShare = () => Capacitor.isNativePlatform() || typeof navigator.share === 'function'
 
 export function RecordDetail({ recordId, onClose }: { recordId: string | null; onClose: () => void }) {
-  const { records, pets, documents, meds, tasks, addRecord, removeRecord, updateRecord, stopMed, removeMed, restore } = useApp()
+  const { records, pets, documents, vaccines, meds, tasks, addRecord, removeRecord, updateRecord, stopMed, removeMed, removeDocument, restore } = useApp()
+  const [editing, setEditing] = useState(false)
   const { showToast } = useUi()
   // A tap on "From a vet paper" shows the paper's own record in the same sheet
   const [shownId, setShownId] = useState<string | null>(null)
@@ -25,6 +28,7 @@ export function RecordDetail({ recordId, onClose }: { recordId: string | null; o
   const record = records.find((r) => r.id === id)
   const pet = record && petById(pets, record.petId)
   const close = () => {
+    setEditing(false)
     setShownId(null)
     onClose()
   }
@@ -43,6 +47,22 @@ export function RecordDetail({ recordId, onClose }: { recordId: string | null; o
   const med = medOfRecord(record, meds)
   const running = med && (!med.until || med.until >= today())
   const details = record.answers?.length ? undefined : record.type === 'weight' ? undefined : record.detail
+
+  if (editing)
+    return (
+      <BottomSheet open onClose={close} label={title}>
+        <RecordEdit
+          key={record.id}
+          record={record}
+          unit={pet.weightUnit}
+          onCancel={() => setEditing(false)}
+          onSave={(patch) => {
+            updateRecord(record.id, patch)
+            setEditing(false)
+          }}
+        />
+      </BottomSheet>
+    )
 
   return (
     <BottomSheet open onClose={close} label={title}>
@@ -74,6 +94,7 @@ export function RecordDetail({ recordId, onClose }: { recordId: string | null; o
             : undefined
         }
         onShare={canShare() ? () => void share(record, pet, title, details) : undefined}
+        onEdit={() => setEditing(true)}
         action={
           running
             ? {
@@ -87,9 +108,15 @@ export function RecordDetail({ recordId, onClose }: { recordId: string | null; o
             : undefined
         }
         onDelete={() => {
-          removeRecord(record.id)
-          if (med) removeMed(med.id)
-          showToast(`Deleted from ${pet.name}’s history`, () => (med ? restore({ records, meds, tasks }) : addRecord(record)))
+          // A vet paper goes with everything filed from it; a course's first record goes with the course
+          if (record.type === 'document' && doc) {
+            removeDocument(doc.id)
+            showToast(`Deleted from ${pet.name}’s history`, () => restore({ documents, records, vaccines, meds, tasks }))
+          } else {
+            removeRecord(record.id)
+            if (med) removeMed(med.id)
+            showToast(`Deleted from ${pet.name}’s history`, () => (med ? restore({ records, meds, tasks }) : addRecord(record)))
+          }
           close()
         }}
       />
@@ -116,4 +143,41 @@ async function share(r: PetRecord, pet: Pet, title: string, details?: string) {
   } catch {
     // Closed the share sheet
   }
+}
+
+/** The fields to correct a record: its title and day; for a weight, the number. */
+function RecordEdit({ record, unit, onSave, onCancel }: { record: PetRecord; unit: string; onSave: (patch: Partial<PetRecord>) => void; onCancel: () => void }) {
+  const isWeight = record.type === 'weight'
+  const [title, setTitle] = useState(record.title)
+  const [date, setDate] = useState(record.date)
+  const [weight, setWeight] = useState(record.value !== undefined ? String(record.value) : '')
+  const value = parseFloat(weight.replace(',', '.'))
+  const ready = !!date && (isWeight ? value > 0 : title.trim() !== '')
+  return (
+    <form
+      noValidate
+      onSubmit={(e) => {
+        e.preventDefault()
+        if (ready) onSave(isWeight ? { date, value } : { date, title: title.trim() })
+      }}
+      className="flex flex-col gap-16 pt-8 pb-24"
+    >
+      <div className="flex flex-col gap-8">
+        {isWeight ? (
+          <TextField label={`Weight (${unit})`} inputMode="decimal" value={weight} onChange={(e) => setWeight(e.target.value)} autoComplete="off" />
+        ) : (
+          <TextField label="Title" value={title} onChange={(e) => setTitle(e.target.value)} autoComplete="off" />
+        )}
+        <TextField label="Date" type="date" max={today()} trailingIcon="calendar" value={date} onChange={(e) => setDate(e.target.value)} />
+      </div>
+      <div className="flex flex-col gap-8">
+        <Button full size="large" type="submit" disabled={!ready}>
+          Save
+        </Button>
+        <Button full variant="ghost" onClick={onCancel}>
+          Cancel
+        </Button>
+      </div>
+    </form>
+  )
 }

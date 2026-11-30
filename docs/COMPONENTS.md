@@ -94,7 +94,7 @@ Every screen is built from `src/components/`; the old Button, IconButton, Card, 
 
 | Component | File | Props |
 |---|---|---|
-| List row (Figma List row + Summary row) | `ListRow.tsx` | `title` · `subtitle` · `label` (small text above, like Summary row) · `value` · leading `icon` / `pet` / `emoji` · `trailing` (chevron or an action pill like "Call") · `href` or `onClick` (the whole row is the tap target) |
+| List row (Figma List row + Summary row) | `ListRow.tsx` | `title` · `subtitle` · `label` (small text above, like Summary row) · `value` · leading `icon` / `pet` / `photo` (a round photo, the owner in Settings) / `emoji` · `trailing` (chevron or an action pill like "Call") · `href` or `onClick` (the whole row is the tap target). A pill with its own `href` on a row with `onClick` makes two tap targets: the row opens, the pill calls (the vets in Settings, Nov 29, 2026) |
 | Pet avatar | `PetAvatar.tsx` | `pet` · `size` (sm 40, md 48, lg 72, xl 80, hero 128 — the size/avatar-* tokens) · `dueSoon` |
 
 Still hand-built, for later: Key fact tile and Timeline item (Pet folder), Filter chip (`Chip` in `ui.tsx`), Ask Boo input (Today, Boo sheet), Status pill, Pet avatar petals, Nav bar and Screen title, the Boo sheet's big actions.
@@ -484,7 +484,7 @@ Figma: ✏️ Drafts → "Record detail sheet · draft · 2026-11-26" (Health no
 |---|---|---|
 | **Record sheet** *(new)* | `RecordSheet.tsx` (inside `BottomSheet`) | One record, opened by tapping it in a pet's History or in Schedule → Happened. Top: the category chip (Timeline item icon), the kind (Body S, `accent/primary`) and the title (Title). The pet row (photo 48, name, day and time). **What you said** (Caption Strong label): the owner's words to Boo, word for word, on `surface/canvas`, radius 16, with "Told Boo · {day}, {time}" (Caption). **Boo asked**: Boo's follow-up question and the answer chips (`Chip role="radio"`, one choice per row, can be changed here). **Details**: the record's detail line. **From a vet paper**: a List row (file icon, the paper's title, clinic · date, chevron) that opens the paper's own record. Bottom: Share (Secondary, Large, share icon) and Delete (Ghost) — deleting shows a toast with Undo. Each block shows only when there is something in it. |
 
-Props: `icon` · `kind` · `title` · `pet` · `when` · `said` (+ `saidWhen`) · `question` + `choices` (rows of two) + `answers` + `onAnswer` · `details` · `source` ({ title, subtitle, onOpen }) · `onShare` · `action` ({ label, onClick }) · `onDelete`.
+Props: `icon` · `kind` · `title` · `pet` · `when` · `said` (+ `saidWhen`) · `question` + `choices` (rows of two) + `answers` + `onAnswer` · `details` · `source` ({ title, subtitle, onOpen }) · `onShare` · `onEdit` (an **Edit** button, Secondary Large; the screen then shows the fields in place of the sheet) · `action` ({ label, onClick }) · `onDelete`.
 
 Also used (decided Nov 29, 2026): a **task** opens in the same sheet from Today → Coming up and Schedule → To do — kind "Reminder", title, the pet row with the day and time, Details (the dose), Delete ("Deleted from Schedule" + Undo). The record that started a course of meds gets `action` **Stop course** (Secondary, Large) above Delete while the course runs.
 

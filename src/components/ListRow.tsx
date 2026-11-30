@@ -30,8 +30,9 @@ type ListRowProps = {
   photo?: string
   /** Leading emoji, e.g. for the share sets. */
   emoji?: string
-  /** Trailing: chevron, or an action pill (Summary row Trailing=Action). Never both. */
-  trailing?: 'chevron' | { label: string; icon?: IconName }
+  /** Trailing: chevron, or an action pill (Summary row Trailing=Action). Never both.
+   *  A pill with its own `href` on a row with `onClick` is a second tap target: the row opens, the pill calls. */
+  trailing?: 'chevron' | { label: string; icon?: IconName; href?: string }
   href?: string
   onClick?: () => void
   /** A choice in a list (Share → Who is it for?): the row is a radio, tinted accent/primary-subtle with a checked
@@ -41,6 +42,16 @@ type ListRowProps = {
 }
 
 export function ListRow({ title, subtitle, label, value, icon, iconTone = 'accent', pet, photo, emoji, trailing, href, onClick, selected, 'data-state': state }: ListRowProps) {
+  const pill = trailing && trailing !== 'chevron' ? trailing : undefined
+  // The row opens and the pill has its own link: two tap targets side by side
+  const split = !!(pill?.href && onClick)
+  const pillCls = 'flex h-control-32 shrink-0 items-center gap-4 rounded-full bg-accent-primary-subtle px-12 text-body font-medium text-accent-on-subtle'
+  const pillBody = pill && (
+    <span className={pillCls}>
+      {pill.icon && <Icon name={pill.icon} size={16} />}
+      {pill.label}
+    </span>
+  )
   const content = (
     <>
       {photo && <img src={photo} alt="" className="size-control-40 shrink-0 rounded-full object-cover" draggable={false} />}
@@ -67,16 +78,22 @@ export function ListRow({ title, subtitle, label, value, icon, iconTone = 'accen
       {value !== undefined && <span className="min-w-0 max-w-3/5 truncate text-right text-body-s text-text-secondary">{value}</span>}
       {selected !== undefined && <Checkbox checked={selected} />}
       {trailing === 'chevron' && <Icon name="chevron-right" size={20} className="shrink-0 text-text-secondary" />}
-      {trailing && trailing !== 'chevron' && (
-        <span className="flex h-control-32 shrink-0 items-center gap-4 rounded-full bg-accent-primary-subtle px-12 text-body font-medium text-accent-on-subtle">
-          {trailing.icon && <Icon name={trailing.icon} size={16} />}
-          {trailing.label}
-        </span>
-      )}
+      {pill && !split && pillBody}
     </>
   )
   // Rows sit inside cards that clip their corners, so the focus outline is drawn inside the row
   const cls = 'flex w-full min-h-control-56 items-center gap-16 px-24 py-16 focus-inset'
+  if (split)
+    return (
+      <div data-state={state} className="flex w-full items-stretch">
+        <button type="button" onClick={onClick} className="press focus-inset flex min-h-control-56 min-w-0 flex-1 items-center gap-16 py-16 pr-8 pl-24 active:bg-surface-subtle">
+          {content}
+        </button>
+        <a href={pill!.href} aria-label={`${pill!.label} ${typeof title === 'string' ? title : ''}`.trim()} className="press focus-inset flex min-h-control-44 shrink-0 items-center pr-24 pl-8">
+          {pillBody}
+        </a>
+      </div>
+    )
   if (href)
     return (
       <a href={href} data-state={state} className={`press ${cls} active:bg-surface-subtle data-[state=pressed]:bg-surface-subtle`}>

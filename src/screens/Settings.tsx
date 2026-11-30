@@ -70,8 +70,8 @@ export function Settings() {
             label={i === 0 ? 'Primary vet' : undefined}
             title={v.name}
             subtitle={v.clinic}
-            trailing={{ label: 'Call', icon: 'phone' }}
-            href={`tel:${v.phone}`}
+            trailing={{ label: 'Call', icon: 'phone', href: `tel:${v.phone}` }}
+            onClick={() => navigate('/settings/vet', { state: { vet: v.name } })}
           />
         ))}
         <ListRow icon="plus" iconTone="soft" title="Add a vet" subtitle="emergency or specialist" trailing="chevron" onClick={() => navigate('/settings/vet')} />

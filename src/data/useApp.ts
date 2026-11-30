@@ -7,7 +7,7 @@ import { syncReminders } from '../lib/reminders'
 import { shortVaccine } from '../lib/vaccines'
 import { emptyData, sampleData } from './sample'
 import { clearData, loadData, saveData } from './store'
-import type { AppData, Med, Pet, PetDocument, PetRecord, Settings, Task, Vaccine } from './types'
+import type { AppData, Med, Pet, PetDocument, PetRecord, Settings, Task, Vaccine, Vet } from './types'
 
 export const newId = (prefix = 'id') => `${prefix}-${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 7)}`
 
@@ -17,6 +17,12 @@ type AppState = AppData & {
   toggleTask: (id: string) => void
   addTask: (task: Task) => void
   removeTask: (id: string) => void
+  updateTask: (id: string, patch: Partial<Task>) => void
+  /** Deletes a vet paper with everything filed from it: its vaccines and their open tasks, its records, and the
+   *  courses of meds it started. */
+  removeDocument: (id: string) => void
+  /** Changes a vet everywhere it is used (the pets' profiles and Settings); `next` undefined deletes it. */
+  changeVet: (name: string, next?: Vet) => void
   addPet: (pet: Pet) => void
   updatePet: (id: string, patch: Partial<Pet>) => void
   /** Deletes the pet with everything filed for it. For Undo, keep the data from before and give it to `restore`. */
@@ -91,6 +97,30 @@ export const useApp = create<AppState>((set, get) => ({
   addTask: (task) => set((s) => ({ tasks: [...s.tasks, task] })),
 
   removeTask: (id) => set((s) => ({ tasks: s.tasks.filter((t) => t.id !== id) })),
+
+  updateTask: (id, patch) => set((s) => ({ tasks: s.tasks.map((t) => (t.id === id ? { ...t, ...patch } : t)) })),
+
+  removeDocument: (id) =>
+    set((s) => {
+      const records = s.records.filter((r) => r.documentId === id)
+      const vaccines = s.vaccines.filter((v) => v.documentId === id)
+      const meds = s.meds.filter((m) => records.some((r) => medOfRecord(r, s.meds) === m))
+      const gone = (t: Task) =>
+        meds.some((m) => isDoseOf(t, m)) || (t.kind === 'vaccine' && !t.doneAt && vaccines.some((v) => v.petId === t.petId && v.due === t.date && (t.vaccine ?? t.title) === v.name))
+      return {
+        documents: s.documents.filter((d) => d.id !== id),
+        records: s.records.filter((r) => r.documentId !== id),
+        vaccines: s.vaccines.filter((v) => v.documentId !== id),
+        meds: s.meds.filter((m) => !meds.includes(m)),
+        tasks: s.tasks.filter((t) => !gone(t)),
+      }
+    }),
+
+  changeVet: (name, next) =>
+    set((s) => ({
+      pets: s.pets.map((p) => (p.vet?.name === name ? { ...p, vet: next } : p)),
+      settings: { ...s.settings, vets: (s.settings.vets ?? []).flatMap((v) => (v.name === name ? (next ? [next] : []) : [v])) },
+    })),
 
   addPet: (pet) => set((s) => ({ pets: [...s.pets, { ...pet, color: pet.color ?? pickPetColor(pet.species, s.pets) }] })),
 
