@@ -11,7 +11,7 @@ import { answersLine, howOften, samplePaper, type BooResult, type PaperMed, type
 import { readPaper, understand } from '../lib/booClient'
 import { canListen, listen } from '../lib/speech'
 import { BOO_ERRORS, BooPaperError, type BooErrorCase } from '../lib/booErrors'
-import { askPermission, openAppSettings, syncReminders } from '../lib/reminders'
+import { askPermission, openAppSettings, spanLabel, syncReminders } from '../lib/reminders'
 import { addDays, ageShort, formatDay, nowTime, today } from '../lib/dates'
 import { PET_PHOTO_SIDE, shrinkPhoto } from '../lib/photo'
 import { speciesLabel } from '../lib/species'
@@ -285,7 +285,7 @@ function StepView({ step, setStep, text, setText, sendNow }: { step: Step; setSt
       )
 
     case 'talk':
-      return <Talk onDone={(t) => (t ? send(t) : setStep({ name: 'menu' }))} onNotHeard={() => setStep({ name: 'error', kind: 'not-heard' })} onMicOff={() => setStep({ name: 'error', kind: 'mic-off' })} />
+      return <Talk onDone={(t) => (t ? send(t) : setStep({ name: 'menu' }))} onType={() => setStep({ name: 'type' })} onNotHeard={() => setStep({ name: 'error', kind: 'not-heard' })} onMicOff={() => setStep({ name: 'error', kind: 'mic-off' })} />
 
     case 'error': {
       const e = BOO_ERRORS[step.kind]
@@ -340,7 +340,7 @@ function StepView({ step, setStep, text, setText, sendNow }: { step: Step; setSt
       // Figma 6e
       return (
         <div className="flex flex-col gap-16">
-          <SheetHeader title="Remind you 2 weeks before each one?" pose="bell" />
+          <SheetHeader title={`Remind you ${spanLabel(app.settings.remindDaysBefore).replace(/^in /, '')} before each one?`} pose="bell" />
           <div className="flex flex-col gap-8">
             <Button
               full
@@ -608,7 +608,7 @@ function NewPetReview({ found, onConfirm }: { found: Extract<BooResult, { kind: 
             options={SPECIES.map((s) => ({ value: s, label: speciesLabel(s) }))}
           />
           <TextField label="Breed" value={pet.breed ?? ''} onChange={(e) => set({ breed: e.target.value })} />
-          <TextField label="Date of birth" type="date" value={pet.birthDate ?? ''} onChange={(e) => set({ birthDate: e.target.value })} />
+          <TextField label="Date of birth" type="date" max={today()} value={pet.birthDate ?? ''} onChange={(e) => set({ birthDate: e.target.value })} />
         </Card>
       ) : (
         <Card variant="list" className="overflow-hidden">
@@ -643,7 +643,7 @@ function PaperReview({ paper, onConfirm }: { paper: ParsedPaper; onConfirm: (sav
       const form = forms[i]
       const existing = existingOf(form.name)
       const petId = existing?.id ?? newId('pet')
-      const pet: Pet = existing ?? { id: petId, name: form.name.trim(), species: found.species, breed: form.breed, birthDate: form.birthDate, weightUnit: 'kg', allergies: [] }
+      const pet: Pet = existing ?? { id: petId, name: form.name.trim(), species: found.species, breed: form.breed, birthDate: form.birthDate, weightUnit: weightUnits(found.species)[0], allergies: [] }
       // The same paper snapped twice: nothing is filed again, only a vaccine the folder doesn't have yet
       const same = existing && app.documents.find((d) => d.petId === petId && d.title === paper.title && d.date === paper.date && (d.clinic ?? '') === (paper.clinic ?? ''))
       const documentId = same?.id ?? newId('doc')
@@ -718,7 +718,7 @@ function PaperReview({ paper, onConfirm }: { paper: ParsedPaper; onConfirm: (sav
               <TextField label="Name" value={forms[i].name} onChange={(e) => edit(i, { name: e.target.value })} />
               <TextField label="Species" value={found.species} readOnly />
               <TextField label="Breed" value={forms[i].breed} onChange={(e) => edit(i, { breed: e.target.value })} />
-              <TextField label="Born" type="date" value={forms[i].birthDate} onChange={(e) => edit(i, { birthDate: e.target.value })} needsCheck={found.unsure.includes('birthDate')} />
+              <TextField label="Born" type="date" max={today()} value={forms[i].birthDate} onChange={(e) => edit(i, { birthDate: e.target.value })} needsCheck={found.unsure.includes('birthDate')} />
             </div>
 
             {found.vaccines.length > 0 && (
@@ -913,6 +913,7 @@ function ResultView({ result, phrase, onBack, onPick }: { result: BooResult; phr
           kind="New course of meds"
           title={result.name}
           onConfirm={() => {
+            const before = useApp.getState()
             const times = courseTimes(result.perDay)
             for (const pet of pets) {
               const medId = newId('med')
@@ -934,7 +935,7 @@ function ResultView({ result, phrase, onBack, onPick }: { result: BooResult; phr
                 detail: `${result.dose} for ${result.days} days`,
               })
             }
-            showToast(`${result.name} added to ${pets.map((p) => p.name).join(' & ')}’s schedule`)
+            showToast(`${result.name} added to ${pets.map((p) => p.name).join(' & ')}’s schedule`, () => app.restore({ meds: before.meds, tasks: before.tasks, records: before.records }))
             closeBoo()
           }}
         >
@@ -990,8 +991,9 @@ function SymptomReview({ pet, result, phrase, said }: { pet: Pet; result: Extrac
         onTitle={setTitle}
         confirmDisabled={!title.trim()}
         onConfirm={() => {
+          const id = newId('rec')
           app.addRecord({
-            id: newId('rec'),
+            id,
             petId: pet.id,
             type: 'health',
             date: today(),
@@ -1001,7 +1003,7 @@ function SymptomReview({ pet, result, phrase, said }: { pet: Pet; result: Extrac
             question: result.question,
             ...(picked.length > 0 && { answers: picked, detail: answersLine(picked) }),
           })
-          showToast(`Saved to ${pet.name}'s history`)
+          showToast(`Saved to ${pet.name}'s history`, () => app.removeRecord(id))
           closeBoo()
         }}
       >
@@ -1048,7 +1050,7 @@ function ReviewShell({ pets, kind, title, onTitle, confirmDisabled, children, on
 }
 
 /** Talk: listens until Done (lib/speech.ts: the iPhone's speech recognition, or the browser's). */
-function Talk({ onDone, onNotHeard, onMicOff }: { onDone: (text: string) => void; onNotHeard: () => void; onMicOff: () => void }) {
+function Talk({ onDone, onType, onNotHeard, onMicOff }: { onDone: (text: string) => void; onType: () => void; onNotHeard: () => void; onMicOff: () => void }) {
   const [heard, setHeard] = useState('')
   const [supported, setSupported] = useState(canListen)
   const recRef = useRef<{ stop: () => void } | null>(null)
@@ -1101,7 +1103,7 @@ function Talk({ onDone, onNotHeard, onMicOff }: { onDone: (text: string) => void
         <>
           <p className="mt-16 font-display text-title font-medium">Voice works in the iPhone app</p>
           <p className="mt-8 text-body text-text-secondary">This browser can’t listen. Type to Boo instead.</p>
-          <Button variant="secondary" onClick={() => onDone('')} className="mt-16">
+          <Button variant="secondary" onClick={onType} className="mt-16">
             Type instead
           </Button>
         </>

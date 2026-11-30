@@ -9,9 +9,11 @@ import { StackScreen } from '../components/ui'
 import { newId, petById, useApp } from '../data/useApp'
 import { useUi } from '../data/useUi'
 import type { Pet, Species, Vet } from '../data/types'
+import { today } from '../lib/dates'
 import { petColor } from '../lib/petColors'
 import { PET_PHOTO_SIDE, shrinkPhoto } from '../lib/photo'
 import { SPECIES, speciesLabel } from '../lib/species'
+import { weightUnits } from '../lib/weight'
 
 /** Add your pet (new) or Edit profile (existing). */
 export function PetForm() {
@@ -37,7 +39,7 @@ export function PetForm() {
       ...pet,
       name: pet.name.trim(),
       // An edit keeps the unit the weights were logged in
-      weightUnit: existing ? pet.weightUnit : ['dog', 'cat'].includes(pet.species) ? 'kg' : 'g',
+      weightUnit: existing ? pet.weightUnit : weightUnits(pet.species)[0],
       allergies: allergies.split(',').map((a) => a.trim()).filter(Boolean),
     }
     if (existing) {
@@ -98,7 +100,7 @@ export function PetForm() {
             options={SPECIES.map((s) => ({ value: s, label: speciesLabel(s) }))}
           />
           <TextField label="Breed" value={pet.breed ?? ''} onChange={(e) => set({ breed: e.target.value })} placeholder="Beagle" />
-          <TextField label="Date of birth" type="date" trailingIcon="calendar" value={pet.birthDate ?? ''} onChange={(e) => set({ birthDate: e.target.value })} />
+          <TextField label="Date of birth" type="date" max={today()} trailingIcon="calendar" value={pet.birthDate ?? ''} onChange={(e) => set({ birthDate: e.target.value })} />
           {existing && (
             <>
               <TextField label="Microchip" value={pet.microchip ?? ''} onChange={(e) => set({ microchip: e.target.value })} />

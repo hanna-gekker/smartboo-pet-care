@@ -8,10 +8,16 @@ export type TaskState = 'default' | 'done' | 'waiting'
 
 const clock = (d: Date) => `${String(d.getHours()).padStart(2, '0')}:${String(d.getMinutes()).padStart(2, '0')}`
 
+/** A dose of a course of meds (it has a time) that was not given on its day. It stays on that day in Schedule,
+ *  unchecked, but is no longer asked for: not overdue, not in Today. A med without a time (monthly flea drops)
+ *  does stay overdue. */
+export const isMissedDose = (task: Task, t = today()) => task.kind === 'med' && task.time !== undefined && !task.doneAt && task.date < t
+
 /** done — crossed out; waiting — not done and its day or time has passed; default — everything else. */
 export function taskState(task: Task, now = new Date()): TaskState {
   if (task.doneAt) return 'done'
   const t = today()
+  if (isMissedDose(task, t)) return 'default'
   if (task.date < t || (task.date === t && task.time !== undefined && task.time < clock(now))) return 'waiting'
   return 'default'
 }
@@ -61,7 +67,7 @@ export const rowDetail = (task: Task) => (task.kind === 'vaccine' ? undefined : 
 export function petStatus(tasks: Task[], petId: string, horizonDays = 60): { label: string; overdue: boolean; due: boolean } {
   const t = today()
   const open = tasks
-    .filter((x) => x.petId === petId && !x.doneAt && x.kind !== 'chore')
+    .filter((x) => x.petId === petId && !x.doneAt && x.kind !== 'chore' && !isMissedDose(x, t))
     .sort((a, b) => (a.date + (a.time ?? '99')).localeCompare(b.date + (b.time ?? '99')))
   const late = open.filter((x) => x.date < t)
   if (late.length > 1) return { label: `${late.length} overdue`, overdue: true, due: true }

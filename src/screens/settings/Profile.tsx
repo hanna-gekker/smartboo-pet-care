@@ -17,11 +17,14 @@ export function Profile() {
   // The phone is shown as "(415) 555-0193" (Figma), however it was saved
   const [owner, setOwner] = useState<Owner>(() => (settings.owner ? { ...settings.owner, phone: formatPhone(settings.owner.phone) } : { name: '', phone: '' }))
   const set = (patch: Partial<Owner>) => setOwner((o) => ({ ...o, ...patch }))
-  const ready = owner.name.trim() !== '' && owner.phone.trim() !== ''
+  // Name and phone go together; a photo alone can be saved too
+  const filled = owner.name.trim() !== '' && owner.phone.trim() !== ''
+  const ready = filled || (!!owner.photo && owner.name.trim() === '' && owner.phone.trim() === '')
 
   return (
     <StackScreen title="Your profile" withTabBar={false}>
       <form
+        noValidate
         onSubmit={(e) => {
           e.preventDefault()
           if (!ready) return

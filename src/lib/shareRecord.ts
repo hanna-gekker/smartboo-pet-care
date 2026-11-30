@@ -98,7 +98,7 @@ export function buildRecord(set: SetKey, petIds: string[], data: AppData): Share
         ...[...new Map(pets.filter((p) => p.vet).map((p) => [p.vet!.name, p.vet!])).values()].map((v) => ({
           text: [v.name, v.clinic, formatPhone(v.phone)].filter(Boolean).join(' · '),
         })),
-        ...(data.settings.owner ? [{ text: [data.settings.owner.name, formatPhone(data.settings.owner.phone), data.settings.owner.email].filter(Boolean).join(' · ') }] : []),
+        ...(data.settings.owner?.name ? [{ text: [data.settings.owner.name, formatPhone(data.settings.owner.phone), data.settings.owner.email].filter(Boolean).join(' · ') }] : []),
       ],
     },
   }
