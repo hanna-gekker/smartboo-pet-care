@@ -52,6 +52,7 @@ if (ONLY !== 'papers') {
       if (c.vaccineIds) check('vaccines', (got.question?.vaccineIds ?? []).join(',') === c.vaccineIds.join(','), got.question?.vaccineIds)
       if (c.recordIds) check('records', (got.question?.recordIds ?? [])[0] === c.recordIds[0], got.question?.recordIds)
       if (c.meds) check('meds', got.meds?.perDay === c.meds.perDay && got.meds?.days === c.meds.days, got.meds)
+      if (c.reminder) check('reminder', (got.reminder?.date ?? null) === c.reminder.date && (got.reminder?.time ?? null) === c.reminder.time, got.reminder)
       if (c.newPet) check('new pet', got.newPet?.name === c.newPet.name && got.newPet?.species === c.newPet.species && got.newPet?.ageMonths === c.newPet.ageMonths, got.newPet)
     }
     ok += checks - misses.length; all += checks

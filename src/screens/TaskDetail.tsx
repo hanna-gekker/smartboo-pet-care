@@ -20,6 +20,7 @@ const taskIcon: Record<TaskKind, IconName> = {
   insurance: 'file-text',
   vet: 'stethoscope',
   chore: 'calendar',
+  reminder: 'bell',
 }
 
 export function TaskDetail({ taskId, onClose }: { taskId: string | null; onClose: () => void }) {

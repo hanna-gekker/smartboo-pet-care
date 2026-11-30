@@ -64,6 +64,7 @@ Boo takes three kinds of input:
 | --- | --- | --- |
 | 📄 Document | photo of a vaccine certificate, PDF invoice | Finds the pet, vaccines, dates, meds, clinic, amount → review card → reminders |
 | 🎙️ Event | "Cleo weighs 950 grams", "Rocky threw up", "Ear drops twice a day for 10 days" | Files it in the folder, creates a course of meds, asks one follow-up question for a symptom |
+| ⏰ Reminder | "Remind me to book Rocky's grooming on Friday at 3" | A review card marked **Reminder**: title, Date and Time, all editable. Boo works out the day from what was said; if no day was said the Date is empty and must be filled in before Looks right |
 | ❓ Question | "When is Rocky's rabies due?", "When did Rocky last throw up?" | Answers only from the records and shows the source |
 
 ### What is saved right away vs. reviewed
@@ -92,7 +93,7 @@ Boo takes three kinds of input:
 - Medications are medicines only: tablets, liquids, drops, injections, flea / tick / heartworm products. Food and prescription diets are not medications, so they get no course and no reminders (decided Nov 25).
 - No diagnoses, no medication or dose advice. For red-flag signs from a fixed list: "That sounds worth a call to your vet today" + a button to call the vet.
 - Boo says plainly that it isn't a vet: on the first-use screen and in Settings → About ("Boo keeps your pet's records. It isn't a vet.").
-- There is always a non-AI path: manual add and edit.
+- There is always a non-AI path: manual add and edit. The Boo sheet has **Add by hand** under the three tiles → **Weight · Note · Vaccine · Reminder** → a short form: the pet (picked by the owner, never preselected when there are several), the fields of that kind, **Save** ("Saved to Rocky’s history" + Undo; a reminder: "Book grooming added to Rocky’s schedule" + Undo). A vaccine added by hand with a due date still ahead also gets its reminder. "Add by hand" in Boo's error messages opens these forms (before the first pet: Add your pet).
 
 ### When something goes wrong
 

@@ -70,6 +70,8 @@ export type BooResult =
   | { kind: 'record'; petId: string; type: PetRecord['type']; title: string; text: string }
   | { kind: 'symptom'; petId: string; title: string; question: string }
   | { kind: 'meds'; petId: string; name: string; dose: string; days: number; perDay: number; /** Both (8b): the same course for each. */ petIds?: string[] }
+  /** "Remind me to book grooming on Friday at 3": a review card; the day stays empty if none was said. */
+  | { kind: 'reminder'; petId: string; title: string; date?: string; time?: string }
   | {
       kind: 'answer'
       text: string

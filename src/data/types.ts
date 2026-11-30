@@ -70,7 +70,8 @@ export type Med = {
   until?: string // YYYY-MM-DD
 }
 
-export type TaskKind = 'vaccine' | 'med' | 'lab' | 'insurance' | 'chore' | 'vet'
+/** `reminder`: something the owner asked to be reminded of (by hand, or "remind me to…"). */
+export type TaskKind = 'vaccine' | 'med' | 'lab' | 'insurance' | 'chore' | 'vet' | 'reminder'
 
 export type Task = {
   id: string

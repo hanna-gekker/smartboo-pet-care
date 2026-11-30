@@ -28,6 +28,7 @@ import { ListRow } from './ListRow'
 import { PetAvatar } from './PetAvatar'
 import { AnswerChips } from './RecordSheet'
 import { TextField } from './TextField'
+import { Chip } from './ui'
 
 type Step =
   | { name: 'menu' }
@@ -43,6 +44,8 @@ type Step =
   | { name: 'thinking' }
   | { name: 'new-pet'; found: Extract<BooResult, { kind: 'new-pet' }> }
   | { name: 'result'; result: BooResult; phrase: string }
+  | { name: 'hand' }
+  | { name: 'hand-form'; what: HandKind }
   | { name: 'error'; kind: BooErrorCase; input?: 'paper' | 'voice'; retry?: () => void }
 
 export function BooSheet() {
@@ -114,7 +117,9 @@ function StepView({ step, setStep, text, setText, sendNow }: { step: Step; setSt
     }
   }, [reading, setStep, setPaperWaiting])
 
+  // The way without the AI: with a pet in the app, the by-hand forms; before the first pet, Add your pet
   const addByHand = () => {
+    if (app.pets.length) return setStep({ name: 'hand' })
     closeBoo()
     navigate('/pets/new')
   }
@@ -202,8 +207,29 @@ function StepView({ step, setStep, text, setText, sendNow }: { step: Step; setSt
             <BigAction icon="keyboard" label="Type" onClick={() => setStep({ name: 'type' })} />
           </div>
           <p className="text-caption text-text-secondary">Try: “Cleo weighs 950 grams” · “When is Rocky’s rabies due?”</p>
+          {app.pets.length > 0 && (
+            <Button variant="ghost" onClick={() => setStep({ name: 'hand' })} className="-my-8 self-center !text-accent-on-subtle">
+              Add by hand
+            </Button>
+          )}
         </div>
       )
+
+    case 'hand':
+      // The way without the AI: pick what to add, then a short form
+      return (
+        <div className="flex flex-col gap-16">
+          <SheetHeader title="Add by hand" />
+          <Card variant="list" className="overflow-hidden">
+            {HAND_KINDS.map((k) => (
+              <ListRow key={k.what} icon={k.icon} iconTone="soft" title={k.label} trailing="chevron" onClick={() => setStep({ name: 'hand-form', what: k.what })} />
+            ))}
+          </Card>
+        </div>
+      )
+
+    case 'hand-form':
+      return <HandForm what={step.what} />
 
     case 'type':
       return (
@@ -902,6 +928,11 @@ function ResultView({ result, phrase, onBack, onPick }: { result: BooResult; phr
     return <SymptomReview key={result.title} pet={pet} result={result} phrase={phrase} said={said} />
   }
 
+  if (result.kind === 'reminder') {
+    const pet = petById(app.pets, result.petId)!
+    return <ReminderReview key={result.title} pet={pet} result={result} said={said} />
+  }
+
   if (result.kind === 'meds') {
     const pets = (result.petIds ?? [result.petId]).map((id) => petById(app.pets, id)).filter(Boolean) as Pet[]
     const until = addDays(today(), result.days - 1)
@@ -1011,6 +1042,126 @@ function SymptomReview({ pet, result, phrase, said }: { pet: Pet; result: Extrac
         <AnswerChips answers={answers} onAnswer={setAnswers} />
       </ReviewShell>
     </div>
+  )
+}
+
+/** "Remind me to book grooming on Friday at 3": the title, day and time can be corrected; without a day there is
+ *  nothing to save yet (Boo doesn't pick one). */
+function ReminderReview({ pet, result, said }: { pet: Pet; result: Extract<BooResult, { kind: 'reminder' }>; said: ReactNode }) {
+  const app = useApp()
+  const { closeBoo, showToast } = useUi()
+  const [title, setTitle] = useState(result.title)
+  const [date, setDate] = useState(result.date ?? '')
+  const [time, setTime] = useState(result.time ?? '')
+  return (
+    <div className="flex flex-col gap-16 pt-8">
+      {said}
+      <ReviewShell
+        pets={[pet]}
+        kind="Reminder"
+        title={title}
+        onTitle={setTitle}
+        confirmDisabled={!title.trim() || !date}
+        onConfirm={() => {
+          const id = newId('task')
+          app.addTask({ id, petId: pet.id, kind: 'reminder', title: title.trim(), date, time: time || undefined, remind: true })
+          showToast(`${title.trim()} added to ${pet.name}’s schedule`, () => app.removeTask(id))
+          closeBoo()
+        }}
+      >
+        <div className="mt-12 grid grid-cols-2 gap-8">
+          <TextField label="Date" type="date" value={date} onChange={(e) => setDate(e.target.value)} needsCheck={!result.date && !date} />
+          <TextField label="Time" type="time" value={time} onChange={(e) => setTime(e.target.value)} />
+        </div>
+      </ReviewShell>
+    </div>
+  )
+}
+
+type HandKind = 'weight' | 'note' | 'vaccine' | 'reminder'
+const HAND_KINDS: { what: HandKind; label: string; icon: 'weight' | 'file-text' | 'syringe' | 'bell' }[] = [
+  { what: 'weight', label: 'Weight', icon: 'weight' },
+  { what: 'note', label: 'Note', icon: 'file-text' },
+  { what: 'vaccine', label: 'Vaccine', icon: 'syringe' },
+  { what: 'reminder', label: 'Reminder', icon: 'bell' },
+]
+
+/** Add by hand: the pet (picked, never guessed), the few fields of that kind, Save. Saved like Boo saves it. */
+function HandForm({ what }: { what: HandKind }) {
+  const app = useApp()
+  const { closeBoo, showToast } = useUi()
+  const [petId, setPetId] = useState(app.pets.length === 1 ? app.pets[0].id : '')
+  const [title, setTitle] = useState('')
+  const [weight, setWeight] = useState('')
+  const [date, setDate] = useState(what === 'reminder' ? '' : today())
+  const [time, setTime] = useState('')
+  const [due, setDue] = useState('')
+  const pet = petById(app.pets, petId)
+  const value = parseFloat(weight.replace(',', '.'))
+  const ready = !!pet && !!date && (what === 'weight' ? value > 0 : title.trim() !== '')
+
+  const save = () => {
+    if (!pet || !ready) return
+    const before = useApp.getState()
+    const name = title.trim()
+    if (what === 'weight') app.addRecord({ id: newId('rec'), petId, type: 'weight', date, time: date === today() ? nowTime() : undefined, title: 'Weight', value })
+    else if (what === 'note') app.addRecord({ id: newId('rec'), petId, type: 'note', date, time: date === today() ? nowTime() : undefined, title: name })
+    else if (what === 'vaccine') {
+      // Like a vaccine from a paper: the vaccine, a line in History, and a reminder if the next one is still ahead
+      useApp.setState((s) => ({
+        vaccines: [...s.vaccines, { id: newId('vax'), petId, name, given: date, ...(due && { due }) }],
+        records: [...s.records, { id: newId('rec'), petId, type: 'vaccine', date, title: `${shortVaccine(name)} given` }],
+        tasks: due && due >= today() ? [...s.tasks, { id: newId('task'), petId, kind: 'vaccine', title: name, detail: 'vaccine due', vaccine: name, date: due, remind: true }] : s.tasks,
+      }))
+    } else app.addTask({ id: newId('task'), petId, kind: 'reminder', title: name, date, time: time || undefined, remind: true })
+    const undo = () => app.restore({ records: before.records, vaccines: before.vaccines, tasks: before.tasks })
+    showToast(what === 'reminder' ? `${name} added to ${pet.name}’s schedule` : `Saved to ${pet.name}’s history`, undo)
+    closeBoo()
+  }
+
+  return (
+    <form
+      noValidate
+      onSubmit={(e) => {
+        e.preventDefault()
+        save()
+      }}
+      className="flex flex-col gap-16"
+    >
+      <SheetHeader title={HAND_KINDS.find((k) => k.what === what)!.label} />
+      {app.pets.length > 1 && (
+        <div role="radiogroup" aria-label="Pet" className="swipe-row -mx-24 -my-4 flex gap-8 px-24 py-4">
+          {app.pets.map((p) => (
+            <Chip key={p.id} role="radio" active={petId === p.id} onClick={() => setPetId(p.id)}>
+              {p.name}
+            </Chip>
+          ))}
+        </div>
+      )}
+      <div className="flex flex-col gap-8">
+        {what === 'weight' ? (
+          <TextField label={pet ? `Weight (${pet.weightUnit})` : 'Weight'} inputMode="decimal" value={weight} onChange={(e) => setWeight(e.target.value)} autoComplete="off" />
+        ) : (
+          <TextField label={what === 'vaccine' ? 'Vaccine' : 'Title'} value={title} onChange={(e) => setTitle(e.target.value)} autoComplete="off" />
+        )}
+        {what === 'reminder' ? (
+          <div className="grid grid-cols-2 gap-8">
+            <TextField label="Date" type="date" value={date} onChange={(e) => setDate(e.target.value)} />
+            <TextField label="Time" type="time" value={time} onChange={(e) => setTime(e.target.value)} />
+          </div>
+        ) : what === 'vaccine' ? (
+          <div className="grid grid-cols-2 gap-8">
+            <TextField label="Given" type="date" max={today()} value={date} onChange={(e) => setDate(e.target.value)} />
+            <TextField label="Due" type="date" value={due} onChange={(e) => setDue(e.target.value)} />
+          </div>
+        ) : (
+          <TextField label="Date" type="date" max={today()} trailingIcon="calendar" value={date} onChange={(e) => setDate(e.target.value)} />
+        )}
+      </div>
+      <Button full size="large" type="submit" disabled={!ready}>
+        Save
+      </Button>
+    </form>
   )
 }
 
