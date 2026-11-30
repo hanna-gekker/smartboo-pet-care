@@ -1,8 +1,9 @@
 // Text field — Figma "Form field" (Patterns).
 // States: Default, Focused, Needs check (Boo wasn't sure), Error. Plus disabled.
+// `options` makes it a choice list; `multiline` a four-line text area (Care notes).
 // The label is tied to the field, and a hint or error is read by VoiceOver together with it.
 
-import { useId, type InputHTMLAttributes, type SelectHTMLAttributes } from 'react'
+import { useId, type InputHTMLAttributes, type SelectHTMLAttributes, type TextareaHTMLAttributes } from 'react'
 import { Icon, type IconName } from './Icon'
 
 type Common = {
@@ -19,11 +20,14 @@ type Common = {
   'data-state'?: 'focus'
 }
 
-type InputProps = Common & Omit<InputHTMLAttributes<HTMLInputElement>, 'id'> & { options?: undefined }
+type InputProps = Common & Omit<InputHTMLAttributes<HTMLInputElement>, 'id'> & { options?: undefined; multiline?: undefined }
+/** A taller field for a few lines of free text (Care notes). */
+type AreaProps = Common & Omit<TextareaHTMLAttributes<HTMLTextAreaElement>, 'id'> & { multiline: true; options?: undefined }
 type SelectProps = Common &
   Omit<SelectHTMLAttributes<HTMLSelectElement>, 'id'> & {
     /** Turns the field into a choice list. */
     options: { value: string; label: string }[]
+    multiline?: undefined
   }
 
 const box = {
@@ -33,7 +37,7 @@ const box = {
   error: 'bg-surface-card ring-2 ring-status-error-border',
 }
 
-export function TextField(props: InputProps | SelectProps) {
+export function TextField(props: InputProps | SelectProps | AreaProps) {
   const { label, hint, error, needsCheck, trailingIcon, 'data-state': state, className = '', ...field } = props
   const id = useId()
   const messageId = `${id}-message`
@@ -61,6 +65,8 @@ export function TextField(props: InputProps | SelectProps) {
               </option>
             ))}
           </select>
+        ) : field.multiline ? (
+          <textarea rows={4} {...(({ multiline: _m, options: _o, ...rest }) => rest)(field as AreaProps)} {...fieldProps} className={`${fieldProps.className} resize-none`} />
         ) : (
           <input {...(field as Omit<InputProps, keyof Common | 'options'>)} {...fieldProps} />
         )}

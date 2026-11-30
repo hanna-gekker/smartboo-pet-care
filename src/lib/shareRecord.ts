@@ -1,17 +1,19 @@
 // What a shared record says (Share → Figma 17): one builder for both the on-screen preview and the PDF, so the
-// preview is exactly what the boarding place, the new vet or the ER gets.
+// preview is exactly what the boarding place, the pet sitter, the new vet or the ER gets.
 
 import type { AppData, Pet } from '../data/types'
-import { addDays, ageShort, formatDay, today } from './dates'
+import { isDoseOf } from '../data/useApp'
+import { addDays, ageShort, formatDay, formatTime, today } from './dates'
 import { formatPhone } from './phone'
 import { getsVaccines, speciesLabel } from './species'
 import { currentVaccines, byDue, isOverdue, shortName } from './vaccines'
 
-export type SetKey = 'boarding' | 'vet' | 'emergency'
+export type SetKey = 'boarding' | 'sitter' | 'vet' | 'emergency'
 
 /** Figma 15 "Who is it for?" */
-export const SETS: { key: SetKey; icon: 'home' | 'stethoscope' | 'shield-alert'; title: string; what: string; record: string }[] = [
+export const SETS: { key: SetKey; icon: 'home' | 'paw' | 'stethoscope' | 'shield-alert'; title: string; what: string; record: string }[] = [
   { key: 'boarding', icon: 'home', title: 'Boarding & groomer', what: 'Vaccines, vet, your contacts', record: 'Boarding & groomer record' },
+  { key: 'sitter', icon: 'paw', title: 'Pet sitter', what: 'Care notes, meds, allergies, vet, your contacts', record: 'Pet sitter record' },
   { key: 'vet', icon: 'stethoscope', title: 'New vet', what: 'Everything: history, meds, vaccines, documents', record: 'New vet record' },
   { key: 'emergency', icon: 'shield-alert', title: 'Emergency', what: 'Meds now, allergies, last 2 weeks of symptoms, vet, weight', record: 'Emergency record' },
 ]
@@ -75,6 +77,26 @@ export function buildRecord(set: SetKey, petIds: string[], data: AppData): Share
           ? getsVaccines(p.species)
             ? [{ lines: vaccineLines }]
             : []
+          : set === 'sitter'
+            ? [
+                // What the person staying with the pet needs: the routine, what to give and when, what is coming up
+                { title: 'Care notes', lines: (p.careNotes ?? '').split('\n').map((l) => l.trim()).filter(Boolean).map((text) => ({ text })) },
+                {
+                  title: 'Meds now',
+                  lines: meds.map((m) => {
+                    const times = [...new Set(data.tasks.filter((x) => isDoseOf(x, m) && x.date >= t && x.time).map((x) => x.time!))].sort().map((x) => formatTime(x))
+                    return { text: [`${m.name} — ${m.dose}`, times.join(', '), m.until && `until ${long(m.until)}`].filter(Boolean).join(' · ') }
+                  }),
+                },
+                {
+                  title: 'Coming up',
+                  lines: data.tasks
+                    .filter((x) => x.petId === p.id && !x.doneAt && !x.skippedAt && x.kind !== 'med' && x.date >= t && x.date <= addDays(t, 14))
+                    .sort((a, b) => (a.date + (a.time ?? '')).localeCompare(b.date + (b.time ?? '')))
+                    .map((x) => ({ text: [formatDay(x.date, { weekday: 'short', month: 'short', day: 'numeric' }), x.time && formatTime(x.time), x.title].filter(Boolean).join(' · ') })),
+                },
+                { title: 'Allergies', lines: allergyLines },
+              ]
           : set === 'emergency'
             ? [
                 { title: 'Meds now', lines: medLines },
@@ -116,7 +138,8 @@ export function buildRecord(set: SetKey, petIds: string[], data: AppData): Share
     contacts: {
       title: 'Vet & owner',
       lines: [
-        ...[...new Map(pets.filter((p) => p.vet).map((p) => [p.vet!.name, p.vet!])).values()].map((v) => ({
+        // A sitter also gets the vets added in Settings (the emergency clinic)
+        ...[...new Map([...pets.filter((p) => p.vet).map((p) => p.vet!), ...(set === 'sitter' ? (data.settings.vets ?? []) : [])].map((v) => [v.name, v])).values()].map((v) => ({
           text: [v.name, v.clinic, formatPhone(v.phone)].filter(Boolean).join(' · '),
         })),
         ...(data.settings.owner?.name ? [{ text: [data.settings.owner.name, formatPhone(data.settings.owner.phone), data.settings.owner.email].filter(Boolean).join(' · ') }] : []),

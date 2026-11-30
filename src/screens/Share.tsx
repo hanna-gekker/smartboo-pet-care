@@ -2,8 +2,9 @@
 // The preview and the PDF come from one builder (lib/shareRecord.ts), so what you see is what they get.
 
 import { useState } from 'react'
-import { useSearchParams } from 'react-router'
+import { useLocation, useNavigate, useSearchParams } from 'react-router'
 import { AttentionCard } from '../components/AttentionCard'
+import { BooHint } from '../components/BooHint'
 import { Button } from '../components/Button'
 import { Card } from '../components/Card'
 import { Checkbox } from '../components/Checkbox'
@@ -21,12 +22,14 @@ export function Share() {
   const [params] = useSearchParams()
   const app = useApp()
   const showToast = useUi((s) => s.showToast)
-  const [step, setStep] = useState<1 | 2 | 3>(1)
-  const [set, setSet] = useState<SetKey>('boarding')
+  // Back from Edit (adding care notes): the same record and step are still here
+  const kept = useLocation().state as { set?: SetKey; step?: 1 | 2 | 3; chosen?: string[] } | null
+  const [step, setStep] = useState<1 | 2 | 3>(kept?.step ?? 1)
+  const [set, setSet] = useState<SetKey>(kept?.set ?? 'boarding')
   // Opened from a pet's folder: that pet is already picked, so "Which pets?" is skipped (Back from the preview
   // still opens it, to add another pet)
   const fromPet = params.get('pet')
-  const [chosen, setChosen] = useState<string[]>(fromPet ? [fromPet] : [])
+  const [chosen, setChosen] = useState<string[]>(kept?.chosen ?? (fromPet ? [fromPet] : []))
   const [making, setMaking] = useState(false)
 
   const toggle = (id: string) => setChosen((c) => (c.includes(id) ? c.filter((x) => x !== id) : [...c, id]))
@@ -47,6 +50,9 @@ export function Share() {
     : undefined
 
   const record = step === 3 ? buildRecord(set, picked, app) : undefined
+  // Pet sitter: the first picked pet with no care notes yet
+  const noNotes = app.pets.find((p) => picked.includes(p.id) && !p.careNotes)
+  const navigate = useNavigate()
 
   return (
     <StackScreen
@@ -136,6 +142,25 @@ export function Share() {
 
       {step === 3 && record && (
         <>
+          {set === 'sitter' && noNotes && (
+            <div className="mt-16">
+              <BooHint
+                actions={
+                  <Button
+                    variant="secondary"
+                    onClick={() => {
+                      navigate('.', { replace: true, state: { set, step, chosen } })
+                      navigate(`/pets/${noNotes.id}/edit`)
+                    }}
+                  >
+                    Edit
+                  </Button>
+                }
+              >
+                Add care notes for {noNotes.name} so the sitter knows the routine.
+              </BooHint>
+            </div>
+          )}
           {/* Figma 17: the paper as it will look */}
           <Card className="mt-16 flex flex-col gap-16 p-24 text-caption ring-1 ring-inset ring-border-control">
             <div className="flex items-center justify-between gap-16">

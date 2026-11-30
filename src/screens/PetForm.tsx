@@ -41,6 +41,7 @@ export function PetForm() {
       // An edit keeps the unit the weights were logged in
       weightUnit: existing ? pet.weightUnit : weightUnits(pet.species)[0],
       allergies: allergies.split(',').map((a) => a.trim()).filter(Boolean),
+      careNotes: pet.careNotes?.trim() || undefined,
     }
     if (existing) {
       updatePet(existing.id, final)
@@ -118,6 +119,7 @@ export function PetForm() {
                 options={[{ value: '', label: '—' }, ...allVets.map((v) => ({ value: v.name, label: vetLabel(v) })), { value: '+add', label: 'Add a vet…' }]}
               />
               <TextField label="Allergies (comma-separated)" value={allergies} onChange={(e) => setAllergies(e.target.value)} />
+              <TextField multiline label="Care notes" value={pet.careNotes ?? ''} onChange={(e) => set({ careNotes: e.target.value })} />
             </>
           )}
         </Card>
