@@ -172,7 +172,7 @@ function toResult(p: Phrase, text: string, ctx: Ctx): BooResult {
       // Only a real day and time are kept; anything else stays empty for the owner to fill in
       const date = p.reminder.date && /^\d{4}-\d{2}-\d{2}$/.test(p.reminder.date) ? p.reminder.date : undefined
       const time = p.reminder.time && /^\d{2}:\d{2}$/.test(p.reminder.time) ? p.reminder.time : undefined
-      return { kind: 'reminder', petId: pet!.id, title: p.reminder.title, date, time }
+      return { kind: 'reminder', petId: pet!.id, title: p.reminder.title, date, time, repeat: p.reminder.repeat && p.reminder.repeat !== 'none' ? p.reminder.repeat : undefined }
     }
     case 'question':
       return answer(p, pet!, ctx)

@@ -1,17 +1,17 @@
 // Opens one task (Today → Coming up, Schedule → To do) in the record sheet: what it is, the pet and when, and
 // Edit (move it to another day or time) and Delete (with Undo). Checking it off stays on the row's circle.
 
-import { useState } from 'react'
+import { useState, type ChangeEvent } from 'react'
 import { BottomSheet } from '../components/BottomSheet'
 import { Button } from '../components/Button'
 import { TextField } from '../components/TextField'
 import type { IconName } from '../components/Icon'
 import { RecordSheet } from '../components/RecordSheet'
-import type { TaskKind } from '../data/types'
+import type { Repeat, TaskKind } from '../data/types'
 import { petById, useApp } from '../data/useApp'
 import { useUi } from '../data/useUi'
 import { addDays, formatDay, formatTime, today } from '../lib/dates'
-import { rowDetail } from '../lib/tasks'
+import { REPEATS, repeatLabel, rowDetail } from '../lib/tasks'
 
 const taskIcon: Record<TaskKind, IconName> = {
   vaccine: 'syringe',
@@ -24,7 +24,7 @@ const taskIcon: Record<TaskKind, IconName> = {
 }
 
 export function TaskDetail({ taskId, onClose }: { taskId: string | null; onClose: () => void }) {
-  const { tasks, pets, addTask, removeTask, updateTask, restore } = useApp()
+  const { tasks, pets, addTask, removeTask, updateTask, skipTask, restore } = useApp()
   const [editing, setEditing] = useState(false)
   const showToast = useUi((s) => s.showToast)
   const task = tasks.find((x) => x.id === taskId)
@@ -42,6 +42,7 @@ export function TaskDetail({ taskId, onClose }: { taskId: string | null; onClose
           key={task.id}
           date={task.date}
           time={task.time}
+          repeat={task.repeat}
           onCancel={() => setEditing(false)}
           onSave={(patch) => {
             updateTask(task.id, patch)
@@ -58,7 +59,7 @@ export function TaskDetail({ taskId, onClose }: { taskId: string | null; onClose
         kind="Reminder"
         title={task.title}
         pet={pet}
-        when={[day, task.time && formatTime(task.time)].filter(Boolean).join(' · ')}
+        when={[day, task.time && formatTime(task.time), repeatLabel(task.repeat)].filter(Boolean).join(' · ')}
         details={rowDetail(task)}
         onEdit={() => setEditing(true)}
         actions={
@@ -69,7 +70,7 @@ export function TaskDetail({ taskId, onClose }: { taskId: string | null; onClose
                   // Not doing it this time: it stays on its day, greyed, and is no longer asked for
                   label: 'Skip',
                   onClick: () => {
-                    updateTask(task.id, { skippedAt: new Date().toISOString() })
+                    skipTask(task.id)
                     showToast('Skipped', () => restore({ tasks }))
                     close()
                   },
@@ -94,21 +95,23 @@ export function TaskDetail({ taskId, onClose }: { taskId: string | null; onClose
   )
 }
 
-function TaskEdit({ date: was, time: wasTime, onSave, onCancel }: { date: string; time?: string; onSave: (patch: { date: string; time?: string }) => void; onCancel: () => void }) {
+function TaskEdit({ date: was, time: wasTime, repeat: wasRepeat, onSave, onCancel }: { date: string; time?: string; repeat?: Repeat; onSave: (patch: { date: string; time?: string; repeat?: Repeat }) => void; onCancel: () => void }) {
   const [date, setDate] = useState(was)
   const [time, setTime] = useState(wasTime ?? '')
+  const [repeat, setRepeat] = useState<Repeat | ''>(wasRepeat ?? '')
   return (
     <form
       noValidate
       onSubmit={(e) => {
         e.preventDefault()
-        if (date) onSave({ date, time: time || undefined })
+        if (date) onSave({ date, time: time || undefined, repeat: repeat || undefined })
       }}
       className="flex flex-col gap-16 pt-8 pb-24"
     >
       <div className="flex flex-col gap-8">
         <TextField label="Date" type="date" trailingIcon="calendar" value={date} onChange={(e) => setDate(e.target.value)} />
         <TextField label="Time" type="time" value={time} onChange={(e) => setTime(e.target.value)} />
+        <TextField label="Repeat" value={repeat} onChange={(e: ChangeEvent<HTMLSelectElement>) => setRepeat(e.target.value as Repeat | '')} options={REPEATS} />
       </div>
       <div className="flex flex-col gap-8">
         <Button full size="large" type="submit" disabled={!date}>

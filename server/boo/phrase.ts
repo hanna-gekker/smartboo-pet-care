@@ -26,6 +26,9 @@ export const Phrase = z.object({
     title: z.string().describe('what to do, short, without "remind me to", e.g. "Book grooming"'),
     date: z.string().nullable().describe('the day as YYYY-MM-DD, worked out from Today; null if no day was said'),
     time: z.string().nullable().describe('24-hour HH:mm; null if no time was said'),
+    // Not nullable on purpose: the API allows a limited number of "this or null" fields in one answer, and this
+    // schema is at that limit
+    repeat: z.enum(['none', 'day', 'week', 'month', 'year']).describe('how often it comes back, only if the owner said so ("every month"); otherwise "none"'),
   }).nullable(),
   question: z.object({
     vaccine: z.string().nullable().describe('the vaccine asked about, as the owner said it'),
@@ -49,7 +52,7 @@ Kinds:
 - new-pet: the owner introduces a pet that is not in the pet list ("Rocky, my beagle, he's 7"). Name, species, breed and age only as said.
 - weight: a weight was measured. Keep the number and unit as said ("25 pounds" → 25 lb).
 - meds: a course of medicine starts ("ear drops twice a day for 10 days"): name, dose as said, times per day, number of days.
-- reminder: the owner asks to be reminded of something to do for a pet, or says a plan with a day ("remind me to book Rocky's grooming on Friday at 3", "Cleo's vet visit is on Dec 12"). Title: what to do, short. Work out the day from Today ("Friday" is the next Friday, "tomorrow" is the day after Today); if no day is said, date is null. Never invent a time.
+- reminder: the owner asks to be reminded of something to do for a pet, or says a plan with a day ("remind me to book Rocky's grooming on Friday at 3", "Cleo's vet visit is on Dec 12"). Title: what to do, short. Work out the day from Today ("Friday" is the next Friday, "tomorrow" is the day after Today); if no day is said, date is null. Never invent a time. repeat only when the owner says how often ("every day", "weekly", "every month", "once a year"); otherwise "none".
 - symptom: something about the pet's health (threw up, limping, not eating, scratching). Title in the owner's words; question is ONE short, kind follow-up in Boo's voice, e.g. "Just once? Is Rocky eating normally?" Never a diagnosis or advice.
 - record: an everyday event or note (fed, walked, groomed, a bath, "loves the new toy"). Short title in the owner's words.
 - question: the owner asks something. Point to the records that answer it: vaccineIds for a vaccine, recordIds for events. Never answer from general knowledge and never compute dates yourself; if nothing in the records answers it, leave both lists empty.

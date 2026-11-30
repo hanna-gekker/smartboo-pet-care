@@ -4,6 +4,7 @@ import { create } from 'zustand'
 import { addDays, nowTime, today } from '../lib/dates'
 import { pickPetColor } from '../lib/petColors'
 import { syncReminders } from '../lib/reminders'
+import { nextRound } from '../lib/tasks'
 import { shortVaccine } from '../lib/vaccines'
 import { emptyData, sampleData } from './sample'
 import { clearData, loadData, saveData } from './store'
@@ -15,6 +16,8 @@ type AppState = AppData & {
   loaded: boolean
   init: () => Promise<void>
   toggleTask: (id: string) => void
+  skipTask: (id: string) => void
+  updateVaccine: (id: string, patch: { given?: string; due?: string }) => void
   addTask: (task: Task) => void
   removeTask: (id: string) => void
   updateTask: (id: string, patch: Partial<Task>) => void
@@ -80,17 +83,46 @@ export const useApp = create<AppState>((set, get) => ({
     set((s) => {
       const task = s.tasks.find((t) => t.id === id)
       if (!task) return s
-      const tasks = s.tasks.map((t) => (t.id === id ? { ...t, skippedAt: undefined, doneAt: t.doneAt ? undefined : new Date().toISOString() } : t))
+      const undo = !!task.doneAt
+      let tasks = s.tasks.map((t) => (t.id === id ? { ...t, skippedAt: undefined, doneAt: undo ? undefined : new Date().toISOString() } : t))
+      // A repeating reminder: done makes the next round, counted from today; unchecking takes it back (unless
+      // that one was already dealt with)
+      const next = nextRound(task)
+      if (next && !undo && !tasks.some((t) => t.id === next.id)) tasks = [...tasks, next]
+      if (next && undo) tasks = tasks.filter((t) => !(t.id === next.id && !t.doneAt && !t.skippedAt))
       if (task.kind !== 'vaccine') return { tasks }
       const vaxId = `vax-done-${id}`
       const recId = `rec-done-${id}`
-      if (task.doneAt) return { tasks, vaccines: s.vaccines.filter((v) => v.id !== vaxId), records: s.records.filter((r) => r.id !== recId) }
+      if (undo) return { tasks, vaccines: s.vaccines.filter((v) => v.id !== vaxId), records: s.records.filter((r) => r.id !== recId) }
       const name = task.vaccine ?? task.title
       return {
         tasks,
         vaccines: [...s.vaccines, { id: vaxId, petId: task.petId, name, given: today() }],
         records: [...s.records, { id: recId, petId: task.petId, type: 'vaccine' as const, date: today(), time: nowTime(), title: `${shortVaccine(name)} given` }],
       }
+    }),
+
+  // Not this time: the task stays on its day, greyed. A repeating one still comes back.
+  skipTask: (id) =>
+    set((s) => {
+      const task = s.tasks.find((t) => t.id === id)
+      if (!task) return s
+      const tasks = s.tasks.map((t) => (t.id === id ? { ...t, skippedAt: new Date().toISOString() } : t))
+      const next = nextRound(task)
+      return { tasks: next && !tasks.some((t) => t.id === next.id) ? [...tasks, next] : tasks }
+    }),
+
+  // A vaccine's dates corrected by hand. Its reminder follows the due date: the old open one goes, and a due date
+  // still ahead gets a new one.
+  updateVaccine: (id, patch) =>
+    set((s) => {
+      const was = s.vaccines.find((v) => v.id === id)
+      if (!was) return s
+      const now = { ...was, ...patch, due: patch.due || undefined }
+      const isIts = (t: Task) => t.kind === 'vaccine' && t.petId === was.petId && !t.doneAt && (t.vaccine ?? t.title) === was.name && t.date === was.due
+      const tasks = s.tasks.filter((t) => !isIts(t))
+      if (now.due && now.due >= today()) tasks.push({ id: newId('task'), petId: now.petId, kind: 'vaccine', title: now.name, detail: 'vaccine due', vaccine: now.name, date: now.due, remind: true })
+      return { vaccines: s.vaccines.map((v) => (v.id === id ? now : v)), tasks }
     }),
 
   // A new pet gets a frame colour no other pet of its species uses
