@@ -7,7 +7,7 @@
 // (iconTone="accent"), or a soft pale circle with an accent outline icon for action rows like Settings ("soft").
 
 import type { ReactNode } from 'react'
-import type { Pet } from '../data/types'
+import type { Pet, PetColor } from '../data/types'
 import { Checkbox } from './Checkbox'
 import { Icon, type IconName } from './Icon'
 import { PetAvatar } from './PetAvatar'
@@ -26,6 +26,8 @@ type ListRowProps = {
   iconTone?: 'accent' | 'soft'
   /** Leading pet photo (48). */
   pet?: Pet
+  /** The pet photo in its flower frame, in this colour (Today → Your pack). */
+  petals?: PetColor
   /** Leading round photo (40), e.g. the owner in Settings. Shown in place of the icon. */
   photo?: string
   /** Leading emoji, e.g. for the share sets. */
@@ -41,7 +43,7 @@ type ListRowProps = {
   'data-state'?: ShowState
 }
 
-export function ListRow({ title, subtitle, label, value, icon, iconTone = 'accent', pet, photo, emoji, trailing, href, onClick, selected, 'data-state': state }: ListRowProps) {
+export function ListRow({ title, subtitle, label, value, icon, iconTone = 'accent', pet, petals, photo, emoji, trailing, href, onClick, selected, 'data-state': state }: ListRowProps) {
   const pill = trailing && trailing !== 'chevron' ? trailing : undefined
   // The row opens and the pill has its own link: two tap targets side by side
   const split = !!(pill?.href && onClick)
@@ -64,7 +66,7 @@ export function ListRow({ title, subtitle, label, value, icon, iconTone = 'accen
           <Icon name={icon} size={20} />
         </span>
       )}
-      {pet && <PetAvatar pet={pet} size="md" />}
+      {pet && <PetAvatar pet={pet} size="md" petals={petals} />}
       {emoji && (
         <span className="flex size-control-40 shrink-0 items-center justify-center text-title" aria-hidden="true">
           {emoji}

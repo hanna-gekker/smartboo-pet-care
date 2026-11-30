@@ -8,8 +8,8 @@ import { Card } from '../components/Card'
 import { Icon } from '../components/Icon'
 import { IconButton } from '../components/IconButton'
 import { Logo } from '../components/Logo'
+import { ListRow } from '../components/ListRow'
 import { NextUpCard } from '../components/NextUpCard'
-import { PetAvatar } from '../components/PetAvatar'
 import { TaskRow } from '../components/TaskRow'
 import { QuickAdd } from '../components/ui'
 import { petById, useApp } from '../data/useApp'
@@ -18,7 +18,8 @@ import type { Task } from '../data/types'
 import { addDays, formatDay, greeting, relative, toDay, today } from '../lib/dates'
 import { petColor } from '../lib/petColors'
 import { getsVaccines } from '../lib/species'
-import { isMissedDose, nextUpMeta, rowDetail, taskMeta, taskPill, taskState } from '../lib/tasks'
+import { lastEvent } from '../lib/records'
+import { isMissedDose, nextUpMeta, petStatus, rowDetail, taskMeta, taskPill, taskState } from '../lib/tasks'
 import { joinNames, shortVaccine } from '../lib/vaccines'
 import { TaskDetail } from './TaskDetail'
 
@@ -29,7 +30,7 @@ const byUrgency = (a: Task, b: Task) => (a.date + (a.time ?? '99')).localeCompar
 export function Today() {
   const navigate = useNavigate()
   const openBoo = useUi((s) => s.openBoo)
-  const { pets, tasks, vaccines, settings, updateSettings, toggleTask } = useApp()
+  const { pets, tasks, records, vaccines, settings, updateSettings, toggleTask } = useApp()
   const showToast = useUi((s) => s.showToast)
   const t = today()
   const [openTask, setOpenTask] = useState<string | null>(null)
@@ -169,7 +170,7 @@ export function Today() {
           </section>
         )}
 
-        <section aria-label="Your pack" className="panel-card flex flex-col gap-16 rounded-24 py-24">
+        <section aria-label="Your pack" className="panel-card flex flex-col gap-8 overflow-hidden rounded-24 pt-24 pb-8">
           <div className="flex items-center justify-between gap-16 px-24">
             <h2 className="font-display text-title font-medium">Your pack</h2>
             {dueSoon.size > 0 && (
@@ -178,13 +179,22 @@ export function Today() {
               </p>
             )}
           </div>
-          <div className="swipe-row -my-4 flex gap-16 px-24 py-4">
-            {pets.map((p) => (
-              <button key={p.id} type="button" onClick={() => navigate(`/pets/${p.id}`)} className="press flex w-avatar-80 shrink-0 flex-col items-center gap-8 rounded-16">
-                <PetAvatar pet={p} petals={petColor(p, pets)} dueSoon={dueSoon.has(p.id)} />
-                <span className="w-full truncate text-center text-body">{p.name}</span>
-              </button>
-            ))}
+          {/* A row per pet: the last thing filed for it under the name, what comes next on the right */}
+          <div className="-mb-8">
+            {pets.map((p) => {
+              const status = petStatus(tasks, p.id)
+              return (
+                <ListRow
+                  key={p.id}
+                  pet={p}
+                  petals={petColor(p, pets)}
+                  title={p.name}
+                  subtitle={lastEvent(records, p, t) && <span className="block truncate">{lastEvent(records, p, t)}</span>}
+                  value={<span className={status.overdue ? 'text-status-waiting-text' : undefined}>{status.label}</span>}
+                  onClick={() => navigate(`/pets/${p.id}`)}
+                />
+              )
+            })}
           </div>
         </section>
       </div>
