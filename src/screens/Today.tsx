@@ -17,7 +17,7 @@ import type { Task } from '../data/types'
 import { addDays, formatDay, greeting, relative, toDay, today } from '../lib/dates'
 import { petColor } from '../lib/petColors'
 import { getsVaccines } from '../lib/species'
-import { nextUpMeta, rowDetail, taskMeta, taskPill, taskState } from '../lib/tasks'
+import { isMissedDose, nextUpMeta, rowDetail, taskMeta, taskPill, taskState } from '../lib/tasks'
 import { joinNames, shortVaccine } from '../lib/vaccines'
 import { TaskDetail } from './TaskDetail'
 
@@ -33,7 +33,7 @@ export function Today() {
   const t = today()
   const [openTask, setOpenTask] = useState<string | null>(null)
 
-  const open = tasks.filter((x) => !x.doneAt).sort(byUrgency)
+  const open = tasks.filter((x) => !x.doneAt && !isMissedDose(x, t)).sort(byUrgency)
   const overdue = open.filter((x) => taskState(x) === 'waiting')
   // Important items (not daily chores), overdue first
   const important = open.filter((x) => x.kind !== 'chore' && x.date <= addDays(t, 60))
