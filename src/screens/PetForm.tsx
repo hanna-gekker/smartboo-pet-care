@@ -92,7 +92,9 @@ export function PetForm() {
           />
         </Card>
 
+        {/* Three groups, each a card with its own heading, instead of one long list of nine fields */}
         <Card className="flex flex-col gap-8">
+          <h2 className="text-body font-medium text-text-primary">About</h2>
           <TextField label="Name" required value={pet.name} onChange={(e) => set({ name: e.target.value })} placeholder="Rocky" autoComplete="off" />
           <TextField
             label="Species"
@@ -102,10 +104,13 @@ export function PetForm() {
           />
           <TextField label="Breed" value={pet.breed ?? ''} onChange={(e) => set({ breed: e.target.value })} placeholder="Beagle" />
           <TextField label="Date of birth" type="date" max={today()} trailingIcon="calendar" value={pet.birthDate ?? ''} onChange={(e) => set({ birthDate: e.target.value, birthApprox: undefined })} />
-          {existing && (
-            <>
-              <TextField label="Microchip" value={pet.microchip ?? ''} onChange={(e) => set({ microchip: e.target.value })} />
-              <TextField label="Insurance" value={pet.insurance ?? ''} onChange={(e) => set({ insurance: e.target.value })} />
+          {existing && <TextField label="Microchip" value={pet.microchip ?? ''} onChange={(e) => set({ microchip: e.target.value })} />}
+        </Card>
+
+        {existing && (
+          <>
+            <Card className="flex flex-col gap-8">
+              <h2 className="text-body font-medium text-text-primary">Health</h2>
               <TextField
                 label="Vet"
                 value={pet.vet?.name ?? ''}
@@ -118,11 +123,16 @@ export function PetForm() {
                 }}
                 options={[{ value: '', label: '—' }, ...allVets.map((v) => ({ value: v.name, label: vetLabel(v) })), { value: '+add', label: 'Add a vet…' }]}
               />
-              <TextField label="Allergies (comma-separated)" value={allergies} onChange={(e) => setAllergies(e.target.value)} />
+              <TextField label="Insurance" value={pet.insurance ?? ''} onChange={(e) => set({ insurance: e.target.value })} />
+              <TextField label="Allergies" hint="Separate with commas" value={allergies} onChange={(e) => setAllergies(e.target.value)} />
+            </Card>
+
+            <Card className="flex flex-col gap-8">
+              <h2 className="text-body font-medium text-text-primary">Care</h2>
               <TextField multiline label="Care notes" value={pet.careNotes ?? ''} onChange={(e) => set({ careNotes: e.target.value })} />
-            </>
-          )}
-        </Card>
+            </Card>
+          </>
+        )}
 
         <Button type="submit" full size="large" disabled={!pet.name.trim()}>
           {existing ? 'Save' : `Add ${pet.name.trim() || 'pet'}`}
