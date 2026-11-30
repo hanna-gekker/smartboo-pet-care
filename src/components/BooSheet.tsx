@@ -15,7 +15,7 @@ import { askPermission, openAppSettings, spanLabel, syncReminders } from '../lib
 import { addDays, ageShort, formatDay, nowTime, today } from '../lib/dates'
 import { parseUsd } from '../lib/money'
 import { keepPaper, paperFileName } from '../lib/papers'
-import { PET_PHOTO_SIDE, shrinkPhoto } from '../lib/photo'
+import { petPhoto } from '../lib/photo'
 import { carePresets, speciesLabel } from '../lib/species'
 import { convertWeight, weightUnits } from '../lib/weight'
 import { REPEATS } from '../lib/tasks'
@@ -473,7 +473,7 @@ function StepView({ step, setStep, text, setText, sendNow }: { step: Step; setSt
             ) : (
               <PhotoPick
                 onPick={async (file) => {
-                  app.updatePet(step.petId, { photo: await shrinkPhoto(file, PET_PHOTO_SIDE) })
+                  app.updatePet(step.petId, { photo: (await petPhoto(file)).photo })
                   finish()
                 }}
               />

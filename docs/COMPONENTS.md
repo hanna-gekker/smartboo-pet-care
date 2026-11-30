@@ -528,3 +528,11 @@ Measured on nine screens and the Boo sheet, form and task sheet, light and dark:
 - **Segmented control**: a 52 track with 4 inside, so each segment is 44 high (it was 38).
 - **Text link** (e.g. Edit in a nav bar): at least 44 wide as well as high.
 - **Chip** gets `tone` for action chips: `filled` or `compact` (see §35).
+
+## 40. Photo step and the cut-out (Nov 30, 2026)
+
+Figma: page "✏️ Drafts" → section "Add pet · photo, welcome, passport · draft · 2026-11-30" (P1, P2). No new component.
+- **Pet avatar** gets size `photo` (200), for the photo step of Add your pet.
+- A cut-out photo (a PNG with a see-through background, made by `petPhoto` in `src/lib/photo.ts`) sits on the pet's frame colour inside the flower; a plain photo fills the circle as before.
+- The cut-out itself is a small native plugin, `PhotoCutout` (`ios/App/App/PhotoCutout.swift`, Apple Vision, iOS 17+), registered in `AppViewController`. On older iOS, in the simulator and on the web it returns nothing and the plain photo is used.
+- The same `petPhoto` is used in Edit pet and in Boo's photo step.

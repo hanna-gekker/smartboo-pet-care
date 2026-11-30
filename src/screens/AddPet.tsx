@@ -15,17 +15,18 @@ import { useUi } from '../data/useUi'
 import type { Pet, PetColor, Species, WeightUnit } from '../data/types'
 import { addMonths, ageLong, nowTime, today } from '../lib/dates'
 import { pickPetColor, SPECIES_COLOR } from '../lib/petColors'
-import { PET_PHOTO_SIDE, shrinkPhoto } from '../lib/photo'
+import { petPhoto } from '../lib/photo'
 import { getsVaccines, POPULAR_BREEDS, SPECIES, speciesLabel } from '../lib/species'
 import { getsWeighed, weightUnits } from '../lib/weight'
 
-type Step = 'species' | 'name' | 'breed' | 'birthday' | 'weight' | 'done'
+type Step = 'species' | 'photo' | 'name' | 'breed' | 'birthday' | 'weight' | 'done'
 
 const NOT_SURE = "I'm not sure"
 
 /**
  * Figma "Add your pet · step by step" (A1–A6): one question per screen, the steps follow the species.
- * Species → name, photo and frame colour → breed (kind, for fish) → birthday → weight (not for fish) → all set.
+ * Species → photo (decided Nov 30: on the iPhone the pet is cut out of the background and sits in its frame like a
+ * sticker) → name and frame colour → breed (kind, for fish) → birthday → weight (not for fish) → all set.
  */
 export function AddPet() {
   const navigate = useNavigate()
@@ -49,9 +50,24 @@ export function AddPet() {
   const [saved, setSaved] = useState<Pet>()
   const [savedWeight, setSavedWeight] = useState(0)
   const [hint, setHint] = useState(true)
+  const [cutout, setCutout] = useState(false)
+  const [cutting, setCutting] = useState(false)
   const photoInput = useRef<HTMLInputElement>(null)
+  const cameraInput = useRef<HTMLInputElement>(null)
+  /** A picked photo: on the iPhone the pet is cut out of the background (lib/photo); elsewhere the plain photo. */
+  const pick = async (file?: File) => {
+    if (!file) return
+    setCutting(true)
+    try {
+      const p = await petPhoto(file)
+      setPhoto(p.photo)
+      setCutout(p.cutout)
+    } finally {
+      setCutting(false)
+    }
+  }
 
-  const flow: Step[] = ['species', 'name', 'breed', 'birthday', ...(species && !getsWeighed(species) ? [] : (['weight'] as Step[]))]
+  const flow: Step[] = ['species', 'photo', 'name', 'breed', 'birthday', ...(species && !getsWeighed(species) ? [] : (['weight'] as Step[]))]
   const index = flow.indexOf(step)
   const last = index === flow.length - 1
   const pet: Pet = { id: saved?.id ?? 'new-pet', name: name.trim() || 'Your pet', species: species ?? 'other', color, noFrame: noFrame || undefined, photo, weightUnit: unit, allergies: [] }
@@ -164,6 +180,40 @@ export function AddPet() {
       withTabBar={false}
       onBack={back}
       footer={
+        step === 'photo' ? (
+          // The photo step: take one or pick one (or skip); with a photo, go on or take another
+          <div className="flex flex-col items-center">
+            {photo ? (
+              <>
+                <Button full size="large" onClick={() => next()}>
+                  Next
+                </Button>
+                <button
+                  type="button"
+                  onClick={() => {
+                    setPhoto(undefined)
+                    setCutout(false)
+                  }}
+                  className="press min-h-control-44 rounded-full px-16 text-body-s font-medium text-accent-on-subtle"
+                >
+                  Retake
+                </button>
+              </>
+            ) : (
+              <>
+                <Button full size="large" icon="camera" loading={cutting} onClick={() => cameraInput.current?.click()}>
+                  Take photo
+                </Button>
+                <button type="button" disabled={cutting} onClick={() => photoInput.current?.click()} className="press min-h-control-44 rounded-full px-16 text-body-s font-medium text-accent-on-subtle">
+                  Choose from library
+                </button>
+                <button type="button" disabled={cutting} onClick={() => next()} className="press -mt-8 min-h-control-44 rounded-full px-16 text-body-s font-medium text-accent-on-subtle">
+                  Skip
+                </button>
+              </>
+            )}
+          </div>
+        ) : (
         <div className="flex flex-col items-center">
           {optional && (
             <button
@@ -188,6 +238,7 @@ export function AddPet() {
             Or just tell Boo
           </button>
         </div>
+        )
       }
     >
       {/* Figma: Progress, Heading, Body — 16 apart; the blocks inside a step's Body are 24 apart */}
@@ -207,6 +258,19 @@ export function AddPet() {
           </>
         )}
 
+        {/* The two pickers: the camera, and the photo library (also used by the name step's avatar) */}
+        <input ref={cameraInput} type="file" accept="image/*" capture="environment" className="hidden" onChange={(e) => { const f = e.target.files?.[0]; e.target.value = ''; void pick(f) }} />
+        <input ref={photoInput} type="file" accept="image/*" className="hidden" onChange={(e) => { const f = e.target.files?.[0]; e.target.value = ''; void pick(f) }} />
+
+        {step === 'photo' && (
+          <>
+            <Question title="Got a photo?" sub={!photo ? 'We’ll cut your pet out and put them in a frame.' : cutout ? 'Background removed. Looks good?' : undefined} />
+            <div className="mt-24 flex justify-center">
+              <PetAvatar pet={pet} size="photo" petals={color} onAddPhoto={photo || cutting ? undefined : () => cameraInput.current?.click()} />
+            </div>
+          </>
+        )}
+
         {step === 'name' && (
           <>
             <Question title="What's their name?" />
@@ -216,17 +280,6 @@ export function AddPet() {
                 <button type="button" onClick={() => photoInput.current?.click()} className="press -my-12 min-h-control-44 rounded-full px-16 text-body-s font-medium text-accent-on-subtle">
                   {photo ? 'Change photo' : 'Add a photo'}
                 </button>
-                <input
-                  ref={photoInput}
-                  type="file"
-                  accept="image/*"
-                  className="hidden"
-                  onChange={async (e) => {
-                    const file = e.target.files?.[0]
-                    e.target.value = ''
-                    if (file) setPhoto(await shrinkPhoto(file, PET_PHOTO_SIDE))
-                  }}
-                />
               </div>
               <TextField label="Name" required value={name} onChange={(e) => setName(e.target.value)} autoComplete="off" />
               <Card className="p-16">
