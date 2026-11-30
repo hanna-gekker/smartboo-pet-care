@@ -3,7 +3,7 @@
 // Capsule 62 high with 4 inside, tabs 54 high; the bar is 348 wide on a 390 phone (21 on each side).
 // The selected tab is a soft pill with the filled icon (light: accent/primary-subtle + accent/on-subtle; dark:
 // accent/primary-soft + text/primary; CSS .tab-on), marked for VoiceOver with aria-current="page".
-// A coral dot on Schedule when something is overdue. Content scrolls under the bar; no fade behind it.
+// A coral dot on Schedule when something is overdue. Boo carries a small accent "+" badge: this is where things are added. Content scrolls under the bar; no fade behind it.
 
 import { useEffect, useState } from 'react'
 import { Link } from 'react-router'
@@ -78,10 +78,14 @@ export function TabBar({ active, overdue = false, onBoo, cheer, docked = true, '
         })}
       </nav>
       {/* Boo: just the mini flower at the bar's height, breathing instead of a glow */}
-      <button type="button" aria-label="Open Boo" onClick={onBoo} className="press flex size-[62px] shrink-0 items-center justify-center rounded-full">
+      <button type="button" aria-label="Open Boo" onClick={onBoo} className="press relative flex size-[62px] shrink-0 items-center justify-center rounded-full">
         {/* The key restarts the hop on every new save */}
         <span key={happy ?? 'idle'} className={happy !== undefined ? 'boo-hop block' : 'block'}>
           <BooCharacter look="mini" size={62} pose={happy !== undefined ? 'happy' : undefined} />
+        </span>
+        {/* A small plus says this is where things are added (like the camera badge on a pet's photo) */}
+        <span aria-hidden="true" className="absolute -right-2 -bottom-2 flex size-[22px] items-center justify-center rounded-full bg-accent-primary text-text-on-accent ring-2 ring-surface-canvas">
+          <Icon name="plus" size={14} />
         </span>
       </button>
     </div>
