@@ -500,7 +500,7 @@ Data: `PetRecord` gains `said` (the owner's words to Boo), `question` and `answe
 
 ## 35. Quick add (Nov 29, 2026)
 
-No new component: `QuickAdd` in `ui.tsx` is a swipeable row of **Chips** with `role="button"` and a leading plus icon (`icon`, 16, `accent/primary`) — Weight · Note · Reminder · Vaccine. On Today under the Boo card and in the Pet folder under the header. A tap opens that by-hand form in the Boo sheet (`openBoo('hand', '', { what, petId })`).
+No new component: `QuickAdd` in `ui.tsx` is a wrapping row of **Chips** with `role="button"` — Weight · Note · Reminder · Vaccine · Expense. An action chip is filled (`accent/primary-subtle`, `accent/on-subtle` label, no edge), so it doesn't read as an outlined filter chip; with a leading plus icon in the Pet folder (under the header), and `plain` (no icons) inside Today's Boo card under an "Add by hand" caption (Nov 30, 2026). A tap opens that by-hand form in the Boo sheet (`openBoo('hand', '', { what, petId })`).
 
 ## 36. Boo reacts (Nov 29, 2026)
 

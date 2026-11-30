@@ -99,7 +99,7 @@ export function Chip({
       onClick={onClick}
       disabled={disabled}
       data-state={state}
-      className={`press flex min-h-control-44 shrink-0 items-center gap-4 rounded-full px-16 text-body-s font-regular disabled:opacity-40 ${active ? 'bg-accent-primary-subtle text-accent-on-subtle ring-[1.5px] ring-inset ring-accent-primary active:bg-accent-primary-soft data-[state=pressed]:bg-accent-primary-soft' : 'bg-surface-card text-text-primary ring-1 ring-inset ring-border-control active:bg-surface-subtle data-[state=pressed]:bg-surface-subtle'}`}
+      className={`press flex min-h-control-44 shrink-0 items-center gap-4 rounded-full px-16 text-body-s font-regular disabled:opacity-40 ${active ? 'bg-accent-primary-subtle text-accent-on-subtle ring-[1.5px] ring-inset ring-accent-primary active:bg-accent-primary-soft data-[state=pressed]:bg-accent-primary-soft' : role === 'button' ? 'bg-accent-primary-subtle text-accent-on-subtle active:bg-accent-primary-soft data-[state=pressed]:bg-accent-primary-soft' : 'bg-surface-card text-text-primary ring-1 ring-inset ring-border-control active:bg-surface-subtle data-[state=pressed]:bg-surface-subtle'}`}
     >
       {icon && <Icon name={icon} size={16} className="shrink-0 text-accent-primary" />}
       {children}
@@ -107,10 +107,12 @@ export function Chip({
   )
 }
 
-/** Quick add: a swipeable row of chips that open the by-hand forms in one tap (Today, Pet folder). */
-export function QuickAdd({ onAdd }: { onAdd: (what: 'weight' | 'note' | 'reminder' | 'vaccine' | 'expense') => void }) {
+/** Quick add: chips that open the by-hand forms in one tap (Today, inside the Boo card; Pet folder). Filled, so
+ *  they read as actions and not as the outlined filter chips. */
+export function QuickAdd({ onAdd, plain }: { onAdd: (what: 'weight' | 'note' | 'reminder' | 'vaccine' | 'expense') => void; /** No plus icons (inside the Boo card, under an "Add by hand" caption) */ plain?: boolean }) {
   return (
-    <div aria-label="Add by hand" role="group" className="swipe-row -mx-16 -my-4 flex gap-8 px-16 py-4">
+    // They wrap onto a second line instead of running off the edge, so all five are always in sight
+    <div aria-label="Add by hand" role="group" className="flex flex-wrap gap-8">
       {(
         [
           ['weight', 'Weight'],
@@ -120,7 +122,7 @@ export function QuickAdd({ onAdd }: { onAdd: (what: 'weight' | 'note' | 'reminde
           ['expense', 'Expense'],
         ] as const
       ).map(([what, label]) => (
-        <Chip key={what} role="button" icon="plus" onClick={() => onAdd(what)}>
+        <Chip key={what} role="button" icon={plain ? undefined : 'plus'} onClick={() => onAdd(what)}>
           {label}
         </Chip>
       ))}
