@@ -81,7 +81,8 @@ export function PetFolder() {
     .sort((a, b) => b.date.localeCompare(a.date) || (b.time ?? '').localeCompare(a.time ?? ''))
 
   return (
-    <StackScreen title="">
+    // Edit sits in the nav bar, so it is at hand without scrolling to Profile at the bottom
+    <StackScreen title="" right={<TextLink onClick={() => navigate(`/pets/${pet.id}/edit`)}>Edit</TextLink>}>
       {/* Header: the photo in its flower, the name, a line of facts and Share records */}
       <div className="mt-16 flex flex-col items-center text-center">
         <PetAvatar pet={pet} size="hero" petals={petColor(pet, pets)} onAddPhoto={pet.photo ? undefined : () => navigate(`/pets/${pet.id}/edit`)} />
