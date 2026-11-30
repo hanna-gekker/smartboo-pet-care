@@ -24,7 +24,7 @@ const taskIcon: Record<TaskKind, IconName> = {
 }
 
 export function TaskDetail({ taskId, onClose }: { taskId: string | null; onClose: () => void }) {
-  const { tasks, pets, addTask, removeTask, updateTask, skipTask, restore } = useApp()
+  const { tasks, pets, addTask, removeTask, updateTask, skipTask, toggleTask, restore } = useApp()
   const [editing, setEditing] = useState(false)
   const showToast = useUi((s) => s.showToast)
   const task = tasks.find((x) => x.id === taskId)
@@ -61,6 +61,19 @@ export function TaskDetail({ taskId, onClose }: { taskId: string | null; onClose
         pet={pet}
         when={[day, task.time && formatTime(task.time), repeatLabel(task.repeat)].filter(Boolean).join(' · ')}
         details={rowDetail(task)}
+        // The thing people open a task for: checking it off, with the same toast and Undo as the circle in the list
+        primary={
+          task.doneAt || task.skippedAt
+            ? undefined
+            : {
+                label: 'Done',
+                onClick: () => {
+                  toggleTask(task.id)
+                  showToast(`${task.title} — done`, () => toggleTask(task.id))
+                  close()
+                },
+              }
+        }
         onEdit={() => setEditing(true)}
         actions={
           task.doneAt || task.skippedAt
@@ -76,7 +89,7 @@ export function TaskDetail({ taskId, onClose }: { taskId: string | null; onClose
                   },
                 },
                 {
-                  label: 'Snooze to tomorrow',
+                  label: 'Snooze',
                   onClick: () => {
                     updateTask(task.id, { date: addDays(today(), 1) })
                     showToast('Moved to tomorrow', () => restore({ tasks }))
