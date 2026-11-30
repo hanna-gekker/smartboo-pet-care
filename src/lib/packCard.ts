@@ -2,15 +2,13 @@
 // a download in a browser). Drawn on a canvas by hand, with the app's colours read from the theme, so it looks like
 // the card on screen. "Made with SmartBoo" goes under the card.
 
-import { Directory, Filesystem } from '@capacitor/filesystem'
-import { Share } from '@capacitor/share'
 import wave from '../assets/boo/wave.webp'
 import { animals } from '../components/petAnimals'
 import type { PackStat } from '../components/PackCard'
 import type { Pet } from '../data/types'
 import { petColorAt } from './petColors'
 import { isCutout } from './photo'
-import { isNative } from './reminders'
+import { shareFile } from './shareFile'
 
 const W = 390 // the picture, in points (drawn at 3×)
 const H = 540
@@ -191,40 +189,8 @@ export async function drawPackCard(pet: Pet, subtitle: string, stats: PackStat[]
   return new Promise((resolve, reject) => canvas.toBlob((b) => (b ? resolve(b) : reject(new Error('No picture'))), 'image/png'))
 }
 
-const base64 = (blob: Blob) =>
-  new Promise<string>((resolve, reject) => {
-    const r = new FileReader()
-    r.onload = () => resolve(String(r.result).split(',')[1])
-    r.onerror = reject
-    r.readAsDataURL(blob)
-  })
-
 /** Draws the Pack card and opens the share sheet. False when it was closed or nothing could share. */
 export async function sharePackCard(pet: Pet, subtitle: string, stats: PackStat[]): Promise<boolean> {
   const blob = await drawPackCard(pet, subtitle, stats)
-  const title = `${pet.name}’s pack card`
-  const fileName = `${pet.name.replace(/[^\w-]+/g, '-') || 'pet'}-pack-card.png`
-  if (isNative()) {
-    const { uri } = await Filesystem.writeFile({ path: fileName, data: await base64(blob), directory: Directory.Cache })
-    try {
-      await Share.share({ title, files: [uri], dialogTitle: title })
-      return true
-    } catch {
-      return false
-    }
-  }
-  const files = [new File([blob], fileName, { type: 'image/png' })]
-  if (navigator.canShare?.({ files })) {
-    try {
-      await navigator.share({ files, title })
-      return true
-    } catch {
-      return false
-    }
-  }
-  const a = document.createElement('a')
-  a.href = URL.createObjectURL(blob)
-  a.download = fileName
-  a.click()
-  return true
+  return shareFile(blob, `${pet.name.replace(/[^\w-]+/g, '-') || 'pet'}-pack-card.png`, `${pet.name}’s pack card`)
 }

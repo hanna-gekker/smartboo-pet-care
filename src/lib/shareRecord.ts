@@ -14,7 +14,7 @@ export type SetKey = 'boarding' | 'sitter' | 'vet' | 'emergency' | 'claim'
 /** Figma 15 "Who is it for?" */
 export const SETS: { key: SetKey; icon: 'home' | 'paw' | 'stethoscope' | 'shield-alert' | 'file-text'; title: string; what: string; record: string }[] = [
   { key: 'boarding', icon: 'home', title: 'Boarding & groomer', what: 'Vaccines, vet, your contacts', record: 'Boarding & groomer record' },
-  { key: 'sitter', icon: 'paw', title: 'Pet sitter', what: 'Care notes, meds, allergies, vet, your contacts', record: 'Pet sitter record' },
+  { key: 'sitter', icon: 'paw', title: 'Pet sitter', what: 'A care sheet to tick off: routine, meds, vet, your contacts', record: 'Care sheet' },
   { key: 'vet', icon: 'stethoscope', title: 'New vet', what: 'Everything: history, meds, vaccines, documents', record: 'New vet record' },
   { key: 'claim', icon: 'file-text', title: 'Insurance claim', what: 'Invoice, visit records, policy', record: 'Insurance claim' },
   { key: 'emergency', icon: 'shield-alert', title: 'Emergency', what: 'Meds now, allergies, last 2 weeks of symptoms, vet, weight', record: 'Emergency record' },

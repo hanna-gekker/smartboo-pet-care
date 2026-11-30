@@ -13,6 +13,7 @@ import { taskState } from './lib/tasks'
 import { PetFolder } from './screens/PetFolder'
 import { AddPet } from './screens/AddPet'
 import { PetForm } from './screens/PetForm'
+import { Routine } from './screens/Routine'
 import { Papers } from './screens/Papers'
 import { PetList } from './screens/PetList'
 import { Schedule } from './screens/Schedule'
@@ -66,7 +67,7 @@ function Shell() {
   if (!hasPets && pathname !== '/welcome' && pathname !== '/pets/new') redirect = '/welcome'
   if (hasPets && pathname === '/welcome') redirect = '/'
 
-  const hideTabBar = NO_TAB_BAR.includes(pathname) || pathname.endsWith('/edit')
+  const hideTabBar = NO_TAB_BAR.includes(pathname) || pathname.endsWith('/edit') || pathname.endsWith('/routine')
   // Boo's sheet and the toast stay mounted across screens, so a flow in the sheet survives navigation.
   return (
     <div className="mx-auto max-w-560">
@@ -103,6 +104,7 @@ const router = createBrowserRouter([
       { path: '/pets/:id', element: <PetFolder /> },
       { path: '/pets/:id/edit', element: <PetForm /> },
       { path: '/pets/:id/vaccines', element: <Vaccines /> },
+      { path: '/pets/:id/routine', element: <Routine /> },
       { path: '/share', element: <Share /> },
       { path: '/settings', element: <Settings /> },
       { path: '/settings/profile', element: <Profile /> },
