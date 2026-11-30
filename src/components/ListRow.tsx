@@ -1,5 +1,5 @@
 // List row — Figma "List row" + "Summary row" (Patterns): a row inside a list card.
-// Leading: an icon in a soft circle, a pet photo, or nothing.
+// Leading: an icon in a soft circle, a pet photo, a round photo, or nothing.
 // Text: title with an optional subtitle; or, like Summary row, a small label above the title.
 // Trailing: a chevron (opens something), an action pill like "Call", or a value on the right.
 // The whole row is the tap target: a link (href, e.g. tel:) or a button (onClick). Rows have no fill and no dividers.
@@ -26,6 +26,8 @@ type ListRowProps = {
   iconTone?: 'accent' | 'soft'
   /** Leading pet photo (48). */
   pet?: Pet
+  /** Leading round photo (40), e.g. the owner in Settings. Shown in place of the icon. */
+  photo?: string
   /** Leading emoji, e.g. for the share sets. */
   emoji?: string
   /** Trailing: chevron, or an action pill (Summary row Trailing=Action). Never both. */
@@ -38,10 +40,11 @@ type ListRowProps = {
   'data-state'?: ShowState
 }
 
-export function ListRow({ title, subtitle, label, value, icon, iconTone = 'accent', pet, emoji, trailing, href, onClick, selected, 'data-state': state }: ListRowProps) {
+export function ListRow({ title, subtitle, label, value, icon, iconTone = 'accent', pet, photo, emoji, trailing, href, onClick, selected, 'data-state': state }: ListRowProps) {
   const content = (
     <>
-      {icon && (
+      {photo && <img src={photo} alt="" className="size-control-40 shrink-0 rounded-full object-cover" draggable={false} />}
+      {icon && !photo && (
         <span
           className={`flex size-control-40 shrink-0 items-center justify-center rounded-full ${
             iconTone === 'soft' ? `${selected ? 'bg-surface-card' : 'bg-accent-primary-subtle'} text-accent-on-subtle` : 'chip-category text-icon-category-on-chip'

@@ -43,7 +43,7 @@ export function Settings() {
 
   // The primary vet comes from the pets' profiles; vets added here follow it
   const fromPets = [...new Map(pets.filter((p) => p.vet?.name).map((p) => [p.vet!.name, p.vet!])).values()]
-  const vets: Vet[] = [...fromPets, ...(settings.vets ?? [])]
+  const vets: Vet[] = [...fromPets, ...(settings.vets ?? []).filter((v) => !fromPets.some((x) => x.name === v.name))]
   const owner = settings.owner
 
   return (
@@ -52,6 +52,7 @@ export function Settings() {
         <ListRow
           icon="user"
           iconTone="soft"
+          photo={owner?.photo}
           title={owner?.name || 'Your profile'}
           subtitle={owner?.phone ? formatPhone(owner.phone) : 'Add your name and phone'}
           trailing="chevron"

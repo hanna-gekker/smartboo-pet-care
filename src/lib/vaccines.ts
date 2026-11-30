@@ -8,6 +8,19 @@ export const shortName = (v: Vaccine) => v.name.split(' (')[0]
 
 export const isOverdue = (v: Vaccine, t = today()) => !!v.due && v.due < t
 
+/** A pet's vaccines as they stand now: for each vaccine only the latest time it was given (a newer paper, or
+ *  "Mark done", replaces the older entry). On the same day, the entry from a paper (it has the due date) wins. */
+export function currentVaccines(vaccines: Vaccine[], petId: string): Vaccine[] {
+  const latest = new Map<string, Vaccine>()
+  for (const v of vaccines) {
+    if (v.petId !== petId) continue
+    const key = shortName(v).toLowerCase()
+    const had = latest.get(key)
+    if (!had || v.given > had.given || (v.given === had.given && !!v.due && !had.due)) latest.set(key, v)
+  }
+  return [...latest.values()]
+}
+
 /** Soonest due first; overdue ones lead. */
 export const byDue = (a: Vaccine, b: Vaccine) => (a.due ?? '9999').localeCompare(b.due ?? '9999')
 

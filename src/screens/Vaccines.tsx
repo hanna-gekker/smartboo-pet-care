@@ -13,7 +13,7 @@ import { StackScreen } from '../components/ui'
 import type { Vaccine } from '../data/types'
 import { petById, useApp } from '../data/useApp'
 import { formatDay } from '../lib/dates'
-import { byDue, isOverdue, vaccineSummary } from '../lib/vaccines'
+import { byDue, currentVaccines, isOverdue, vaccineSummary } from '../lib/vaccines'
 
 const long = (day: string) => formatDay(day, { month: 'short', day: 'numeric', year: 'numeric' })
 
@@ -31,7 +31,7 @@ export function Vaccines() {
     )
   }
 
-  const vax = vaccines.filter((v) => v.petId === pet.id).sort(byDue)
+  const vax = currentVaccines(vaccines, pet.id).sort(byDue)
   const { overdue } = vaccineSummary(vax)
   const papers = new Set(vax.map((v) => v.documentId).filter(Boolean)).size
   const doc = source && documents.find((d) => d.id === source.documentId)
