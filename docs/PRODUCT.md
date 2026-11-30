@@ -116,7 +116,7 @@ Same sheet as a Boo answer: what you gave Boo (a small thumbnail of the paper, o
 
 ## Screens in the first version
 
-Tab bar: a floating capsule with **Today · Schedule · Pets**, and **Boo** to the right of it. Settings: icon in the top-right corner of Today.
+Tab bar: a floating capsule with **Today · Schedule · Pets**, and **Boo** to the right of it. Boo carries a small accent "+" badge: this is where things are added. The Pets screen is titled "Pets", like its tab ("Your pack" is the block on Today) — decided Nov 30. Settings: icon in the top-right corner of Today.
 
 1. **Welcome** — Boo on a calm glow; a white card "Everything about your pets, in one place." / "Just hand it to Boo."; one field "Tell me about your pet…" with camera and mic inside; a secondary "Add your pet"; a quiet link "Try with sample pets" (fills the app with a sample household to look around); at the bottom "Boo keeps your pet's records. It isn't a vet."
 2. **Today** — what's due soon:

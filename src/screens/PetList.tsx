@@ -8,7 +8,7 @@ import { speciesLabel } from '../lib/species'
 import { lastEvent } from '../lib/records'
 import { petStatus } from '../lib/tasks'
 
-/** Figma "11 · Pets": "Your pack" with a + button (the only way to add a pet by hand), the pet list with a status
+/** Figma "11 · Pets": the title (the tab's own name, "Pets"; "Your pack" is the block on Today) with a + button (the only way to add a pet by hand), the pet list with a status
  *  on the right. */
 export function PetList() {
   const navigate = useNavigate()
@@ -30,7 +30,7 @@ export function PetList() {
       <header className="flex items-end gap-8 pt-32 pb-16">
         <div className="flex min-w-0 flex-1 flex-col gap-4">
           <p className="text-body-s text-text-secondary">{caption}</p>
-          <h1 className="font-display text-display font-medium">Your pack</h1>
+          <h1 className="font-display text-display font-medium">Pets</h1>
         </div>
         <IconButton variant="primary" icon="plus" label="Add a pet" onClick={addPet} className="-mr-2 -mb-2" />
       </header>
