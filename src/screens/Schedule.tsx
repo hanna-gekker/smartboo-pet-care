@@ -9,6 +9,7 @@ import { ListRow } from '../components/ListRow'
 import { Logo } from '../components/Logo'
 import { SegmentedControl } from '../components/SegmentedControl'
 import { TaskRow } from '../components/TaskRow'
+import { TextLink } from '../components/ui'
 import { petById, useApp } from '../data/useApp'
 import { useUi } from '../data/useUi'
 import type { Pet, PetRecord, Task } from '../data/types'
@@ -131,7 +132,23 @@ export function Schedule() {
         />
 
         {/* The day's heading; an empty Schedule has none (Figma) */}
-        {tasks.length > 0 && <h2 className="mt-8 pl-4 font-display text-title font-medium">{formatDay(selected, { weekday: 'long', month: 'short', day: 'numeric' })}</h2>}
+        {tasks.length > 0 && (
+          <div className="mt-8 flex items-center gap-8 pl-4">
+            <h2 className="min-w-0 flex-1 font-display text-title font-medium">{formatDay(selected, { weekday: 'long', month: 'short', day: 'numeric' })}</h2>
+            {/* A way back from any other day, and a reminder added straight onto the selected day */}
+            {selected !== t && (
+              <TextLink
+                onClick={() => {
+                  setSelected(t)
+                  setMonth(t)
+                }}
+              >
+                Today
+              </TextLink>
+            )}
+            <IconButton variant="plain" icon="plus" label="Add a reminder" onClick={() => openBoo('hand', '', { what: 'reminder', date: selected })} className="-my-8 -mr-8" />
+          </div>
+        )}
 
         {toDo.length > 0 && (
           <Section title="To do" trailing={`${doneCount} of ${toDo.length} done`}>

@@ -23,7 +23,10 @@ export function Share() {
   const showToast = useUi((s) => s.showToast)
   const [step, setStep] = useState<1 | 2 | 3>(1)
   const [set, setSet] = useState<SetKey>('boarding')
-  const [chosen, setChosen] = useState<string[]>(params.get('pet') ? [params.get('pet')!] : [])
+  // Opened from a pet's folder: that pet is already picked, so "Which pets?" is skipped (Back from the preview
+  // still opens it, to add another pet)
+  const fromPet = params.get('pet')
+  const [chosen, setChosen] = useState<string[]>(fromPet ? [fromPet] : [])
   const [making, setMaking] = useState(false)
 
   const toggle = (id: string) => setChosen((c) => (c.includes(id) ? c.filter((x) => x !== id) : [...c, id]))
@@ -52,8 +55,8 @@ export function Share() {
       onBack={step > 1 ? () => setStep((step - 1) as 1 | 2) : undefined}
       footer={
         step === 1 ? (
-          <Button full size="large" onClick={() => setStep(2)}>
-            Next · pick pets
+          <Button full size="large" onClick={() => setStep(fromPet && picked.length ? 3 : 2)}>
+            {fromPet && picked.length ? `Make PDF · ${picked.length} ${picked.length === 1 ? 'pet' : 'pets'}` : 'Next · pick pets'}
           </Button>
         ) : step === 2 ? (
           <Button full size="large" disabled={!picked.length} onClick={() => setStep(3)}>

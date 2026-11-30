@@ -13,7 +13,7 @@ import { Chip, StackScreen } from '../components/ui'
 import { newId, useApp } from '../data/useApp'
 import { useUi } from '../data/useUi'
 import type { Pet, PetColor, Species, WeightUnit } from '../data/types'
-import { ageLong, nowTime, today } from '../lib/dates'
+import { addMonths, ageLong, nowTime, today } from '../lib/dates'
 import { pickPetColor, SPECIES_COLOR } from '../lib/petColors'
 import { PET_PHOTO_SIDE, shrinkPhoto } from '../lib/photo'
 import { getsVaccines, POPULAR_BREEDS, SPECIES, speciesLabel } from '../lib/species'
@@ -43,6 +43,7 @@ export function AddPet() {
   const [notSure, setNotSure] = useState(false)
   const [birthDate, setBirthDate] = useState('')
   const [noDate, setNoDate] = useState(false)
+  const [years, setYears] = useState('')
   const [weight, setWeight] = useState('')
   const [unit, setUnit] = useState<WeightUnit>('lb')
   const [saved, setSaved] = useState<Pet>()
@@ -55,6 +56,7 @@ export function AddPet() {
   const last = index === flow.length - 1
   const pet: Pet = { id: saved?.id ?? 'new-pet', name: name.trim() || 'Your pet', species: species ?? 'other', color, noFrame: noFrame || undefined, photo, weightUnit: unit, allergies: [] }
   const petName = name.trim()
+  const ageYears = parseFloat(years.replace(',', '.'))
 
   const pickSpecies = (s: Species) => {
     setSpecies(s)
@@ -70,7 +72,8 @@ export function AddPet() {
       id: newId('pet'),
       name: petName,
       breed: notSure ? undefined : breed.trim() || undefined,
-      birthDate: noDate ? undefined : birthDate || undefined,
+      // Without the exact date, an approximate age gives an approximate birthday (so the age keeps counting)
+      birthDate: noDate ? (ageYears > 0 ? addMonths(today(), -Math.round(ageYears * 12)) : undefined) : birthDate || undefined,
     }
     addPet(final)
     const value = skipWeight || step !== 'weight' ? 0 : parseFloat(weight.replace(',', '.'))
@@ -278,6 +281,7 @@ export function AddPet() {
                   <span aria-hidden="true">I don't know the exact date</span>
                 </label>
                 <p className="text-caption text-text-secondary">If unsure, Boo asks for an approximate age instead.</p>
+                {noDate && <TextField label="Age in years" inputMode="decimal" value={years} onChange={(e) => setYears(e.target.value)} autoComplete="off" />}
               </div>
             </div>
           </>
