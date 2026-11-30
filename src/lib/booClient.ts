@@ -6,9 +6,10 @@
 import { Capacitor } from '@capacitor/core'
 import type { Paper } from '../../server/boo/paper.ts'
 import type { Phrase, PhraseContext } from '../../server/boo/phrase.ts'
+import type { Routine } from '../../server/boo/routine.ts'
 import { useApp } from '../data/useApp'
 import type { Pet, Species } from '../data/types'
-import { howOften, RED_FLAGS, understandFake, vaccineAnswer, type BooResult, type PaperPet, type ParsedPaper } from './boo'
+import { howOften, RED_FLAGS, routineFake, understandFake, vaccineAnswer, type BooResult, type PaperPet, type ParsedPaper } from './boo'
 import { BooPaperError } from './booErrors'
 import { currentVaccines } from './vaccines'
 import { addDays, addMonths, formatDay, relative, today } from './dates'
@@ -212,4 +213,16 @@ function answer(p: Phrase, pet: Pet, ctx: Ctx): BooResult {
     }
   }
   return { kind: 'answer', text: `I don't have that in ${pet.name}'s records yet.` }
+}
+
+// --- Daily routine from care notes ---
+
+export type RoutineSuggestion = { time?: string; title: string; detail?: string }
+
+/** Boo picks the everyday things out of a pet's care notes (Edit → Care → Daily routine → Fill it in). Only what
+ *  the notes say; the owner checks each one before it is saved. Throws BooPaperError when Boo can't be asked. */
+export async function routineFromNotes(notes: string, pet: Pick<Pet, 'name' | 'species'>): Promise<RoutineSuggestion[]> {
+  if (FAKE) return routineFake(notes)
+  const { routine } = await ask<{ routine: Routine }>({ type: 'routine', notes: notes.slice(0, 2000), pet: { name: pet.name, species: pet.species } })
+  return routine.items.map((i) => ({ title: i.title, ...(i.time && { time: i.time }), ...(i.detail && { detail: i.detail }) }))
 }
