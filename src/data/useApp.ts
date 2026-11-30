@@ -63,9 +63,9 @@ export const useApp = create<AppState>((set, get) => ({
 
   init: async () => {
     const saved = await loadData()
-    // First run in development: start with the sample household so every screen has something to show.
-    // "Start fresh" in Settings shows the real first launch (Welcome).
-    set({ ...(saved ?? sampleData()), loaded: true })
+    // The first launch is empty and shows Welcome; "Try with sample pets" there (and "Load sample pets" in
+    // Settings) fills the app with the sample household.
+    set({ ...(saved ?? emptyData()), loaded: true })
   },
 
   // Checking off a vaccine task means the owner says it was given today: the vaccine is filed as given today

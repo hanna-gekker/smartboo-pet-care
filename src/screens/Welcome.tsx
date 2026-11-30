@@ -4,6 +4,7 @@ import { AskBooInput } from '../components/AskBooInput'
 import { BooCharacter } from '../components/BooCharacter'
 import { Button } from '../components/Button'
 import { Note } from '../components/Note'
+import { useApp } from '../data/useApp'
 import { useUi } from '../data/useUi'
 
 // Figma sparkles around Boo (x, y, size on the 390 frame), in ai/petal.
@@ -18,11 +19,12 @@ const sparkles = [
 /**
  * Figma "6 · Welcome": first launch only, until the first pet exists. Talk first.
  * Boo on a calm glow (tap to talk), then a white card: the title, "Just hand it to Boo.", one field to tell Boo
- * about your pet (type in place, camera or mic) and "Add your pet". At the bottom: Boo isn't a vet.
+ * about your pet (type in place, camera or mic), "Add your pet" and "Try with sample pets". At the bottom: Boo isn't a vet.
  */
 export function Welcome() {
   const navigate = useNavigate()
   const openBoo = useUi((s) => s.openBoo)
+  const loadSample = useApp((s) => s.loadSample)
   const talk = () => openBoo('talk')
   // Figma 6i: type right here; Send hands the words to Boo, which creates the pet (6j consent → 6k review)
   const [text, setText] = useState('')
@@ -73,6 +75,10 @@ export function Welcome() {
               <Button full size="large" variant="outline" icon="plus" onClick={() => navigate('/pets/new')}>
                 Add your pet
               </Button>
+              {/* A look around without typing anything in: the sample household (Rocky, Milo, Cleo, Tank) */}
+              <button type="button" onClick={loadSample} className="press -my-4 min-h-control-44 self-center rounded-full px-16 text-body-s font-medium text-accent-on-subtle">
+                Try with sample pets
+              </button>
             </div>
           </section>
         </div>

@@ -109,7 +109,7 @@ export function Settings() {
         <ListRow icon="stethoscope" iconTone="soft" title="Boo keeps your pet’s records." subtitle="It isn’t a vet." />
         <ListRow icon="home" iconTone="soft" title="Privacy" subtitle="Your records stay on this phone" trailing="chevron" onClick={() => navigate('/settings/privacy')} />
         <ListRow icon="sparkle-ai" iconTone="soft" title="AI consent" subtitle={settings.booConsent ? 'On' : 'Off'} trailing="chevron" onClick={() => navigate('/settings/ai')} />
-        <ListRow icon="check" iconTone="soft" title="Version" subtitle="0.1 · demo" />
+        <ListRow icon="check" iconTone="soft" title="Version" subtitle={__APP_VERSION__} />
       </Card>
 
       <SectionTitle>For testing</SectionTitle>
