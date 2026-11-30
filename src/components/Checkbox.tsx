@@ -12,13 +12,16 @@ type CheckboxProps = Omit<ButtonHTMLAttributes<HTMLButtonElement>, 'children' | 
   onChange?: (checked: boolean) => void
   /** Waiting: an overdue task, the empty circle takes the waiting color. */
   tone?: 'default' | 'waiting'
+  /** A done task: checked, but soft (accent/primary-subtle with an accent/on-subtle check), so what is still to
+   *  do stays the brightest thing in the list. A choice (Share · Pick pets) keeps the solid circle. */
+  quiet?: boolean
 }
 
-export function Checkbox({ checked, label, onChange, tone = 'default', className = '', ...rest }: CheckboxProps) {
+export function Checkbox({ checked, label, onChange, tone = 'default', quiet, className = '', ...rest }: CheckboxProps) {
   const empty = tone === 'waiting' ? 'bg-surface-card ring-[1.5px] ring-inset ring-status-waiting-text' : 'bg-surface-card ring-[1.5px] ring-inset ring-border-control'
   const circle = (
-    <span className={`flex size-icon-24 shrink-0 items-center justify-center rounded-full ${checked ? 'bg-accent-primary text-text-on-accent' : empty}`} aria-hidden={onChange ? undefined : true}>
-      {checked && <Icon name="check" size={14} weight={2} />}
+    <span className={`flex size-icon-24 shrink-0 items-center justify-center rounded-full ${checked ? (quiet ? 'bg-accent-primary-subtle text-accent-on-subtle' : 'bg-accent-primary text-text-on-accent') : empty}`} aria-hidden={onChange ? undefined : true}>
+      {checked && <Icon name="check" size={14} weight={2} className="check-pop" />}
     </span>
   )
   if (!onChange) return circle

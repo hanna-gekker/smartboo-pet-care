@@ -519,6 +519,23 @@ body::after {
   to { transform: none; }
 }
 
+/* A task ticked off (Checkbox): the check pops in. On Today the row then stays crossed out for a moment and folds
+   into "N done today" (.task-fold), and the count nudges (.count-bump). Nothing moves with reduced motion. */
+.check-pop { animation: check-pop 220ms cubic-bezier(0.3, 1.4, 0.5, 1); }
+@keyframes check-pop {
+  from { transform: scale(0.4); opacity: 0; }
+  to { transform: none; opacity: 1; }
+}
+.task-fold { display: grid; grid-template-rows: 1fr; transition: grid-template-rows 300ms ease, opacity 300ms ease; }
+.task-fold > * { overflow: hidden; min-height: 0; }
+.task-fold[data-leaving] { grid-template-rows: 0fr; opacity: 0; }
+.count-bump { display: inline-block; animation: count-bump 360ms cubic-bezier(0.3, 1.4, 0.5, 1); }
+@keyframes count-bump {
+  0% { transform: scale(1); }
+  40% { transform: scale(1.25); }
+  100% { transform: scale(1); }
+}
+
 .animate-sheet-in { animation: sheet-in 260ms cubic-bezier(0.2, 0.8, 0.2, 1); }
 .animate-fade-in { animation: fade-in 200ms ease; }
 .animate-pulse-dot { animation: pulse-dot 1.2s ease-in-out infinite; }
@@ -534,8 +551,13 @@ body::after {
   .boo-scan,
   .pack-in,
   .pack-pop,
-  .pack-shine-run {
+  .pack-shine-run,
+  .check-pop,
+  .count-bump {
     animation: none !important;
+  }
+  .task-fold {
+    transition: none !important;
   }
   .boo-scan {
     transform: translateY(61px);
