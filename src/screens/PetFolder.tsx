@@ -173,6 +173,15 @@ export function PetFolder() {
             trailing="chevron"
             onClick={() => navigate(`/pets/${pet.id}/edit`)}
           />
+          {/* What someone looking after the pet needs to know (it goes into the Pet sitter record): the first line,
+              or Add; the text is written in Edit */}
+          <ListRow
+            icon="paw"
+            label="Care notes"
+            title={pet.careNotes ? pet.careNotes.split('\n')[0] : <span className="text-accent-primary">Add</span>}
+            trailing="chevron"
+            onClick={() => navigate(`/pets/${pet.id}/edit`)}
+          />
           {spent > 0 && (
             <ListRow icon="bag" label="Spent this year" title={formatUsd(spent)} trailing="chevron" onClick={() => showHistory('expense')} />
           )}
@@ -191,18 +200,6 @@ export function PetFolder() {
           )}
         </Card>
       )}
-
-      {/* Care notes: what someone looking after the pet needs to know (it goes into the Pet sitter record) */}
-      <SectionTitle action={<TextLink onClick={() => navigate(`/pets/${pet.id}/edit`)}>Edit</TextLink>}>Care notes</SectionTitle>
-      <Card className="p-24">
-        {pet.careNotes ? (
-          <p className="text-body whitespace-pre-line text-text-primary">{pet.careNotes}</p>
-        ) : (
-          <button type="button" onClick={() => navigate(`/pets/${pet.id}/edit`)} className="press -m-8 min-h-control-44 rounded-16 p-8 text-body font-medium text-accent-primary">
-            Add
-          </button>
-        )}
-      </Card>
 
       {/* History */}
       <div ref={historyRef} className="scroll-mt-16">
@@ -257,26 +254,6 @@ export function PetFolder() {
         </>
       )}
 
-      {/* Profile */}
-      <SectionTitle action={<TextLink onClick={() => navigate(`/pets/${pet.id}/edit`)}>Edit</TextLink>}>Profile</SectionTitle>
-      <Card variant="list" className="overflow-hidden">
-        {[
-          ['Species', speciesLabel(pet.species)],
-          ['Breed', pet.breed],
-          ['Born', pet.birthDate && formatDay(pet.birthDate, { month: 'short', day: 'numeric', year: 'numeric' })],
-          ['Microchip', pet.microchip],
-          ['Insurance', pet.insurance],
-          ['Vet', pet.vet && [pet.vet.name, pet.vet.clinic].filter(Boolean).join(' · ')],
-        ].map(([label, value]) => (
-          /* An empty fact is an Add link to Edit (Figma "new pet") */
-          <ListRow
-            key={label}
-            title={label}
-            value={value || <span className="font-medium text-accent-primary">Add</span>}
-            onClick={value ? undefined : () => navigate(`/pets/${pet.id}/edit`)}
-          />
-        ))}
-      </Card>
       <RecordDetail recordId={openRecord} onClose={() => setOpenRecord(null)} />
     </StackScreen>
   )
