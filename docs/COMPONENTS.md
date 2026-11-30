@@ -514,4 +514,4 @@ Chosen from two rough layouts in chat ("Records feed" vs "Papers shelf"); no Fig
 |---|---|---|
 | **Paper tile** *(new)* | `PaperTile.tsx` | One vet paper on the Papers shelf. A 4:3 window with the kept photo (cropped from its top, where the clinic's header is) or a 24 file icon on `surface/subtle`; radius 16, a 1px `border/card` edge inside. Under it the title (Body S Strong, one line) and a grey line (Caption), e.g. "Rocky · May 6". A real button; the whole tile is the tap area. Props: `title` · `meta` · `picture` · `onOpen`. |
 
-**Tab bar**: Today · Papers · Pets. Papers uses the `file-text` icon in both states (there is no filled one yet; the selected tab is marked by its pill). The overdue dot moved to Today.
+**Tab bar**: Today · Papers · Pets. Papers uses `file-text`, and `file-text-fill` when selected: the sheet filled, its folded corner left as an outline, the three text lines cut out of the fill (drawn in code on Nov 30, 2026; not in Figma yet). The overdue dot moved to Today.

@@ -15,8 +15,7 @@ export type Tab = 'today' | 'papers' | 'pets'
 
 const tabs: { key: Tab; to: string; label: string; icon: IconName; iconOn: IconName }[] = [
   { key: 'today', to: '/', label: 'Today', icon: 'sun', iconOn: 'sun-fill' },
-  // No filled paper icon yet: the selected tab is marked by its pill
-  { key: 'papers', to: '/papers', label: 'Papers', icon: 'file-text', iconOn: 'file-text' },
+  { key: 'papers', to: '/papers', label: 'Papers', icon: 'file-text', iconOn: 'file-text-fill' },
   { key: 'pets', to: '/pets', label: 'Pets', icon: 'paw', iconOn: 'paw-fill' },
 ]
 
