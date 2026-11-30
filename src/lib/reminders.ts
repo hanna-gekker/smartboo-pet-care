@@ -76,7 +76,7 @@ export function planReminders(tasks: Task[], pets: Pet[], settings: ReminderSett
       const day = addDays(first, i)
       // Two doses of the same med are one line: "Rocky's ear drops"
       const names = [...new Set(tasks
-        .filter((t) => !t.doneAt && t.date === day)
+        .filter((t) => !t.doneAt && !t.skippedAt && t.date === day)
         .sort((a, b) => (a.time ?? '99').localeCompare(b.time ?? '99'))
         .flatMap((t) => {
           const pet = pets.find((p) => p.id === t.petId)
@@ -91,7 +91,7 @@ export function planReminders(tasks: Task[], pets: Pet[], settings: ReminderSett
 
   for (const t of tasks) {
     // remind: false — the owner said "Not now" to reminders for it; it still shows in Schedule
-    if (t.doneAt || t.kind === 'chore' || t.remind === false) continue
+    if (t.doneAt || t.skippedAt || t.kind === 'chore' || t.remind === false) continue
     const pet = pets.find((p) => p.id === t.petId)
     if (!pet) continue
     const what = own(t) ? t.title : `${pet.name}'s ${lower(t.title)}`

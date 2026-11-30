@@ -80,7 +80,7 @@ export const useApp = create<AppState>((set, get) => ({
     set((s) => {
       const task = s.tasks.find((t) => t.id === id)
       if (!task) return s
-      const tasks = s.tasks.map((t) => (t.id === id ? { ...t, doneAt: t.doneAt ? undefined : new Date().toISOString() } : t))
+      const tasks = s.tasks.map((t) => (t.id === id ? { ...t, skippedAt: undefined, doneAt: t.doneAt ? undefined : new Date().toISOString() } : t))
       if (task.kind !== 'vaccine') return { tasks }
       const vaxId = `vax-done-${id}`
       const recId = `rec-done-${id}`

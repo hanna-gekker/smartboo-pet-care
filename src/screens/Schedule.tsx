@@ -19,7 +19,7 @@ import { TaskDetail } from './TaskDetail'
 
 const byTime = (a: Task, b: Task) => (a.date + (a.time ?? '99')).localeCompare(b.date + (b.time ?? '99'))
 // Inside a day: overdue first, then open ones by time, done ones at the end (Figma "Schedule · unified")
-const rank = (x: Task) => (x.doneAt ? 2 : taskState(x) === 'waiting' ? 0 : 1)
+const rank = (x: Task) => (x.doneAt || x.skippedAt ? 2 : taskState(x) === 'waiting' ? 0 : 1)
 const byDay = (a: Task, b: Task) => rank(a) - rank(b) || byTime(a, b)
 
 /** Figma "Schedule · unified" (S1–S5): header like Today, Week / Month, the calendar of Day tiles, then the selected day. */
@@ -64,7 +64,7 @@ export function Schedule() {
   const toDo = tasks.filter((x) => x.date === selected).sort(byDay)
   const doneCount = toDo.filter((x) => x.doneAt).length
   const happened = records.filter((r) => r.date === selected).sort((a, b) => (a.time ?? '99').localeCompare(b.time ?? '99'))
-  const next = tasks.filter((x) => !x.doneAt && x.date > selected && x.date >= t).sort(byTime)[0]
+  const next = tasks.filter((x) => !x.doneAt && !x.skippedAt && x.date > selected && x.date >= t).sort(byTime)[0]
   const nextPet = next && petById(pets, next.petId)
 
   /** "Cleo weighs 3.9 kg" · "9:20 AM · −0.3 kg since Nov 10" for weight; the record's own title and detail otherwise. */

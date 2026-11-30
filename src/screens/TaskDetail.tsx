@@ -10,7 +10,7 @@ import { RecordSheet } from '../components/RecordSheet'
 import type { TaskKind } from '../data/types'
 import { petById, useApp } from '../data/useApp'
 import { useUi } from '../data/useUi'
-import { formatDay, formatTime } from '../lib/dates'
+import { addDays, formatDay, formatTime, today } from '../lib/dates'
 import { rowDetail } from '../lib/tasks'
 
 const taskIcon: Record<TaskKind, IconName> = {
@@ -24,7 +24,7 @@ const taskIcon: Record<TaskKind, IconName> = {
 }
 
 export function TaskDetail({ taskId, onClose }: { taskId: string | null; onClose: () => void }) {
-  const { tasks, pets, addTask, removeTask, updateTask } = useApp()
+  const { tasks, pets, addTask, removeTask, updateTask, restore } = useApp()
   const [editing, setEditing] = useState(false)
   const showToast = useUi((s) => s.showToast)
   const task = tasks.find((x) => x.id === taskId)
@@ -61,6 +61,29 @@ export function TaskDetail({ taskId, onClose }: { taskId: string | null; onClose
         when={[day, task.time && formatTime(task.time)].filter(Boolean).join(' · ')}
         details={rowDetail(task)}
         onEdit={() => setEditing(true)}
+        actions={
+          task.doneAt || task.skippedAt
+            ? undefined
+            : [
+                {
+                  // Not doing it this time: it stays on its day, greyed, and is no longer asked for
+                  label: 'Skip',
+                  onClick: () => {
+                    updateTask(task.id, { skippedAt: new Date().toISOString() })
+                    showToast('Skipped', () => restore({ tasks }))
+                    close()
+                  },
+                },
+                {
+                  label: 'Snooze to tomorrow',
+                  onClick: () => {
+                    updateTask(task.id, { date: addDays(today(), 1) })
+                    showToast('Moved to tomorrow', () => restore({ tasks }))
+                    close()
+                  },
+                },
+              ]
+        }
         onDelete={() => {
           removeTask(task.id)
           showToast('Deleted from Schedule', () => addTask(task))
