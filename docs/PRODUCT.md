@@ -79,7 +79,8 @@ Boo takes three kinds of input:
   - A task: tap its row in Today or Schedule (the circle still checks it) → a sheet marked **Reminder** with **Delete** ("Deleted from Schedule" + Undo).
   - A record: its sheet has **Edit** → Title and Date (for a weight: the number and Date) → **Save** / **Cancel**.
   - A task can be moved: its sheet has **Edit** → Date and Time.
-  - A task that isn't going to happen: **Skip** (it stays on its day, greyed, with "Skipped", and is no longer asked for; toast "Skipped" + Undo) or **Snooze to tomorrow** ("Moved to tomorrow" + Undo). Decided Nov 29.
+  - A task's sheet (decided Nov 30): **Done** on top, filled — the thing people open a task for; under it one row of quiet buttons, **Skip · Snooze · Edit**; then Delete. A done or skipped task shows only Edit and Delete. A record's sheet has Share and Edit in one row.
+  - A task that isn't going to happen: **Skip** (it stays on its day, greyed, with "Skipped", and is no longer asked for; toast "Skipped" + Undo) or **Snooze** (to tomorrow: "Moved to tomorrow" + Undo). Decided Nov 29.
   - Overdue means the day has passed. A task whose time has passed today is not red yet (Next up still says "Waiting · 8 AM"), so an evening is not a wall of red.
   - A vet paper: deleting it also deletes what was filed from it (its vaccines and their reminders, its records, the courses of meds it started). Undo puts it all back.
   - A vet: a tap on the vet in Settings opens the same form as Add a vet, with **Save** and **Delete vet** ("Dr. Lee deleted" + Undo). A change or a delete applies to every pet with that vet. Call stays on its own button.

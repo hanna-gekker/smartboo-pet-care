@@ -37,6 +37,6 @@ export const Plain: Story = { args: { icon: 'weight', kind: 'Weight', title: 'We
 export const CourseOfMeds: Story = { args: { icon: 'pill', kind: 'Meds', title: 'Started Apoquel', when: 'Wed, Nov 18', details: '16 mg for 30 days', onShare: undefined, actions: [{ label: 'Stop course', onClick: fn() }] } }
 
 /** A task from Today or Schedule */
-export const Task: Story = { args: { icon: 'pill', kind: 'Reminder', title: 'Ear drops', when: 'Sun, Nov 29 · 8 PM', details: 'Otomax · 4 drops', onShare: undefined, onEdit: fn(), actions: [{ label: 'Skip', onClick: fn() }, { label: 'Snooze to tomorrow', onClick: fn() }] } }
+export const Task: Story = { args: { icon: 'pill', kind: 'Reminder', title: 'Ear drops', when: 'Sun, Nov 29 · 8 PM', details: 'Otomax · 4 drops', onShare: undefined, onEdit: fn(), primary: { label: 'Done', onClick: fn() }, actions: [{ label: 'Skip', onClick: fn() }, { label: 'Snooze', onClick: fn() }] } }
 
 export const Focus: Story = { ...HealthNoteFromTalk, parameters: { pseudo: { focusVisible: ['[role=radio]'] } } }

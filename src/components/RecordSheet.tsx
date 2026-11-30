@@ -36,15 +36,20 @@ export type RecordSheetProps = {
   /** The vet paper this record came from */
   source?: { title: string; subtitle?: string; onOpen: () => void }
   onShare?: () => void
+  /** The main thing to do with it, on top and filled: Done on a task */
+  primary?: { label: string; onClick: () => void }
   /** Opens the fields to correct it (the screen shows them in place of this sheet) */
   onEdit?: () => void
-  /** More to do with it, above Delete: "Stop course" on the record that started a course of meds; "Skip" and
-   *  "Snooze to tomorrow" on a task. Two sit side by side. */
+  /** More to do with it: "Skip" and "Snooze" on a task (short labels sit in the row with Share and Edit); "Stop
+   *  course" on the record that started a course of meds (a longer label gets its own line). */
   actions?: { label: string; onClick: () => void }[]
   onDelete: () => void
 }
 
-export function RecordSheet({ icon, kind, title, pet, when, said, saidWhen, question, choices, answers = [], onAnswer, details, paper, source, onShare, onEdit, actions = [], onDelete }: RecordSheetProps) {
+export function RecordSheet({ icon, kind, title, pet, when, said, saidWhen, question, choices, answers = [], onAnswer, details, paper, source, onShare, primary, onEdit, actions = [], onDelete }: RecordSheetProps) {
+  // Extras with a short label join the row of quiet buttons; longer ones get a line of their own
+  const short = actions.filter((a) => a.label.length <= 6)
+  const long = actions.filter((a) => a.label.length > 6)
   return (
     <div className="flex flex-col gap-24 pt-8 pb-24">
       <div className="flex items-center gap-12">
@@ -106,27 +111,38 @@ export function RecordSheet({ icon, kind, title, pet, when, said, saidWhen, ques
         </Block>
       )}
 
+      {/* One main action on top (Done on a task); then the quiet ones side by side (Share, Edit, and short extras
+          like Skip and Snooze); a longer extra (Stop course) on its own line; Delete last */}
       <div className="flex flex-col gap-8">
-        {onShare && (
-          <Button full size="large" variant="secondary" icon="share" onClick={onShare}>
-            Share
+        {primary && (
+          <Button full size="large" icon="check" onClick={primary.onClick}>
+            {primary.label}
           </Button>
         )}
-        {onEdit && (
-          <Button full size="large" variant="secondary" onClick={onEdit}>
-            Edit
-          </Button>
-        )}
-        {actions.length > 0 && (
-          // Short labels sit side by side; a long one ("Snooze to tomorrow") gets the full width so it never wraps
-          <div className={actions.some((a) => a.label.length > 12) ? 'flex flex-col gap-8' : 'flex gap-8 [&>*]:flex-1'}>
-            {actions.map((a) => (
-              <Button key={a.label} size="large" variant="secondary" onClick={a.onClick}>
+        {(onShare || onEdit || short.length > 0) && (
+          <div className="flex gap-8 [&>*]:min-w-0 [&>*]:flex-1">
+            {short.map((a) => (
+              <Button key={a.label} variant="secondary" onClick={a.onClick} className="!px-12">
                 {a.label}
               </Button>
             ))}
+            {onShare && (
+              <Button variant="secondary" icon="share" onClick={onShare} className="!px-12">
+                Share
+              </Button>
+            )}
+            {onEdit && (
+              <Button variant="secondary" onClick={onEdit} className="!px-12">
+                Edit
+              </Button>
+            )}
           </div>
         )}
+        {long.map((a) => (
+          <Button key={a.label} full variant="secondary" onClick={a.onClick}>
+            {a.label}
+          </Button>
+        ))}
         <Button full variant="ghost" onClick={onDelete}>
           Delete
         </Button>
