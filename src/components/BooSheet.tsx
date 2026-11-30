@@ -254,7 +254,7 @@ function StepView({ step, setStep, text, setText, sendNow }: { step: Step; setSt
               placeholder="Tell Boo anything…"
               aria-label="Type to Boo"
               enterKeyHint="send"
-              className="min-w-0 flex-1 bg-transparent text-body outline-none placeholder:text-text-tertiary"
+              className="min-w-0 flex-1 bg-transparent text-body outline-none placeholder:text-text-secondary"
             />
             <IconButton type="submit" variant="primary" icon="arrow-up" label="Send" disabled={!text.trim()} className="-m-2" />
           </form>
@@ -523,7 +523,7 @@ function BigAction({ icon, label, main, onClick }: { icon: 'mic' | 'camera' | 'k
       type="button"
       onClick={onClick}
       className={`press flex h-[112px] flex-col items-center justify-center gap-12 rounded-24 px-8 py-16 text-body font-medium ${
-        main ? 'bg-accent-primary-subtle text-accent-primary ring-2 ring-accent-primary ring-inset' : 'shadow-card bg-surface-card text-text-primary ring-1 ring-border-card ring-inset'
+        main ? 'bg-accent-primary-subtle text-accent-on-subtle ring-2 ring-accent-primary ring-inset' : 'shadow-card bg-surface-card text-text-primary ring-1 ring-border-card ring-inset'
       }`}
     >
       <span className={`flex size-48 items-center justify-center rounded-full ${main ? 'bg-accent-primary text-text-on-accent' : 'bg-accent-primary-subtle text-accent-primary'}`}>

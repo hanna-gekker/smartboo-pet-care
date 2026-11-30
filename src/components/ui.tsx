@@ -21,7 +21,7 @@ export function SectionTitle({ children, action }: { children: ReactNode; action
 /** The action link in a section header, e.g. "See schedule". */
 export function TextLink({ children, onClick }: { children: ReactNode; onClick: () => void }) {
   return (
-    <button type="button" onClick={onClick} className="press -my-6 -mr-8 min-h-control-44 rounded-full px-8 text-caption text-accent-primary">
+    <button type="button" onClick={onClick} className="press -my-6 -mr-8 min-h-control-44 min-w-control-44 rounded-full px-8 text-caption text-accent-primary">
       {children}
     </button>
   )
@@ -79,6 +79,7 @@ export function Chip({
   onClick,
   role = 'tab',
   icon,
+  tone = 'filled',
   disabled,
   'data-state': state,
 }: {
@@ -87,6 +88,10 @@ export function Chip({
   onClick: () => void
   role?: 'tab' | 'radio' | 'button'
   icon?: IconName
+  /** An action chip (`role="button"`): `filled` (accent/primary-subtle) on a plain surface, or `card` — a white
+   *  surface/card pill with the border/card edge, like a field — on a tinted card (inside the Boo card), where the
+   *  filled one would melt into the tint. */
+  tone?: 'filled' | 'card'
   disabled?: boolean
   'data-state'?: ShowState
 }) {
@@ -99,7 +104,7 @@ export function Chip({
       onClick={onClick}
       disabled={disabled}
       data-state={state}
-      className={`press flex min-h-control-44 shrink-0 items-center gap-4 rounded-full px-16 text-body-s font-regular disabled:opacity-40 ${active ? 'bg-accent-primary-subtle text-accent-on-subtle ring-[1.5px] ring-inset ring-accent-primary active:bg-accent-primary-soft data-[state=pressed]:bg-accent-primary-soft' : role === 'button' ? 'bg-accent-primary-subtle text-accent-on-subtle active:bg-accent-primary-soft data-[state=pressed]:bg-accent-primary-soft' : 'bg-surface-card text-text-primary ring-1 ring-inset ring-border-control active:bg-surface-subtle data-[state=pressed]:bg-surface-subtle'}`}
+      className={`press flex min-h-control-44 shrink-0 items-center gap-4 rounded-full px-16 text-body-s font-regular disabled:opacity-40 ${active ? 'bg-accent-primary-subtle text-accent-on-subtle ring-[1.5px] ring-inset ring-accent-primary active:bg-accent-primary-soft data-[state=pressed]:bg-accent-primary-soft' : role === 'button' ? (tone === 'card' ? 'bg-surface-card text-accent-on-subtle ring-1 ring-inset ring-border-card active:bg-surface-subtle data-[state=pressed]:bg-surface-subtle' : 'bg-accent-primary-subtle text-accent-on-subtle active:bg-accent-primary-soft data-[state=pressed]:bg-accent-primary-soft') : 'bg-surface-card text-text-primary ring-1 ring-inset ring-border-control active:bg-surface-subtle data-[state=pressed]:bg-surface-subtle'}`}
     >
       {icon && <Icon name={icon} size={16} className="shrink-0 text-accent-primary" />}
       {children}
@@ -109,7 +114,7 @@ export function Chip({
 
 /** Quick add: chips that open the by-hand forms in one tap (Today, inside the Boo card; Pet folder). Filled, so
  *  they read as actions and not as the outlined filter chips. */
-export function QuickAdd({ onAdd, plain }: { onAdd: (what: 'weight' | 'note' | 'reminder' | 'vaccine' | 'expense') => void; /** No plus icons (inside the Boo card, under an "Add by hand" caption) */ plain?: boolean }) {
+export function QuickAdd({ onAdd, plain }: { onAdd: (what: 'weight' | 'note' | 'reminder' | 'vaccine' | 'expense') => void; /** Inside the Boo card: no plus icons (an "Add by hand" caption says it) and white chips, like the field above */ plain?: boolean }) {
   return (
     // They wrap onto a second line instead of running off the edge, so all five are always in sight
     <div aria-label="Add by hand" role="group" className="flex flex-wrap gap-8">
@@ -122,7 +127,7 @@ export function QuickAdd({ onAdd, plain }: { onAdd: (what: 'weight' | 'note' | '
           ['expense', 'Expense'],
         ] as const
       ).map(([what, label]) => (
-        <Chip key={what} role="button" icon={plain ? undefined : 'plus'} onClick={() => onAdd(what)}>
+        <Chip key={what} role="button" icon={plain ? undefined : 'plus'} tone={plain ? 'card' : 'filled'} onClick={() => onAdd(what)}>
           {label}
         </Chip>
       ))}
