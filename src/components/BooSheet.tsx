@@ -41,6 +41,7 @@ type Step =
   | { name: 'talk' }
   | { name: 'reading' }
   | { name: 'paper'; paper: ParsedPaper }
+  | { name: 'claim'; petId: string; petName: string; insurer: string; what: string; then: Step }
   | { name: 'remind'; documents: { petId: string; documentId: string }[]; petId: string; petName: string }
   | { name: 'notifications-off'; petId: string; petName: string }
   | { name: 'photo'; petId: string; petName: string }
@@ -359,9 +360,40 @@ function StepView({ step, setStep, text, setText, sendNow }: { step: Step; setSt
             // The photo question is for the first new pet (or the first pet); reminders only if a vaccine is still ahead
             const first = saved.find((x) => x.isNew) ?? saved[0]
             const next = { petId: first.petId, petName: first.petName }
-            setStep(ahead ? { name: 'remind', documents: saved, ...next } : { name: 'photo', ...next })
+            const after: Step = ahead ? { name: 'remind', documents: saved, ...next } : { name: 'photo', ...next }
+            // An invoice for a pet with insurance: Boo offers a reminder to file the claim first
+            const insured = useApp.getState().pets.find((p) => p.id === saved[0].petId)?.insurance
+            if (step.paper.title === 'Invoice' && insured)
+              setStep({ name: 'claim', petId: saved[0].petId, petName: saved[0].petName, insurer: insured.split(' · ')[0], what: ['Invoice', step.paper.amount].filter(Boolean).join(' '), then: after })
+            else setStep(after)
           }}
         />
+      )
+
+    case 'claim':
+      // Like the vaccine reminder question: one tap sets a reminder to file the claim, a week from now (the
+      // insurer's own deadline isn't on the invoice, so Boo doesn't name one)
+      return (
+        <div className="flex flex-col gap-16">
+          <SheetHeader title={`Remind you to file a claim with ${step.insurer}?`} pose="bell" />
+          <div className="flex flex-col gap-8">
+            <Button
+              full
+              size="large"
+              onClick={() => {
+                const id = newId('task')
+                app.addTask({ id, petId: step.petId, kind: 'insurance', title: `File a claim · ${step.what}`, detail: step.insurer, date: addDays(today(), 7), remind: true })
+                showToast(`File a claim added to ${step.petName}’s schedule`, () => app.removeTask(id))
+                setStep(step.then)
+              }}
+            >
+              Yes
+            </Button>
+            <Button full variant="ghost" onClick={() => setStep(step.then)}>
+              Not now
+            </Button>
+          </div>
+        </div>
       )
 
     case 'remind':
