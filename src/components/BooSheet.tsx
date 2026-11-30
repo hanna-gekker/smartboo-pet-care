@@ -615,6 +615,8 @@ function NewPetReview({ found, onConfirm }: { found: Extract<BooResult, { kind: 
     species: found.species,
     breed: found.breed,
     birthDate: found.birthDate,
+    // From words the birthday is always worked out from an age; setting a date by hand makes it real
+    birthApprox: found.birthDate ? true : undefined,
     weightUnit: weightUnits(found.species)[0],
     allergies: [],
   }))
@@ -635,7 +637,7 @@ function NewPetReview({ found, onConfirm }: { found: Extract<BooResult, { kind: 
             options={SPECIES.map((s) => ({ value: s, label: speciesLabel(s) }))}
           />
           <TextField label="Breed" value={pet.breed ?? ''} onChange={(e) => set({ breed: e.target.value })} />
-          <TextField label="Date of birth" type="date" max={today()} value={pet.birthDate ?? ''} onChange={(e) => set({ birthDate: e.target.value })} />
+          <TextField label="Date of birth" type="date" max={today()} value={pet.birthDate ?? ''} onChange={(e) => set({ birthDate: e.target.value, birthApprox: undefined })} />
         </Card>
       ) : (
         <Card variant="list" className="overflow-hidden">

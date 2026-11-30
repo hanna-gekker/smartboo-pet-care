@@ -100,7 +100,7 @@ export function PetForm() {
             options={SPECIES.map((s) => ({ value: s, label: speciesLabel(s) }))}
           />
           <TextField label="Breed" value={pet.breed ?? ''} onChange={(e) => set({ breed: e.target.value })} placeholder="Beagle" />
-          <TextField label="Date of birth" type="date" max={today()} trailingIcon="calendar" value={pet.birthDate ?? ''} onChange={(e) => set({ birthDate: e.target.value })} />
+          <TextField label="Date of birth" type="date" max={today()} trailingIcon="calendar" value={pet.birthDate ?? ''} onChange={(e) => set({ birthDate: e.target.value, birthApprox: undefined })} />
           {existing && (
             <>
               <TextField label="Microchip" value={pet.microchip ?? ''} onChange={(e) => set({ microchip: e.target.value })} />
