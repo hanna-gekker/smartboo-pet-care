@@ -41,13 +41,9 @@ export function PetList() {
             key={pet.id}
             pet={pet}
             title={pet.name}
-            subtitle={
-              <>
-                <span className="block truncate">{[pet.breed || speciesLabel(pet.species), ageShort(pet.birthDate)].filter(Boolean).join(' · ')}</span>
-                {/* The last thing filed for the pet: "Vet visit · 3 weeks ago" */}
-                {lastEvent(records, pet) && <span className="block truncate text-caption">{lastEvent(records, pet)}</span>}
-              </>
-            }
+            subtitle={<span className="block truncate">{[pet.breed || speciesLabel(pet.species), ageShort(pet.birthDate)].filter(Boolean).join(' · ')}</span>}
+            // The last thing filed for the pet, on its own line: "3 weeks ago · Vet visit"
+            note={lastEvent(records, pet)}
             value={<span className={status.overdue ? 'text-status-waiting-text' : undefined}>{status.label}</span>}
             trailing="chevron"
             onClick={() => navigate(`/pets/${pet.id}`)}

@@ -20,6 +20,9 @@ type ListRowProps = {
   label?: string
   /** Text at the right end (Figma "Value"), e.g. a date or "—". */
   value?: ReactNode
+  /** One more grey line under the title and the value, across the whole width (it is never squeezed by the value):
+   *  the last thing filed for a pet. */
+  note?: ReactNode
   /** Leading icon in a circle. */
   icon?: IconName
   /** accent: the filled category chip (default); soft: accent-primary-subtle with an accent-on-subtle icon (Figma 18 Settings). */
@@ -43,7 +46,7 @@ type ListRowProps = {
   'data-state'?: ShowState
 }
 
-export function ListRow({ title, subtitle, label, value, icon, iconTone = 'accent', pet, petals, photo, emoji, trailing, href, onClick, selected, 'data-state': state }: ListRowProps) {
+export function ListRow({ title, subtitle, label, value, note, icon, iconTone = 'accent', pet, petals, photo, emoji, trailing, href, onClick, selected, 'data-state': state }: ListRowProps) {
   const pill = trailing && trailing !== 'chevron' ? trailing : undefined
   // The row opens and the pill has its own link: two tap targets side by side
   const split = !!(pill?.href && onClick)
@@ -54,6 +57,14 @@ export function ListRow({ title, subtitle, label, value, icon, iconTone = 'accen
       {pill.label}
     </span>
   )
+  const text = (
+    <span className="flex min-w-0 flex-1 flex-col gap-2 text-left">
+      {label && <span className="text-caption text-text-secondary">{label}</span>}
+      <span className="truncate text-body font-medium text-text-primary">{title}</span>
+      {subtitle && <span className={`${label ? 'text-caption' : 'text-body-s'} text-text-secondary`}>{subtitle}</span>}
+    </span>
+  )
+  const valueEl = value !== undefined && <span className="min-w-0 max-w-3/5 truncate text-right text-body-s text-text-secondary">{value}</span>
   const content = (
     <>
       {photo && <img src={photo} alt="" className="size-control-40 shrink-0 rounded-full object-cover" draggable={false} />}
@@ -72,12 +83,21 @@ export function ListRow({ title, subtitle, label, value, icon, iconTone = 'accen
           {emoji}
         </span>
       )}
-      <span className="flex min-w-0 flex-1 flex-col gap-2 text-left">
-        {label && <span className="text-caption text-text-secondary">{label}</span>}
-        <span className="truncate text-body font-medium text-text-primary">{title}</span>
-        {subtitle && <span className={`${label ? 'text-caption' : 'text-body-s'} text-text-secondary`}>{subtitle}</span>}
-      </span>
-      {value !== undefined && <span className="min-w-0 max-w-3/5 truncate text-right text-body-s text-text-secondary">{value}</span>}
+      {note ? (
+        // Title and value share a line; the note runs under both
+        <span className="flex min-w-0 flex-1 flex-col gap-2 text-left">
+          <span className="flex items-center gap-16">
+            {text}
+            {valueEl}
+          </span>
+          <span className="truncate text-body-s text-text-secondary">{note}</span>
+        </span>
+      ) : (
+        <>
+          {text}
+          {valueEl}
+        </>
+      )}
       {selected !== undefined && <Checkbox checked={selected} />}
       {trailing === 'chevron' && <Icon name="chevron-right" size={20} className="shrink-0 text-text-secondary" />}
       {pill && !split && pillBody}
