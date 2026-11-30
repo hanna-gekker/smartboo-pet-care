@@ -180,10 +180,16 @@ export function Today() {
               </div>
             </div>
             <AskBooInput placeholder="Tell Boo anything…" onType={() => openBoo('type')} onSnap={() => openBoo('snap')} onTalk={() => openBoo('talk')} />
+            {/* The other way in, without Boo: one block for "add something", not two */}
+            <div className="flex flex-col gap-8">
+              <p className="text-caption text-text-primary">Add by hand</p>
+              <QuickAdd plain onAdd={(what) => openBoo('hand', '', { what })} />
+            </div>
           </section>
         )}
 
-        <QuickAdd onAdd={(what) => openBoo('hand', '', { what })} />
+        {/* With Boo's hint in place of the Boo card, the quick-add chips stand on their own */}
+        {noShots && <QuickAdd onAdd={(what) => openBoo('hand', '', { what })} />}
 
         {(comingUp.length > 0 || doneToday.length > 0) && (
           <section aria-label="Coming up" className="panel-card overflow-hidden rounded-24">
