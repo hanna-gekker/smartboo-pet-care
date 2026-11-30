@@ -34,6 +34,7 @@ export function Today() {
   const showToast = useUi((s) => s.showToast)
   const t = today()
   const [openTask, setOpenTask] = useState<string | null>(null)
+  const [showDone, setShowDone] = useState(false)
 
   const open = tasks.filter((x) => isOpen(x, t)).sort(byUrgency)
   const overdue = open.filter((x) => taskState(x) === 'waiting')
@@ -43,11 +44,12 @@ export function Today() {
   // Figma 1: vaccines of one pet due the same day are one Next up — "Rabies & DHPP"
   const nextGroup = !nextUp ? [] : nextUp.kind === 'vaccine' ? open.filter((x) => x.kind === 'vaccine' && x.petId === nextUp.petId && x.date === nextUp.date) : [nextUp]
   const nextTitle = nextGroup.length > 1 ? joinNames(nextGroup.map((x) => shortVaccine(x.vaccine ?? x.title))) : nextUp?.title
-  const upcoming = [...overdue, ...open.filter((x) => !overdue.includes(x))].filter((x) => !nextGroup.includes(x) && (x.date <= addDays(t, 1) || (x.kind !== 'chore' && x.date <= addDays(t, 60)))).slice(0, 5)
-  // A checklist: what was done today stays in the list, checked and crossed out, in its place by time
-  const doneToday = tasks.filter((x) => x.doneAt && toDay(new Date(x.doneAt)) === t && x.date === t)
+  const upcoming = [...overdue, ...open.filter((x) => !overdue.includes(x))].filter((x) => !nextGroup.includes(x) && (x.date <= addDays(t, 1) || (x.kind !== 'chore' && x.date <= addDays(t, 60)))).slice(0, 4)
+  // The list is what is still to do: at most four, overdue first. What was done today folds into one line under
+  // it ("2 done today"), which opens the checked rows — so finished chores don't push the rest off the screen.
+  const doneToday = tasks.filter((x) => x.doneAt && toDay(new Date(x.doneAt)) === t && x.date === t).sort(byUrgency)
   const late = upcoming.filter((x) => x.date < t)
-  const comingUp = [...late, ...[...doneToday, ...upcoming.filter((x) => x.date >= t)].sort(byUrgency)]
+  const comingUp = [...late, ...upcoming.filter((x) => x.date >= t)]
   const dueSoon = new Set(open.filter((x) => x.date <= addDays(t, 7)).map((x) => x.petId))
   const nextBig = important.find((x) => x.date > t)
   const nextUpPet = nextUp && petById(pets, nextUp.petId)
@@ -183,7 +185,7 @@ export function Today() {
 
         <QuickAdd onAdd={(what) => openBoo('hand', '', { what })} />
 
-        {comingUp.length > 0 && (
+        {(comingUp.length > 0 || doneToday.length > 0) && (
           <section aria-label="Coming up" className="panel-card overflow-hidden rounded-24">
             <div className="flex items-center justify-between gap-16 px-24 pt-24 pb-16">
               <h2 className="font-display text-title font-medium">Coming up</h2>
@@ -192,6 +194,20 @@ export function Today() {
               </button>
             </div>
             {comingUp.map((x) => row(x))}
+            {doneToday.length > 0 && (
+              <>
+                <button
+                  type="button"
+                  aria-expanded={showDone}
+                  onClick={() => setShowDone((v) => !v)}
+                  className="focus-inset flex min-h-control-44 w-full items-center justify-between gap-16 px-24 py-12 text-left text-body-s text-text-secondary active:bg-surface-subtle"
+                >
+                  {doneToday.length} done today
+                  <Icon name="chevron-right" size={20} className={`shrink-0 transition-transform ${showDone ? 'rotate-90' : ''}`} />
+                </button>
+                {showDone && doneToday.map((x) => row(x))}
+              </>
+            )}
           </section>
         )}
 
