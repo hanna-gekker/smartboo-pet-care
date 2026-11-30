@@ -1,27 +1,28 @@
 // Tab bar — Figma "Tab bar" + "Tab item" (Patterns).
-// A solid capsule (surface/card, border/card hairline, soft shadow) with Today · Schedule · Pets, and Boo to its right.
+// A solid capsule (surface/card, border/card hairline, soft shadow) with Today · Papers · Pets, and Boo to its right
+// (Nov 30, 2026: Papers took Schedule's place; Schedule opens from Today).
 // Capsule 62 high with 4 inside, tabs 54 high; the bar is 348 wide on a 390 phone (21 on each side).
 // The selected tab is a soft pill with the filled icon (light: accent/primary-subtle + accent/on-subtle; dark:
 // accent/primary-soft + text/primary; CSS .tab-on), marked for VoiceOver with aria-current="page".
-// A coral dot on Schedule when something is overdue. Boo carries a small accent "+" badge: this is where things are added. Content scrolls under the bar; no fade behind it.
+// A coral dot on Today when something is overdue. Boo carries a small accent "+" badge: this is where things are added. Content scrolls under the bar; no fade behind it.
 
 import { useEffect, useState } from 'react'
 import { Link } from 'react-router'
 import { BooCharacter } from './BooCharacter'
 import { Icon, type IconName } from './Icon'
 
-export type Tab = 'today' | 'schedule' | 'pets'
+export type Tab = 'today' | 'papers' | 'pets'
 
 const tabs: { key: Tab; to: string; label: string; icon: IconName; iconOn: IconName }[] = [
   { key: 'today', to: '/', label: 'Today', icon: 'sun', iconOn: 'sun-fill' },
-  { key: 'schedule', to: '/schedule', label: 'Schedule', icon: 'calendar', iconOn: 'calendar-fill' },
+  { key: 'papers', to: '/papers', label: 'Papers', icon: 'file-text', iconOn: 'file-text-fill' },
   { key: 'pets', to: '/pets', label: 'Pets', icon: 'paw', iconOn: 'paw-fill' },
 ]
 
 type TabBarProps = {
   /** Which tab is open. None on screens like Settings. */
   active?: Tab
-  /** Something is overdue: a dot on Schedule. */
+  /** Something is overdue: a dot on Today (Schedule opens from there). */
   overdue?: boolean
   /** What the Boo button does. */
   onBoo: () => void
@@ -51,7 +52,7 @@ export function TabBar({ active, overdue = false, onBoo, cheer, docked = true, '
       <nav aria-label="Main" className="tab-capsule flex h-[62px] flex-1 items-center rounded-full p-4">
         {tabs.map((t) => {
           const on = t.key === active
-          const dot = overdue && t.key === 'schedule'
+          const dot = overdue && t.key === 'today'
           return (
             <Link
               key={t.key}

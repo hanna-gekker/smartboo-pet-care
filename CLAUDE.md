@@ -6,8 +6,8 @@ Read this file and `docs/PRODUCT.md` before every task. If a task conflicts with
 
 SmartBoo is an iOS app for US pet owners: everything about your pets in one place. The assistant **Boo** takes vet papers (photo, PDF), events and questions by voice or text, files everything into each pet's folder, sets reminders, and makes records quick to share (PDF via the iOS share sheet).
 
-- Tab bar: a floating capsule **Today · Schedule · Pets** + **Boo** to its right. Boo opens as a bottom sheet, not a chat.
-- First-version screens: Welcome, Today, Schedule, Boo (bottom sheet), Pet folder (+ pet list), Share.
+- Tab bar: a floating capsule **Today · Papers · Pets** + **Boo** to its right (Papers took Schedule's place on Nov 30; Schedule opens from Today). Boo opens as a bottom sheet, not a chat.
+- First-version screens: Welcome, Today, Papers, Schedule (from Today), Boo (bottom sheet), Pet folder (+ pet list), Share.
 - Main screen: **Today** (first tab, Figma "Today · V17"): Boo card, Next up, Coming up, Your pack, Done today.
 - Main flow: talk-first. Welcome invites you to tell Boo about your pet (type, talk, or snap a vet paper in the same field); a paper → Boo creates the pet and its vaccines → review card "Looks right" → reminder.
 - Boo's rules: never makes things up; simple records are saved right away with Undo, important ones (documents, meds, symptoms, plans, a new pet) go through a review card; never guesses which pet; no diagnoses or doses.
