@@ -94,7 +94,7 @@ Every screen is built from `src/components/`; the old Button, IconButton, Card, 
 
 | Component | File | Props |
 |---|---|---|
-| List row (Figma List row + Summary row) | `ListRow.tsx` | `title` · `subtitle` · `label` (small text above, like Summary row) · `value` · leading `icon` / `pet` / `photo` (a round photo, the owner in Settings) / `emoji` · `trailing` (chevron or an action pill like "Call") · `href` or `onClick` (the whole row is the tap target). A pill with its own `href` on a row with `onClick` makes two tap targets: the row opens, the pill calls (the vets in Settings, Nov 29, 2026) |
+| List row (Figma List row + Summary row) | `ListRow.tsx` | `title` · `subtitle` · `label` (small text above, like Summary row) · `value` · `note` (one more grey line under the title and the value, across the whole width, so the value never squeezes it: a pet's last event, Nov 30, 2026) · leading `icon` / `pet` / `photo` (a round photo, the owner in Settings) / `emoji` · `trailing` (chevron or an action pill like "Call") · `href` or `onClick` (the whole row is the tap target). A pill with its own `href` on a row with `onClick` makes two tap targets: the row opens, the pill calls (the vets in Settings, Nov 29, 2026) |
 | Pet avatar | `PetAvatar.tsx` | `pet` · `size` (sm 40, md 48, lg 72, xl 80, hero 128 — the size/avatar-* tokens) · `dueSoon` |
 
 Still hand-built, for later: Key fact tile and Timeline item (Pet folder), Filter chip (`Chip` in `ui.tsx`), Ask Boo input (Today, Boo sheet), Status pill, Pet avatar petals, Nav bar and Screen title, the Boo sheet's big actions.

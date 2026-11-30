@@ -211,7 +211,7 @@ export function Today() {
                   pet={p}
                   petals={petColor(p, pets)}
                   title={p.name}
-                  subtitle={lastEvent(records, p, t) && <span className="block truncate">{lastEvent(records, p, t)}</span>}
+                  note={lastEvent(records, p, t)}
                   value={<span className={status.overdue ? 'text-status-waiting-text' : undefined}>{status.label}</span>}
                   onClick={() => navigate(`/pets/${p.id}`)}
                 />
