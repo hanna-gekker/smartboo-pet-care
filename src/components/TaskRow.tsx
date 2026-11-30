@@ -4,6 +4,7 @@
 // Rows sit in a list card with no fill and no dividers of their own. Data comes in as props; see src/lib/tasks.ts.
 // The whole row is one checkbox (Figma "States"): a tap anywhere checks it; pressed = surface/subtle, focus = the ring
 // inside the row (focus-inset). No shrink on press: the row fills the card edge to edge.
+// With `onOpen` (Today, Schedule) the circle alone checks the task and the rest of the row opens it.
 
 import type { Pet } from '../data/types'
 import type { TaskState } from '../lib/tasks'
@@ -22,19 +23,45 @@ type TaskRowProps = {
   pet?: Pet
   /** Tap on the row: done ⇄ not done. */
   onToggle: () => void
+  /** With it, only the circle checks the task and a tap on the rest of the row opens it (Today, Schedule). */
+  onOpen?: () => void
   /** No side padding, for a row inside a card that already has it (Next up). */
   flush?: boolean
   'data-state'?: ShowState
 }
 
-export function TaskRow({ title, detail, meta, state, pet, onToggle, flush, 'data-state': show }: TaskRowProps) {
+export function TaskRow({ title, detail, meta, state, pet, onToggle, onOpen, flush, 'data-state': show }: TaskRowProps) {
   const done = state === 'done'
+  const label = [title, detail, meta, state === 'waiting' && !done ? 'Overdue' : ''].filter(Boolean).join(', ')
+  const text = (
+    <div className="min-w-0 flex-1">
+      <p className={`truncate text-body font-medium ${done ? 'text-text-secondary line-through' : 'text-text-primary'}`}>
+        {title}
+        {detail && <span className={`font-regular text-text-secondary`}> · {detail}</span>}
+      </p>
+      <p className={`mt-2 truncate text-body-s ${done ? 'text-text-secondary' : state === 'waiting' ? 'font-medium text-status-waiting-text' : 'text-text-secondary'}`}>{meta}</p>
+    </div>
+  )
+  // Two tap targets side by side: the circle (44 × 44) checks, the rest of the row opens. Everything sits where
+  // it does in the one-button row: the circle 18 from the edge, the photo 14 after it.
+  if (onOpen)
+    return (
+      <div data-state={show} className="flex w-full items-stretch">
+        <button type="button" role="checkbox" aria-checked={done} aria-label={label} onClick={onToggle} className="focus-inset ml-8 flex min-h-control-44 w-control-44 shrink-0 items-center justify-center rounded-full">
+          <Checkbox checked={done} tone={state === 'waiting' ? 'waiting' : 'default'} />
+        </button>
+        <button type="button" aria-label={`Open ${title}`} onClick={onOpen} className="focus-inset flex min-w-0 flex-1 items-center gap-12 py-16 pr-16 pl-4 text-left active:bg-surface-subtle">
+          <PetAvatar pet={pet} size="sm" />
+          {text}
+        </button>
+      </div>
+    )
   return (
     <button
       type="button"
       role="checkbox"
       aria-checked={done}
-      aria-label={[title, detail, meta, state === 'waiting' && !done ? 'Overdue' : ''].filter(Boolean).join(', ')}
+      aria-label={label}
       onClick={onToggle}
       data-state={show}
       className={`focus-inset flex w-full items-center gap-12 py-16 text-left active:bg-surface-subtle data-[state=pressed]:bg-surface-subtle ${flush ? 'px-0' : 'px-16'}`}
@@ -44,19 +71,7 @@ export function TaskRow({ title, detail, meta, state, pet, onToggle, flush, 'dat
         <Checkbox checked={done} tone={state === 'waiting' ? 'waiting' : 'default'} />
       </span>
       <PetAvatar pet={pet} size="sm" />
-      <div className="min-w-0 flex-1">
-        <p className={`truncate text-body font-medium ${done ? 'text-text-secondary line-through' : 'text-text-primary'}`}>
-          {title}
-          {detail && <span className={`font-regular text-text-secondary`}> · {detail}</span>}
-        </p>
-        <p
-          className={`mt-2 truncate text-body-s ${
-            done ? 'text-text-secondary' : state === 'waiting' ? 'font-medium text-status-waiting-text' : 'text-text-secondary'
-          }`}
-        >
-          {meta}
-        </p>
-      </div>
+      {text}
     </button>
   )
 }

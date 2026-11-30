@@ -1,7 +1,7 @@
 // App state on top of data/store: screens read from here and update instantly when Boo saves something.
 
 import { create } from 'zustand'
-import { nowTime, today } from '../lib/dates'
+import { addDays, nowTime, today } from '../lib/dates'
 import { pickPetColor } from '../lib/petColors'
 import { syncReminders } from '../lib/reminders'
 import { shortVaccine } from '../lib/vaccines'
@@ -19,6 +19,14 @@ type AppState = AppData & {
   removeTask: (id: string) => void
   addPet: (pet: Pet) => void
   updatePet: (id: string, patch: Partial<Pet>) => void
+  /** Deletes the pet with everything filed for it. For Undo, keep the data from before and give it to `restore`. */
+  removePet: (id: string) => void
+  /** Stops a course of meds: it ended yesterday, and the doses not given from today on leave Schedule. */
+  stopMed: (id: string) => void
+  /** Deletes a course of meds with all its doses. */
+  removeMed: (id: string) => void
+  /** Puts back what an Undo kept. */
+  restore: (data: Partial<AppData>) => void
   addRecord: (record: PetRecord) => void
   removeRecord: (id: string) => void
   updateRecord: (id: string, patch: Partial<PetRecord>) => void
@@ -88,6 +96,35 @@ export const useApp = create<AppState>((set, get) => ({
 
   updatePet: (id, patch) => set((s) => ({ pets: s.pets.map((p) => (p.id === id ? { ...p, ...patch } : p)) })),
 
+  removePet: (id) =>
+    set((s) => ({
+      pets: s.pets.filter((p) => p.id !== id),
+      records: s.records.filter((x) => x.petId !== id),
+      vaccines: s.vaccines.filter((x) => x.petId !== id),
+      meds: s.meds.filter((x) => x.petId !== id),
+      tasks: s.tasks.filter((x) => x.petId !== id),
+      documents: s.documents.filter((x) => x.petId !== id),
+    })),
+
+  stopMed: (id) =>
+    set((s) => {
+      const med = s.meds.find((m) => m.id === id)
+      if (!med) return s
+      return {
+        meds: s.meds.map((m) => (m.id === id ? { ...m, until: addDays(today(), -1) } : m)),
+        tasks: s.tasks.filter((t) => !(isDoseOf(t, med) && !t.doneAt && t.date >= today())),
+      }
+    }),
+
+  removeMed: (id) =>
+    set((s) => {
+      const med = s.meds.find((m) => m.id === id)
+      if (!med) return s
+      return { meds: s.meds.filter((m) => m.id !== id), tasks: s.tasks.filter((t) => !isDoseOf(t, med)) }
+    }),
+
+  restore: (data) => set(data),
+
   addRecord: (record) => set((s) => ({ records: [...s.records, record] })),
 
   removeRecord: (id) => set((s) => ({ records: s.records.filter((r) => r.id !== id) })),
@@ -150,5 +187,12 @@ useApp.subscribe((s, prev) => {
   if (!s.loaded) return
   if (!prev.loaded || s.tasks !== prev.tasks || s.pets !== prev.pets || s.settings.remindDaysBefore !== prev.settings.remindDaysBefore || s.settings.dailyTime !== prev.settings.dailyTime) resync(s)
 })
+
+/** Whether a task is a dose of this course of meds. */
+export const isDoseOf = (t: Task, med: Med) => t.kind === 'med' && t.petId === med.petId && (t.medId ? t.medId === med.id : t.title === med.name)
+
+/** The course of meds a "Started …" record began, if any. */
+export const medOfRecord = (r: PetRecord, meds: Med[]) =>
+  r.type !== 'meds' ? undefined : r.medId ? meds.find((m) => m.id === r.medId) : meds.find((m) => m.petId === r.petId && r.title.startsWith(`Started ${m.name}`))
 
 export const petById = (pets: Pet[], id: string) => pets.find((p) => p.id === id)

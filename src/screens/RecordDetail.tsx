@@ -1,22 +1,23 @@
 // Opens one record in the record sheet (Pet folder → History, Schedule → Happened): reads it from the store,
-// lets the owner change a symptom's answers, share it, open the vet paper it came from, or delete it (with Undo).
+// lets the owner change a symptom's answers, share it, open the vet paper it came from, stop the course of meds it
+// started, or delete it (with Undo).
 
 import { useState } from 'react'
 import { Capacitor } from '@capacitor/core'
 import { Share } from '@capacitor/share'
 import { BottomSheet } from '../components/BottomSheet'
 import { RecordSheet } from '../components/RecordSheet'
-import { petById, useApp } from '../data/useApp'
+import { medOfRecord, petById, useApp } from '../data/useApp'
 import { useUi } from '../data/useUi'
 import type { Pet, PetRecord } from '../data/types'
 import { answersLine, SYMPTOM_CHOICES } from '../lib/boo'
-import { formatDay, formatTime } from '../lib/dates'
+import { formatDay, formatTime, today } from '../lib/dates'
 import { recordIcon, recordKind } from '../lib/records'
 
 const canShare = () => Capacitor.isNativePlatform() || typeof navigator.share === 'function'
 
 export function RecordDetail({ recordId, onClose }: { recordId: string | null; onClose: () => void }) {
-  const { records, pets, documents, addRecord, removeRecord, updateRecord } = useApp()
+  const { records, pets, documents, meds, tasks, addRecord, removeRecord, updateRecord, stopMed, removeMed, restore } = useApp()
   const { showToast } = useUi()
   // A tap on "From a vet paper" shows the paper's own record in the same sheet
   const [shownId, setShownId] = useState<string | null>(null)
@@ -38,6 +39,9 @@ export function RecordDetail({ recordId, onClose }: { recordId: string | null; o
     month: 'short',
     day: 'numeric',
   })
+  // The record that started a course of meds: the course can be stopped here, and Delete takes the course with it
+  const med = medOfRecord(record, meds)
+  const running = med && (!med.until || med.until >= today())
   const details = record.answers?.length ? undefined : record.type === 'weight' ? undefined : record.detail
 
   return (
@@ -70,9 +74,22 @@ export function RecordDetail({ recordId, onClose }: { recordId: string | null; o
             : undefined
         }
         onShare={canShare() ? () => void share(record, pet, title, details) : undefined}
+        action={
+          running
+            ? {
+                label: 'Stop course',
+                onClick: () => {
+                  stopMed(med.id)
+                  showToast(`${med.name} stopped`, () => restore({ meds, tasks }))
+                  close()
+                },
+              }
+            : undefined
+        }
         onDelete={() => {
           removeRecord(record.id)
-          showToast(`Deleted from ${pet.name}’s history`, () => addRecord(record))
+          if (med) removeMed(med.id)
+          showToast(`Deleted from ${pet.name}’s history`, () => (med ? restore({ records, meds, tasks }) : addRecord(record)))
           close()
         }}
       />

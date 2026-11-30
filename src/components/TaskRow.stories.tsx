@@ -23,6 +23,8 @@ export const Focus: Story = { parameters: { pseudo: { focusVisible: ['button'] }
 export const Done: Story = { args: { state: 'done' } }
 export const Waiting: Story = { args: { title: 'Ear drops', meta: 'Rocky · 8 AM', state: 'waiting', pet: rocky } }
 export const WithDose: Story = { args: { title: 'Ear drops', detail: 'Otomax · 4 drops', meta: 'Rocky · 8 PM', pet: rocky } }
+/** Today and Schedule: the circle checks the task, the rest of the row opens it */
+export const Opens: Story = { args: { title: 'Ear drops', detail: 'Otomax · 4 drops', meta: 'Rocky · 8 PM', pet: rocky, onOpen: fn() } }
 /** Tap the circle: done ⇄ not done. */
 export const Interactive: Story = {
   render: function Interactive(args) {

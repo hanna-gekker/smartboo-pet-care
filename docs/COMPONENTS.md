@@ -82,7 +82,7 @@ SmartBoo's own components, also on `/components`.
 |---|---|---|
 | Boo (Figma Boo / Character) | `BooCharacter.tsx` | `state` (idle: slow breathing; listening: faster pulse) · `look` (full: with glow, halo and shadow; mini: the flower alone, as in the tab bar) · `size` · `animated`. Colors are `ai/*` tokens; motion stops when the phone asks for less |
 | Checkbox | `Checkbox.tsx` | `checked` · `label` (read by VoiceOver) · `onChange` · `tone` (default, waiting) · 32 circle in a 44 tap area |
-| Task row | `TaskRow.tsx` | `title` · `detail` · `meta` (the grey line) · `state` (default, done, waiting) · `pet` · `onToggle` · `flush` (no side padding, inside Next up) |
+| Task row | `TaskRow.tsx` | `title` · `detail` · `meta` (the grey line) · `state` (default, done, waiting) · `pet` · `onToggle` · `onOpen` (Today, Schedule: only the circle, a 44 × 44 target, checks the task; the rest of the row opens it in the Record sheet — decided Nov 29, 2026) · `flush` (no side padding, inside Next up) |
 
 - **Task row "waiting"** (decided Nov 12, 2026): a third state not drawn in Figma yet. An overdue task's line and circle take `status/waiting-text`, so it stands out in Coming up.
 - What the line says and whether a task is overdue is worked out in `src/lib/tasks.ts` (`taskState`, `taskMeta`), not inside the row.
@@ -484,7 +484,9 @@ Figma: ✏️ Drafts → "Record detail sheet · draft · 2026-11-26" (Health no
 |---|---|---|
 | **Record sheet** *(new)* | `RecordSheet.tsx` (inside `BottomSheet`) | One record, opened by tapping it in a pet's History or in Schedule → Happened. Top: the category chip (Timeline item icon), the kind (Body S, `accent/primary`) and the title (Title). The pet row (photo 48, name, day and time). **What you said** (Caption Strong label): the owner's words to Boo, word for word, on `surface/canvas`, radius 16, with "Told Boo · {day}, {time}" (Caption). **Boo asked**: Boo's follow-up question and the answer chips (`Chip role="radio"`, one choice per row, can be changed here). **Details**: the record's detail line. **From a vet paper**: a List row (file icon, the paper's title, clinic · date, chevron) that opens the paper's own record. Bottom: Share (Secondary, Large, share icon) and Delete (Ghost) — deleting shows a toast with Undo. Each block shows only when there is something in it. |
 
-Props: `icon` · `kind` · `title` · `pet` · `when` · `said` (+ `saidWhen`) · `question` + `choices` (rows of two) + `answers` + `onAnswer` · `details` · `source` ({ title, subtitle, onOpen }) · `onShare` · `onDelete`.
+Props: `icon` · `kind` · `title` · `pet` · `when` · `said` (+ `saidWhen`) · `question` + `choices` (rows of two) + `answers` + `onAnswer` · `details` · `source` ({ title, subtitle, onOpen }) · `onShare` · `action` ({ label, onClick }) · `onDelete`.
+
+Also used (decided Nov 29, 2026): a **task** opens in the same sheet from Today → Coming up and Schedule → To do — kind "Reminder", title, the pet row with the day and time, Details (the dose), Delete ("Deleted from Schedule" + Undo). The record that started a course of meds gets `action` **Stop course** (Secondary, Large) above Delete while the course runs.
 
 Symptom review card (Boo sheet): the "Once" / "Eating fine" chips become answers the owner taps (Once · More than once, Eating fine · Not eating; nothing picked at first), and the title can be corrected before Looks right. The picked answers are saved with the record (shown as its detail, e.g. "Health note · once, eating fine").
 

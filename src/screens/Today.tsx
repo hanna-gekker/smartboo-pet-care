@@ -1,3 +1,4 @@
+import { useState } from 'react'
 import { useNavigate } from 'react-router'
 import { AskBooInput } from '../components/AskBooInput'
 import { BooHint } from '../components/BooHint'
@@ -18,6 +19,7 @@ import { petColor } from '../lib/petColors'
 import { getsVaccines } from '../lib/species'
 import { nextUpMeta, rowDetail, taskMeta, taskPill, taskState } from '../lib/tasks'
 import { joinNames, shortVaccine } from '../lib/vaccines'
+import { TaskDetail } from './TaskDetail'
 
 const byUrgency = (a: Task, b: Task) => (a.date + (a.time ?? '99')).localeCompare(b.date + (b.time ?? '99'))
 
@@ -29,6 +31,7 @@ export function Today() {
   const { pets, tasks, vaccines, settings, updateSettings, toggleTask } = useApp()
   const showToast = useUi((s) => s.showToast)
   const t = today()
+  const [openTask, setOpenTask] = useState<string | null>(null)
 
   const open = tasks.filter((x) => !x.doneAt).sort(byUrgency)
   const overdue = open.filter((x) => taskState(x) === 'waiting')
@@ -69,6 +72,7 @@ export function Today() {
         state={taskState(x)}
         pet={pet}
         onToggle={() => (x.doneAt ? toggleTask(x.id) : markDone([x], x.title))}
+        onOpen={() => setOpenTask(x.id)}
       />
     )
   }
@@ -180,8 +184,8 @@ export function Today() {
             ))}
           </div>
         </section>
-
       </div>
+      <TaskDetail taskId={openTask} onClose={() => setOpenTask(null)} />
     </div>
   )
 }

@@ -72,6 +72,11 @@ Boo takes three kinds of input:
 - 🟡 **Review card → Looks right:** anything extracted from a document; a new medication or course; a symptom (+ one question like "Once? Is he eating?"); a new reminder or plan; a new pet.
 - ❓ **Question:** nothing is saved; an answer + a link to the record.
 - **Every record opens.** Tap it in a pet's History or in Schedule → Happened: a sheet with what it is, the pet and when, **What you said** (your words to Boo, word for word, "Told Boo · Oct 30, 8:41 AM"), **Boo asked** (the follow-up question and your answers, which you can change), **Details**, **From a vet paper** (opens the paper), and **Share** / **Delete** ("Deleted from Rocky’s history" + Undo).
+- **Fixing mistakes** (decided Nov 29): everything is deleted right away with an Undo toast, no "Are you sure?".
+  - A pet: Edit → **Delete Rocky** removes the pet with everything filed for it ("Rocky deleted" + Undo). After the last pet, Welcome shows again.
+  - A course of meds: the "Started Apoquel" record has **Stop course** — the course ends and the doses not given from today on leave Schedule ("Apoquel stopped" + Undo). Deleting that record deletes the whole course with its doses.
+  - A task: tap its row in Today or Schedule (the circle still checks it) → a sheet marked **Reminder** with **Delete** ("Deleted from Schedule" + Undo).
+  - Checking off a vaccine task (Done, Mark done) files the vaccine as given today, with a "Rabies given" line in History; its next due date stays empty until a new paper comes in. Unchecking takes it back.
 - A symptom's follow-up answers are chips: **Once** · **More than once**, **Eating fine** · **Not eating**.
 - If it's unclear which pet is meant, Boo doesn't guess — it asks: [Milo] [Cleo] [Both].
 
