@@ -15,7 +15,7 @@ import { askPermission, openAppSettings, spanLabel, syncReminders } from '../lib
 import { addDays, ageShort, formatDay, nowTime, today } from '../lib/dates'
 import { keepPaper, paperFileName } from '../lib/papers'
 import { PET_PHOTO_SIDE, shrinkPhoto } from '../lib/photo'
-import { speciesLabel } from '../lib/species'
+import { carePresets, speciesLabel } from '../lib/species'
 import { convertWeight, weightUnits } from '../lib/weight'
 import { REPEATS } from '../lib/tasks'
 import { shortVaccine } from '../lib/vaccines'
@@ -1171,6 +1171,16 @@ function HandForm({ what }: { what: HandKind }) {
         </div>
       )}
       <div className="flex flex-col gap-8">
+        {/* Usual kinds of care for this pet's species: a tap fills in the title */}
+        {what === 'reminder' && pet && (
+          <div role="group" aria-label="Kinds of care" className="swipe-row -mx-24 -my-4 flex gap-8 px-24 py-4">
+            {carePresets(pet.species).map((c) => (
+              <Chip key={c} role="button" active={title === c} onClick={() => setTitle(c)}>
+                {c}
+              </Chip>
+            ))}
+          </div>
+        )}
         {what === 'weight' ? (
           <TextField label={pet ? `Weight (${pet.weightUnit})` : 'Weight'} inputMode="decimal" value={weight} onChange={(e) => setWeight(e.target.value)} autoComplete="off" />
         ) : (

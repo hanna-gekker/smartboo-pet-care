@@ -18,3 +18,11 @@ export const POPULAR_BREEDS: Partial<Record<Species, string[]>> = {
   hamster: ['Syrian', 'Dwarf Campbell', 'Winter White', 'Roborovski', 'Chinese'],
   fish: ['Betta', 'Goldfish', 'Clownfish', 'Guppy', 'Tetra', 'Angelfish'],
 }
+
+/** Usual kinds of care for a species, offered as ready-made reminder titles (decided Nov 30, 2026). Names only:
+ *  how often is the owner's choice, because the right interval depends on the product and the vet. */
+export function carePresets(s: Species): string[] {
+  if (s === 'dog' || s === 'cat') return ['Flea & tick', 'Heartworm', 'Nail trim', 'Bath', 'Grooming', 'Vet checkup', 'Teeth cleaning']
+  if (s === 'fish') return ['Change water', 'Clean the filter']
+  return ['Clean the cage', 'Nail trim', 'Vet checkup']
+}
