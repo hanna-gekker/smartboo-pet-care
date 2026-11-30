@@ -1,6 +1,6 @@
 // Calendar — Figma "Schedule · unified": the month title ("November" + the year in text/tertiary, SB/Title), the
 // weekday row and Day tiles. Week: one row of 7 tiles. Month: the same tiles in a 7-column grid. Days and rows are the
-// same 6 apart (space/6), as in Figma; tiles keep their tall 46 × 58 shape (aspect) and fill the width like the cards below (46 × 58 on a 390 phone).
+// same 6 apart (space/6), as in Figma; in Week tiles keep their tall 46 × 58 shape (aspect) and fill the width like the cards below (46 × 58 on a 390 phone).
 // The selected day's weekday is text/primary, Caption Strong. ‹ › move by a week or a month (not in Figma: without
 // them another month can't be reached). Data comes in as props.
 
@@ -20,6 +20,8 @@ type CalendarProps = {
   petsByDay: Record<string, Pet[]>
   /** Task count per day, read by VoiceOver. */
   countByDay: Record<string, number>
+  /** Days with something overdue (the Month grid's dot turns rose). */
+  overdueDays?: Set<string>
   onSelect: (day: string) => void
   onPrev: () => void
   onNext: () => void
@@ -41,7 +43,7 @@ function monthWeeks(month: string): (string | null)[][] {
   return weeks
 }
 
-export function Calendar({ view, anchor, selected, today, petsByDay, countByDay, onSelect, onPrev, onNext, look = 'tiles', monthRow = 'title' }: CalendarProps) {
+export function Calendar({ view, anchor, selected, today, petsByDay, countByDay, overdueDays, onSelect, onPrev, onNext, look = 'tiles', monthRow = 'title' }: CalendarProps) {
   const weeks = view === 'month' ? monthWeeks(anchor) : [weekOf(anchor)]
   // The title follows the month the user is looking at: the shown month, or the selected day's month in Week
   const titleDay = view === 'month' ? anchor : selected
@@ -57,6 +59,9 @@ export function Calendar({ view, anchor, selected, today, petsByDay, countByDay,
         today={day === today}
         selected={day === selected}
         pets={petsByDay[day]}
+        // The month is a map of where things are; the photos stay in the Week row
+        compact={view === 'month'}
+        overdue={overdueDays?.has(day)}
         onSelect={() => onSelect(day)}
       />
     )
