@@ -4,7 +4,7 @@
 import type { Task } from '../data/types'
 import { daysBetween, formatDay, formatTime, relative, today } from './dates'
 
-export type TaskState = 'default' | 'done' | 'waiting'
+export type TaskState = 'default' | 'done' | 'waiting' | 'skipped'
 
 const clock = (d: Date) => `${String(d.getHours()).padStart(2, '0')}:${String(d.getMinutes()).padStart(2, '0')}`
 
@@ -13,21 +13,29 @@ const clock = (d: Date) => `${String(d.getHours()).padStart(2, '0')}:${String(d.
  *  does stay overdue. */
 export const isMissedDose = (task: Task, t = today()) => task.kind === 'med' && task.time !== undefined && !task.doneAt && task.date < t
 
-/** done — crossed out; waiting — not done and its day or time has passed; default — everything else. */
-export function taskState(task: Task, now = new Date()): TaskState {
+/** Still to do: not done, not skipped, and not a dose missed on a past day. */
+export const isOpen = (task: Task, t = today()) => !task.doneAt && !task.skippedAt && !isMissedDose(task, t)
+
+/** Today's task whose time has passed. Not overdue yet (the day isn't over); Next up says "Waiting · 8 AM". */
+export const isLateToday = (task: Task, now = new Date()) => isOpen(task) && task.date === today() && task.time !== undefined && task.time < clock(now)
+
+/** done — crossed out; skipped — greyed, "Skipped"; waiting — overdue: not done and its day has passed (a time
+ *  that passed today is not overdue yet, so an evening isn't a wall of red); default — everything else. */
+export function taskState(task: Task): TaskState {
   if (task.doneAt) return 'done'
+  if (task.skippedAt) return 'skipped'
   const t = today()
   if (isMissedDose(task, t)) return 'default'
-  if (task.date < t || (task.date === t && task.time !== undefined && task.time < clock(now))) return 'waiting'
-  return 'default'
+  return task.date < t ? 'waiting' : 'default'
 }
 
 /** "Rocky · 8 AM", "Rocky · Thu, Nov 19 · 8 AM". An overdue task shows just when it was due, in rose (Figma "Cleo · 12:00 PM"):
  *  today "Rocky · 8 AM", a past day "Rocky · Nov 6", or with `weekday` (Schedule) "Cleo · Tue 12 PM". */
-export function taskMeta(task: Task, petName: string | undefined, { showDate = false, weekday = false, now = new Date() } = {}): string {
+export function taskMeta(task: Task, petName: string | undefined, { showDate = false, weekday = false } = {}): string {
+  if (task.skippedAt) return [petName, 'Skipped'].filter(Boolean).join(' · ')
   let when = showDate ? formatDay(task.date, { weekday: 'short', month: 'short', day: 'numeric' }) : ''
   if (task.time) when = [when, formatTime(task.time)].filter(Boolean).join(' · ')
-  if (taskState(task, now) === 'waiting' && task.date !== today()) {
+  if (taskState(task) === 'waiting') {
     if (weekday) when = [formatDay(task.date, { weekday: 'short' }), task.time && formatTime(task.time)].filter(Boolean).join(' ')
     else when = formatDay(task.date)
   }
@@ -38,8 +46,8 @@ export function taskMeta(task: Task, petName: string | undefined, { showDate = f
 export function taskPill(task: Task, now = new Date()): { kind: 'waiting' | 'upcoming' | 'done'; label: string } {
   if (task.doneAt) return { kind: 'done', label: 'Done' }
   const t = today()
-  if (taskState(task, now) === 'waiting') {
-    if (task.date === t) return { kind: 'waiting', label: `Waiting · ${formatTime(task.time)}` }
+  if (isLateToday(task, now)) return { kind: 'waiting', label: `Waiting · ${formatTime(task.time)}` }
+  if (taskState(task) === 'waiting') {
     const days = daysBetween(task.date, t)
     return { kind: 'waiting', label: `Overdue · ${days} day${days === 1 ? '' : 's'}` }
   }
@@ -49,8 +57,8 @@ export function taskPill(task: Task, now = new Date()): { kind: 'waiting' | 'upc
 }
 
 /** The grey line on Next up (Figma 1): "Rocky · was due Nov 1 · Dr. Lee". */
-export function nextUpMeta(task: Task, petName?: string, vetName?: string, now = new Date()): string {
-  const late = taskState(task, now) === 'waiting' && task.date < today()
+export function nextUpMeta(task: Task, petName?: string, vetName?: string): string {
+  const late = taskState(task) === 'waiting'
   const when = late ? `was due ${formatDay(task.date)}` : task.date === today() ? '' : formatDay(task.date)
   return [petName, when, vetName].filter(Boolean).join(' · ')
 }
@@ -67,7 +75,7 @@ export const rowDetail = (task: Task) => (task.kind === 'vaccine' ? undefined : 
 export function petStatus(tasks: Task[], petId: string, horizonDays = 60): { label: string; overdue: boolean; due: boolean } {
   const t = today()
   const open = tasks
-    .filter((x) => x.petId === petId && !x.doneAt && x.kind !== 'chore' && !isMissedDose(x, t))
+    .filter((x) => x.petId === petId && isOpen(x, t) && x.kind !== 'chore')
     .sort((a, b) => (a.date + (a.time ?? '99')).localeCompare(b.date + (b.time ?? '99')))
   const late = open.filter((x) => x.date < t)
   if (late.length > 1) return { label: `${late.length} overdue`, overdue: true, due: true }

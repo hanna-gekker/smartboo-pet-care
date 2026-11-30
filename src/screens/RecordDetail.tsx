@@ -108,16 +108,18 @@ export function RecordDetail({ recordId, onClose }: { recordId: string | null; o
         }
         onShare={canShare() ? () => void share(record, pet, title, details) : undefined}
         onEdit={() => setEditing(true)}
-        action={
+        actions={
           running
-            ? {
-                label: 'Stop course',
-                onClick: () => {
-                  stopMed(med.id)
-                  showToast(`${med.name} stopped`, () => restore({ meds, tasks }))
-                  close()
+            ? [
+                {
+                  label: 'Stop course',
+                  onClick: () => {
+                    stopMed(med.id)
+                    showToast(`${med.name} stopped`, () => restore({ meds, tasks }))
+                    close()
+                  },
                 },
-              }
+              ]
             : undefined
         }
         onDelete={() => {

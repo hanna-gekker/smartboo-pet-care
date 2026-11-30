@@ -58,9 +58,9 @@ export function PetFolder() {
   const weights = records.filter((r) => r.petId === pet.id && r.type === 'weight' && r.value !== undefined).sort((a, b) => a.date.localeCompare(b.date))
   const lastWeight = weights.at(-1)
   const weightText = (v: number) => `${v} ${pet.weightUnit}`
-  const claim = tasks.filter((x) => x.petId === pet.id && x.kind === 'insurance' && !x.doneAt).sort((a, b) => a.date.localeCompare(b.date))[0]
+  const claim = tasks.filter((x) => x.petId === pet.id && x.kind === 'insurance' && !x.doneAt && !x.skippedAt).sort((a, b) => a.date.localeCompare(b.date))[0]
   // Mark done on the Attention card: the overdue vaccine tasks (as Done on Today)
-  const overdueVaxTasks = tasks.filter((x) => x.petId === pet.id && x.kind === 'vaccine' && !x.doneAt && x.date < t)
+  const overdueVaxTasks = tasks.filter((x) => x.petId === pet.id && x.kind === 'vaccine' && !x.doneAt && !x.skippedAt && x.date < t)
   const callVet = pet.vet
     ? () => {
         window.location.href = `tel:${pet.vet!.phone}`

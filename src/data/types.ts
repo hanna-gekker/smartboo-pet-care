@@ -84,6 +84,8 @@ export type Task = {
   date: string // YYYY-MM-DD
   time?: string // HH:mm
   doneAt?: string // ISO time when crossed out
+  /** ISO time when the owner chose Skip: it stays on its day, greyed, and is no longer asked for. */
+  skippedAt?: string
   remind?: boolean
   /** A dose of a course of meds: which course. Older tasks have none and are matched by the medicine's name. */
   medId?: string

@@ -38,12 +38,13 @@ export type RecordSheetProps = {
   onShare?: () => void
   /** Opens the fields to correct it (the screen shows them in place of this sheet) */
   onEdit?: () => void
-  /** One more thing to do with it, above Delete, e.g. "Stop course" on the record that started a course of meds */
-  action?: { label: string; onClick: () => void }
+  /** More to do with it, above Delete: "Stop course" on the record that started a course of meds; "Skip" and
+   *  "Snooze to tomorrow" on a task. Two sit side by side. */
+  actions?: { label: string; onClick: () => void }[]
   onDelete: () => void
 }
 
-export function RecordSheet({ icon, kind, title, pet, when, said, saidWhen, question, choices, answers = [], onAnswer, details, paper, source, onShare, onEdit, action, onDelete }: RecordSheetProps) {
+export function RecordSheet({ icon, kind, title, pet, when, said, saidWhen, question, choices, answers = [], onAnswer, details, paper, source, onShare, onEdit, actions = [], onDelete }: RecordSheetProps) {
   return (
     <div className="flex flex-col gap-24 pt-8 pb-24">
       <div className="flex items-center gap-12">
@@ -116,10 +117,15 @@ export function RecordSheet({ icon, kind, title, pet, when, said, saidWhen, ques
             Edit
           </Button>
         )}
-        {action && (
-          <Button full size="large" variant="secondary" onClick={action.onClick}>
-            {action.label}
-          </Button>
+        {actions.length > 0 && (
+          // Short labels sit side by side; a long one ("Snooze to tomorrow") gets the full width so it never wraps
+          <div className={actions.some((a) => a.label.length > 12) ? 'flex flex-col gap-8' : 'flex gap-8 [&>*]:flex-1'}>
+            {actions.map((a) => (
+              <Button key={a.label} size="large" variant="secondary" onClick={a.onClick}>
+                {a.label}
+              </Button>
+            ))}
+          </div>
         )}
         <Button full variant="ghost" onClick={onDelete}>
           Delete

@@ -1,5 +1,6 @@
 // Task row — Figma "Task row" (Patterns): a checkbox, the pet photo, what to do and a grey line with pet and time.
-// States: default, done (checked and crossed out in place, grey; the photo stays as is) and waiting
+// States: default, done (checked and crossed out in place, grey; the photo stays as is), skipped (grey, not
+// checked; its line says "Skipped") and waiting
 // (overdue: the line and the circle take the waiting color).
 // Rows sit in a list card with no fill and no dividers of their own. Data comes in as props; see src/lib/tasks.ts.
 // The whole row is one checkbox (Figma "States"): a tap anywhere checks it; pressed = surface/subtle, focus = the ring
@@ -32,14 +33,16 @@ type TaskRowProps = {
 
 export function TaskRow({ title, detail, meta, state, pet, onToggle, onOpen, flush, 'data-state': show }: TaskRowProps) {
   const done = state === 'done'
+  // Skipped: grey like a done task, but not checked and not crossed out
+  const quiet = done || state === 'skipped'
   const label = [title, detail, meta, state === 'waiting' && !done ? 'Overdue' : ''].filter(Boolean).join(', ')
   const text = (
     <div className="min-w-0 flex-1">
-      <p className={`truncate text-body font-medium ${done ? 'text-text-secondary line-through' : 'text-text-primary'}`}>
+      <p className={`truncate text-body font-medium ${done ? 'text-text-secondary line-through' : quiet ? 'text-text-secondary' : 'text-text-primary'}`}>
         {title}
         {detail && <span className={`font-regular text-text-secondary`}> · {detail}</span>}
       </p>
-      <p className={`mt-2 truncate text-body-s ${done ? 'text-text-secondary' : state === 'waiting' ? 'font-medium text-status-waiting-text' : 'text-text-secondary'}`}>{meta}</p>
+      <p className={`mt-2 truncate text-body-s ${quiet ? 'text-text-secondary' : state === 'waiting' ? 'font-medium text-status-waiting-text' : 'text-text-secondary'}`}>{meta}</p>
     </div>
   )
   // Two tap targets side by side: the circle (44 × 44) checks, the rest of the row opens. Everything sits where
