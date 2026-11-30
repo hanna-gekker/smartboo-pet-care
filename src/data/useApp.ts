@@ -1,9 +1,10 @@
 // App state on top of data/store: screens read from here and update instantly when Boo saves something.
 
 import { create } from 'zustand'
-import { today } from '../lib/dates'
+import { nowTime, today } from '../lib/dates'
 import { pickPetColor } from '../lib/petColors'
 import { syncReminders } from '../lib/reminders'
+import { shortVaccine } from '../lib/vaccines'
 import { emptyData, sampleData } from './sample'
 import { clearData, loadData, saveData } from './store'
 import type { AppData, Med, Pet, PetDocument, PetRecord, Settings, Task, Vaccine } from './types'
@@ -24,12 +25,14 @@ type AppState = AppData & {
   addPaper: (input: {
     pet: Pet
     isNewPet: boolean
-    document: PetDocument
+    /** None when this paper is already in the pet's folder (snapped twice). */
+    document?: PetDocument
     vaccines: Vaccine[]
     records: PetRecord[]
   }) => void
   addMed: (med: Med, tasks: Task[], record: PetRecord) => void
-  remindVaccines: (petId: string, documentId: string) => number
+  /** Puts the paper's vaccines that are still ahead into Schedule; `remind: false` keeps them quiet (no push). */
+  remindVaccines: (petId: string, documentId: string, remind?: boolean) => number
   updateSettings: (patch: Partial<Settings>) => void
   loadSample: () => void
   startFresh: () => Promise<void>
@@ -57,10 +60,24 @@ export const useApp = create<AppState>((set, get) => ({
     set({ ...(saved ?? sampleData()), loaded: true })
   },
 
+  // Checking off a vaccine task means the owner says it was given today: the vaccine is filed as given today
+  // (no due date: only a paper knows the next one) with a line in History. Unchecking takes both back.
   toggleTask: (id) =>
-    set((s) => ({
-      tasks: s.tasks.map((t) => (t.id === id ? { ...t, doneAt: t.doneAt ? undefined : new Date().toISOString() } : t)),
-    })),
+    set((s) => {
+      const task = s.tasks.find((t) => t.id === id)
+      if (!task) return s
+      const tasks = s.tasks.map((t) => (t.id === id ? { ...t, doneAt: t.doneAt ? undefined : new Date().toISOString() } : t))
+      if (task.kind !== 'vaccine') return { tasks }
+      const vaxId = `vax-done-${id}`
+      const recId = `rec-done-${id}`
+      if (task.doneAt) return { tasks, vaccines: s.vaccines.filter((v) => v.id !== vaxId), records: s.records.filter((r) => r.id !== recId) }
+      const name = task.vaccine ?? task.title
+      return {
+        tasks,
+        vaccines: [...s.vaccines, { id: vaxId, petId: task.petId, name, given: today() }],
+        records: [...s.records, { id: recId, petId: task.petId, type: 'vaccine' as const, date: today(), time: nowTime(), title: `${shortVaccine(name)} given` }],
+      }
+    }),
 
   // A new pet gets a frame colour no other pet of its species uses
   addTask: (task) => set((s) => ({ tasks: [...s.tasks, task] })),
@@ -80,7 +97,7 @@ export const useApp = create<AppState>((set, get) => ({
   addPaper: ({ pet, isNewPet, document, vaccines, records }) =>
     set((s) => ({
       pets: isNewPet ? [...s.pets, { ...pet, color: pet.color ?? pickPetColor(pet.species, s.pets) }] : s.pets,
-      documents: [...s.documents, document],
+      documents: document ? [...s.documents, document] : s.documents,
       vaccines: [...s.vaccines, ...vaccines],
       records: [...s.records, ...records],
     })),
@@ -88,9 +105,11 @@ export const useApp = create<AppState>((set, get) => ({
   addMed: (med, tasks, record) =>
     set((s) => ({ meds: [...s.meds, med], tasks: [...s.tasks, ...tasks], records: [...s.records, record] })),
 
-  remindVaccines: (petId, documentId) => {
+  remindVaccines: (petId, documentId, remind = true) => {
     const s = get()
-    const vax = s.vaccines.filter((v) => v.petId === petId && v.documentId === documentId && v.due && v.due >= today())
+    // Not twice: a vaccine that already has an open task on that day keeps the one it has
+    const planned = (v: Vaccine) => s.tasks.some((x) => x.petId === petId && x.kind === 'vaccine' && !x.doneAt && x.date === v.due && (x.vaccine ?? x.title) === v.name)
+    const vax = s.vaccines.filter((v) => v.petId === petId && v.documentId === documentId && v.due && v.due >= today() && !planned(v))
     const tasks: Task[] = vax.map((v) => ({
       id: newId('task'),
       petId,
@@ -99,7 +118,7 @@ export const useApp = create<AppState>((set, get) => ({
       detail: 'vaccine due',
       vaccine: v.name,
       date: v.due!,
-      remind: true,
+      remind,
     }))
     set({ tasks: [...s.tasks, ...tasks] })
     return tasks.length

@@ -1,5 +1,5 @@
 import { useRef, useState, type ChangeEvent } from 'react'
-import { useNavigate, useParams } from 'react-router'
+import { useLocation, useNavigate, useParams } from 'react-router'
 import { Button } from '../components/Button'
 import { Card } from '../components/Card'
 import { ColorSwatches } from '../components/ColorSwatches'
@@ -9,6 +9,7 @@ import { StackScreen } from '../components/ui'
 import { newId, petById, useApp } from '../data/useApp'
 import type { Pet, Species, Vet } from '../data/types'
 import { petColor } from '../lib/petColors'
+import { PET_PHOTO_SIDE, shrinkPhoto } from '../lib/photo'
 import { SPECIES, speciesLabel } from '../lib/species'
 
 /** Add your pet (new) or Edit profile (existing). */
@@ -19,10 +20,13 @@ export function PetForm() {
   const existing = id ? petById(pets, id) : undefined
   const isFirst = pets.length === 0
 
+  // Back from "Add a vet…": the edits made before leaving are still here, and the new vet is picked
+  const draft = (useLocation().state as { draft?: { pet: Pet; allergies: string; vets: number } } | null)?.draft
+  const addedVet = draft && (settings.vets?.length ?? 0) > draft.vets ? settings.vets!.at(-1) : undefined
   const [pet, setPet] = useState<Pet>(
-    existing ?? { id: newId('pet'), name: '', species: 'dog', breed: '', birthDate: '', weightUnit: 'kg', allergies: [] },
+    draft ? { ...draft.pet, vet: addedVet ?? draft.pet.vet } : (existing ?? { id: newId('pet'), name: '', species: 'dog', breed: '', birthDate: '', weightUnit: 'kg', allergies: [] }),
   )
-  const [allergies, setAllergies] = useState(pet.allergies.join(', '))
+  const [allergies, setAllergies] = useState(draft?.allergies ?? pet.allergies.join(', '))
   const photoInput = useRef<HTMLInputElement>(null)
   const set = (patch: Partial<Pet>) => setPet((p) => ({ ...p, ...patch }))
 
@@ -65,10 +69,10 @@ export function PetForm() {
           type="file"
           accept="image/*"
           className="hidden"
-          onChange={(e) => {
+          onChange={async (e) => {
             const file = e.target.files?.[0]
-            // On the phone the photo is saved as a file next to the data (step 05). In the browser it lives until reload.
-            if (file) set({ photo: URL.createObjectURL(file) })
+            e.target.value = ''
+            if (file) set({ photo: await shrinkPhoto(file, PET_PHOTO_SIDE) })
           }}
         />
 
@@ -101,8 +105,11 @@ export function PetForm() {
                 label="Vet"
                 value={pet.vet?.name ?? ''}
                 onChange={(e: ChangeEvent<HTMLSelectElement>) => {
-                  if (e.target.value === '+add') navigate('/settings/vet')
-                  else set({ vet: allVets.find((v) => v.name === e.target.value) })
+                  if (e.target.value === '+add') {
+                    // Keep what was typed so far with this screen, then go and add the vet
+                    navigate('.', { replace: true, state: { draft: { pet, allergies, vets: settings.vets?.length ?? 0 } } })
+                    navigate('/settings/vet')
+                  } else set({ vet: allVets.find((v) => v.name === e.target.value) })
                 }}
                 options={[{ value: '', label: '—' }, ...allVets.map((v) => ({ value: v.name, label: vetLabel(v) })), { value: '+add', label: 'Add a vet…' }]}
               />

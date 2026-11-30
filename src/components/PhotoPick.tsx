@@ -3,6 +3,7 @@
 // The picked photo is made small (320 px JPEG) and kept as text in the data file, so it survives a restart.
 
 import { useRef } from 'react'
+import { shrinkPhoto } from '../lib/photo'
 import { Icon } from './Icon'
 import type { ShowState } from './showState'
 
@@ -12,20 +13,6 @@ type PhotoPickProps = {
   /** What VoiceOver reads, e.g. "Add a photo of you". Defaults to the link text. */
   'aria-label'?: string
   'data-state'?: ShowState
-}
-
-const SIDE = 320
-
-async function shrink(file: File): Promise<string> {
-  const img = await createImageBitmap(file)
-  const scale = Math.min(1, SIDE / Math.min(img.width, img.height))
-  const w = Math.round(img.width * scale)
-  const h = Math.round(img.height * scale)
-  const canvas = document.createElement('canvas')
-  canvas.width = w
-  canvas.height = h
-  canvas.getContext('2d')!.drawImage(img, 0, 0, w, h)
-  return canvas.toDataURL('image/jpeg', 0.85)
 }
 
 export function PhotoPick({ photo, onPick, 'aria-label': ariaLabel, 'data-state': state }: PhotoPickProps) {
@@ -53,7 +40,7 @@ export function PhotoPick({ photo, onPick, 'aria-label': ariaLabel, 'data-state'
         onChange={async (e) => {
           const file = e.target.files?.[0]
           e.target.value = ''
-          if (file) onPick(await shrink(file))
+          if (file) onPick(await shrinkPhoto(file))
         }}
       />
     </>

@@ -77,11 +77,18 @@ async function moveFromLocalStorage(): Promise<AppData | null> {
 
 // Older data used fewer species: "reptile" is now "lizard" and "small mammal" is now "hamster".
 // Pets saved before frame colours were stored get the colour they already showed (by their place in the list).
+// A photo saved as a dead link is dropped.
 const OLD_SPECIES: Record<string, Pet['species']> = { reptile: 'lizard', 'small mammal': 'hamster' }
 
 function migrate(data: AppData): AppData {
   return {
     ...data,
-    pets: data.pets.map((p, i) => ({ ...p, species: OLD_SPECIES[p.species] ?? p.species, color: p.color ?? petColorAt(i) })),
+    pets: data.pets.map((p, i) => ({
+      ...p,
+      species: OLD_SPECIES[p.species] ?? p.species,
+      color: p.color ?? petColorAt(i),
+      // Photos used to be saved as a link to the picked file, which is dead after a restart: back to the drawing
+      photo: p.photo?.startsWith('blob:') ? undefined : p.photo,
+    })),
   }
 }

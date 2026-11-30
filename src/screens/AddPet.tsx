@@ -15,6 +15,7 @@ import { useUi } from '../data/useUi'
 import type { Pet, PetColor, Species, WeightUnit } from '../data/types'
 import { ageLong, nowTime, today } from '../lib/dates'
 import { pickPetColor, SPECIES_COLOR } from '../lib/petColors'
+import { PET_PHOTO_SIDE, shrinkPhoto } from '../lib/photo'
 import { getsVaccines, POPULAR_BREEDS, SPECIES, speciesLabel } from '../lib/species'
 import { getsWeighed, weightUnits } from '../lib/weight'
 
@@ -216,9 +217,10 @@ export function AddPet() {
                   type="file"
                   accept="image/*"
                   className="hidden"
-                  onChange={(e) => {
+                  onChange={async (e) => {
                     const file = e.target.files?.[0]
-                    if (file) setPhoto(URL.createObjectURL(file))
+                    e.target.value = ''
+                    if (file) setPhoto(await shrinkPhoto(file, PET_PHOTO_SIDE))
                   }}
                 />
               </div>

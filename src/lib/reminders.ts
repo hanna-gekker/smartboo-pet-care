@@ -87,7 +87,8 @@ export function planReminders(tasks: Task[], pets: Pet[], settings: ReminderSett
   }
 
   for (const t of tasks) {
-    if (t.doneAt || t.kind === 'chore') continue
+    // remind: false — the owner said "Not now" to reminders for it; it still shows in Schedule
+    if (t.doneAt || t.kind === 'chore' || t.remind === false) continue
     const pet = pets.find((p) => p.id === t.petId)
     if (!pet) continue
     const what = t.kind === 'insurance' ? t.title : `${pet.name}'s ${lower(t.title)}`

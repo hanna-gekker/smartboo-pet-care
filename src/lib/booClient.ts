@@ -10,6 +10,7 @@ import { useApp } from '../data/useApp'
 import type { Pet, Species } from '../data/types'
 import { howOften, RED_FLAGS, understandFake, vaccineAnswer, type BooResult, type PaperPet, type ParsedPaper } from './boo'
 import { BooPaperError } from './booErrors'
+import { currentVaccines } from './vaccines'
 import { addDays, addMonths, formatDay, relative, today } from './dates'
 
 /** The web version calls its own origin; the iPhone app calls the web version's function. */
@@ -117,6 +118,8 @@ type Ctx = Parameters<typeof understandFake>[1]
 
 /** What a phrase is about. Throws BooPaperError ('offline' | 'limit' | 'failed') when Boo can't be asked. */
 export async function understand(text: string, ctx: Ctx): Promise<BooResult> {
+  // Answers come from the vaccines as they stand now (an older entry of the same vaccine is history)
+  ctx = { ...ctx, vaccines: ctx.pets.flatMap((p) => currentVaccines(ctx.vaccines, p.id)) }
   if (FAKE) return understandFake(text, ctx)
   const lower = text.toLowerCase()
   const named = ctx.pets.filter((p) => new RegExp(`\\b${p.name.toLowerCase()}\\b`).test(lower))

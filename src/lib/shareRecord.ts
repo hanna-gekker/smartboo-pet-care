@@ -5,7 +5,7 @@ import type { AppData, Pet } from '../data/types'
 import { addDays, ageShort, formatDay, today } from './dates'
 import { formatPhone } from './phone'
 import { getsVaccines, speciesLabel } from './species'
-import { byDue, isOverdue, shortName } from './vaccines'
+import { currentVaccines, byDue, isOverdue, shortName } from './vaccines'
 
 export type SetKey = 'boarding' | 'vet' | 'emergency'
 
@@ -24,7 +24,7 @@ const long = (day: string) => formatDay(day, { month: 'short', day: 'numeric', y
 
 /** "Dog · vaccines: 2 overdue" / "Dog · vaccines up to date" / "Cat" (Figma 16). */
 export function petLine(pet: Pet, data: Pick<AppData, 'vaccines'>): { text: string; overdue: string[] } {
-  const vax = data.vaccines.filter((v) => v.petId === pet.id)
+  const vax = currentVaccines(data.vaccines, pet.id)
   const overdue = vax.filter((v) => isOverdue(v)).map(shortName)
   const status = !getsVaccines(pet.species) || !vax.length ? '' : overdue.length ? `vaccines: ${overdue.length} overdue` : 'vaccines up to date'
   return { text: [speciesLabel(pet.species), status].filter(Boolean).join(' · '), overdue }
@@ -37,7 +37,7 @@ export function buildRecord(set: SetKey, petIds: string[], data: AppData): Share
     title: SETS.find((s) => s.key === set)!.record,
     date: long(t),
     pets: pets.map((p) => {
-      const vax = data.vaccines.filter((v) => v.petId === p.id).sort(byDue)
+      const vax = currentVaccines(data.vaccines, p.id).sort(byDue)
       const meds = data.meds.filter((m) => m.petId === p.id && (!m.until || m.until >= t))
       const weights = data.records.filter((r) => r.petId === p.id && r.type === 'weight' && r.value !== undefined).sort((a, b) => b.date.localeCompare(a.date))
       const vaccineLines: RecordLine[] = vax.length

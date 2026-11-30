@@ -13,6 +13,7 @@ import { canListen, listen } from '../lib/speech'
 import { BOO_ERRORS, BooPaperError, type BooErrorCase } from '../lib/booErrors'
 import { askPermission, openAppSettings, syncReminders } from '../lib/reminders'
 import { addDays, ageShort, formatDay, nowTime, today } from '../lib/dates'
+import { PET_PHOTO_SIDE, shrinkPhoto } from '../lib/photo'
 import { speciesLabel } from '../lib/species'
 import { convertWeight, weightUnits } from '../lib/weight'
 import { shortVaccine } from '../lib/vaccines'
@@ -346,7 +347,8 @@ function StepView({ step, setStep, text, setText, sendNow }: { step: Step; setSt
               size="large"
               onClick={async () => {
                 // The tasks are saved either way (they show in Schedule); only now does iOS ask for notifications
-                const n = step.documents.reduce((sum, d) => sum + app.remindVaccines(d.petId, d.documentId), 0)
+                step.documents.forEach((d) => app.remindVaccines(d.petId, d.documentId))
+                const n = step.documents.reduce((sum, d) => sum + useApp.getState().vaccines.filter((v) => v.petId === d.petId && v.documentId === d.documentId && v.due && v.due >= today()).length, 0)
                 const next = { petId: step.petId, petName: step.petName }
                 try {
                   if ((await askPermission()) !== 'granted') return setStep({ name: 'notifications-off', ...next })
@@ -361,7 +363,15 @@ function StepView({ step, setStep, text, setText, sendNow }: { step: Step; setSt
             >
               Yes
             </Button>
-            <Button full variant="ghost" onClick={() => setStep({ name: 'photo', petId: step.petId, petName: step.petName })}>
+            <Button
+              full
+              variant="ghost"
+              onClick={() => {
+                // Still in Schedule and Today, just without a push
+                step.documents.forEach((d) => app.remindVaccines(d.petId, d.documentId, false))
+                setStep({ name: 'photo', petId: step.petId, petName: step.petName })
+              }}
+            >
               Not now
             </Button>
           </div>
@@ -402,8 +412,8 @@ function StepView({ step, setStep, text, setText, sendNow }: { step: Step; setSt
               </Button>
             ) : (
               <PhotoPick
-                onPick={(file) => {
-                  app.updatePet(step.petId, { photo: URL.createObjectURL(file) })
+                onPick={async (file) => {
+                  app.updatePet(step.petId, { photo: await shrinkPhoto(file, PET_PHOTO_SIDE) })
                   finish()
                 }}
               />
@@ -634,8 +644,16 @@ function PaperReview({ paper, onConfirm }: { paper: ParsedPaper; onConfirm: (sav
       const existing = existingOf(form.name)
       const petId = existing?.id ?? newId('pet')
       const pet: Pet = existing ?? { id: petId, name: form.name.trim(), species: found.species, breed: form.breed, birthDate: form.birthDate, weightUnit: 'kg', allergies: [] }
-      const documentId = newId('doc')
-      const vaccines: Vaccine[] = found.vaccines.map((v) => ({ id: newId('vax'), petId, documentId, ...v }))
+      // The same paper snapped twice: nothing is filed again, only a vaccine the folder doesn't have yet
+      const same = existing && app.documents.find((d) => d.petId === petId && d.title === paper.title && d.date === paper.date && (d.clinic ?? '') === (paper.clinic ?? ''))
+      const documentId = same?.id ?? newId('doc')
+      const vaccines: Vaccine[] = found.vaccines
+        .filter((v) => !app.vaccines.some((x) => x.petId === petId && x.documentId && x.name === v.name && x.given === v.given))
+        .map((v) => ({ id: newId('vax'), petId, documentId, ...v }))
+      if (same) {
+        app.addPaper({ pet, isNewPet: false, vaccines, records: [] })
+        return { petId, petName: pet.name, documentId, isNew: false }
+      }
       const records: PetRecord[] = [
         { id: newId('rec'), petId, type: 'document', date: paper.date, title: paper.title, detail: [paper.clinic, paper.amount].filter(Boolean).join(' · '), documentId },
       ]
@@ -652,7 +670,10 @@ function PaperReview({ paper, onConfirm }: { paper: ParsedPaper; onConfirm: (sav
         if (until && until >= today()) {
           const tasks: Task[] = []
           for (let day = paper.date > today() ? paper.date : today(); day <= until; day = addDays(day, 1))
-            for (const time of courseTimes(m.perDay!)) tasks.push({ id: newId('task'), petId, kind: 'med', title: m.name, date: day, time })
+            for (const time of courseTimes(m.perDay!)) {
+              if (day === today() && time <= nowTime()) continue
+              tasks.push({ id: newId('task'), petId, kind: 'med', title: m.name, date: day, time })
+            }
           courses.push([
             { id: newId('med'), petId, name: m.name, dose: m.dose || howOften(m.perDay!), start: paper.date, until },
             tasks,
@@ -895,7 +916,11 @@ function ResultView({ result, phrase, onBack, onPick }: { result: BooResult; phr
             for (const pet of pets) {
               const tasks: Task[] = []
               for (let i = 0; i < result.days; i++)
-                for (const time of times) tasks.push({ id: newId('task'), petId: pet.id, kind: 'med', title: result.name, date: addDays(today(), i), time })
+                for (const time of times) {
+                  // Today's doses whose time has already passed are not planned (they would be late at once)
+                  if (i === 0 && time <= nowTime()) continue
+                  tasks.push({ id: newId('task'), petId: pet.id, kind: 'med', title: result.name, date: addDays(today(), i), time })
+                }
               app.addMed({ id: newId('med'), petId: pet.id, name: result.name, dose: result.dose, start: today(), until }, tasks, {
                 id: newId('rec'),
                 petId: pet.id,

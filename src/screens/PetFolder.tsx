@@ -15,7 +15,7 @@ import { useUi } from '../data/useUi'
 import type { PetRecord, RecordType } from '../data/types'
 import { ageLong, daysBetween, formatDay, today } from '../lib/dates'
 import { petColor } from '../lib/petColors'
-import { vaccineSummary } from '../lib/vaccines'
+import { currentVaccines, vaccineSummary } from '../lib/vaccines'
 import { recordIcon } from '../lib/records'
 import { RecordDetail } from './RecordDetail'
 import { getsVaccines, speciesLabel } from '../lib/species'
@@ -52,7 +52,7 @@ export function PetFolder() {
   }
 
   const t = today()
-  const petVax = vaccines.filter((v) => v.petId === pet.id)
+  const petVax = currentVaccines(vaccines, pet.id)
   const vax = vaccineSummary(petVax, t)
   const medsNow = meds.filter((m) => m.petId === pet.id && (!m.until || m.until >= t))
   const weights = records.filter((r) => r.petId === pet.id && r.type === 'weight' && r.value !== undefined).sort((a, b) => a.date.localeCompare(b.date))
@@ -94,8 +94,8 @@ export function PetFolder() {
         </Button>
       </div>
 
-      {/* Shown while the overdue vaccine tasks are open; Mark done closes them (the vaccine records stay as the
-          papers say until a new paper comes in) */}
+      {/* Shown while the overdue vaccine tasks are open; Mark done closes them and files each vaccine as given today
+          (data/useApp toggleTask); the next due date stays empty until a new paper comes in */}
       {vax.attention && overdueVaxTasks.length > 0 && (
         <div className="mt-16">
           <AttentionCard

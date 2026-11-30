@@ -13,7 +13,7 @@ import { TaskRow } from '../components/TaskRow'
 import { petById, useApp } from '../data/useApp'
 import { useUi } from '../data/useUi'
 import type { Task } from '../data/types'
-import { addDays, formatDay, greeting, relative, today } from '../lib/dates'
+import { addDays, formatDay, greeting, relative, toDay, today } from '../lib/dates'
 import { petColor } from '../lib/petColors'
 import { getsVaccines } from '../lib/species'
 import { nextUpMeta, rowDetail, taskMeta, taskPill, taskState } from '../lib/tasks'
@@ -40,7 +40,7 @@ export function Today() {
   const nextTitle = nextGroup.length > 1 ? joinNames(nextGroup.map((x) => shortVaccine(x.vaccine ?? x.title))) : nextUp?.title
   const upcoming = [...overdue, ...open.filter((x) => !overdue.includes(x))].filter((x) => !nextGroup.includes(x) && (x.date <= addDays(t, 1) || (x.kind !== 'chore' && x.date <= addDays(t, 60)))).slice(0, 5)
   // A checklist: what was done today stays in the list, checked and crossed out, in its place by time
-  const doneToday = tasks.filter((x) => x.doneAt?.startsWith(t) && x.date === t)
+  const doneToday = tasks.filter((x) => x.doneAt && toDay(new Date(x.doneAt)) === t && x.date === t)
   const late = upcoming.filter((x) => x.date < t)
   const comingUp = [...late, ...[...doneToday, ...upcoming.filter((x) => x.date >= t)].sort(byUrgency)]
   const dueSoon = new Set(open.filter((x) => x.date <= addDays(t, 7)).map((x) => x.petId))
