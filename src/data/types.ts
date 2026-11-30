@@ -30,9 +30,20 @@ export type Pet = {
   allergies: string[]
   /** What someone looking after the pet needs to know: food, walks, habits. Free text, written by the owner. */
   careNotes?: string
+  /** What someone looking after the pet does every day (Edit → Care → Daily routine): a box per day on the care sheet. */
+  routine?: RoutineItem[]
   microchip?: string
   insurance?: string
   vet?: Vet
+}
+
+/** One thing in a pet's daily routine: "7:30 AM · Breakfast · 1 cup kibble". */
+export type RoutineItem = {
+  id: string
+  /** "07:30". None: any time of day. */
+  time?: string
+  title: string
+  detail?: string
 }
 
 /** `expense`: money spent on the pet, added by hand. A document (an invoice) can carry an amount too. */

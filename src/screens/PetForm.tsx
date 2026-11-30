@@ -3,6 +3,7 @@ import { useLocation, useNavigate, useParams } from 'react-router'
 import { Button } from '../components/Button'
 import { Card } from '../components/Card'
 import { ColorSwatches } from '../components/ColorSwatches'
+import { ListRow } from '../components/ListRow'
 import { PetAvatar } from '../components/PetAvatar'
 import { TextField } from '../components/TextField'
 import { StackScreen } from '../components/ui'
@@ -33,6 +34,7 @@ export function PetForm() {
   const [allergies, setAllergies] = useState(draft?.allergies ?? pet.allergies.join(', '))
   const photoInput = useRef<HTMLInputElement>(null)
   const set = (patch: Partial<Pet>) => setPet((p) => ({ ...p, ...patch }))
+  const routineCount = existing ? (petById(pets, existing.id)?.routine?.length ?? 0) : 0
 
   const save = () => {
     const final: Pet = {
@@ -42,6 +44,8 @@ export function PetForm() {
       weightUnit: existing ? pet.weightUnit : weightUnits(pet.species)[0],
       allergies: allergies.split(',').map((a) => a.trim()).filter(Boolean),
       careNotes: pet.careNotes?.trim() || undefined,
+      // The routine is edited on its own screen and saved there: keep what is stored now
+      routine: existing ? petById(useApp.getState().pets, existing.id)?.routine : pet.routine,
     }
     if (existing) {
       updatePet(existing.id, final)
@@ -131,6 +135,16 @@ export function PetForm() {
             <Card className="flex flex-col gap-8">
               <h2 className="text-body font-medium text-text-primary">Care</h2>
               <TextField multiline label="Care notes" value={pet.careNotes ?? ''} onChange={(e) => set({ careNotes: e.target.value })} />
+              <ListRow
+                title="Daily routine"
+                subtitle={routineCount ? `${routineCount} ${routineCount === 1 ? 'thing' : 'things'} a day` : 'Meals, walks… for the care sheet'}
+                trailing="chevron"
+                onClick={() => {
+                  // Keep what was typed so far with this screen, then open the routine
+                  navigate('.', { replace: true, state: { draft: { pet, allergies, vets: settings.vets?.length ?? 0 } } })
+                  navigate(`/pets/${existing.id}/routine`)
+                }}
+              />
             </Card>
           </>
         )}

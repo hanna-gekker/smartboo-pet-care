@@ -13,13 +13,13 @@ import { paperFileUri, readPaperFile } from '../data/store'
 import type { ShareRecord } from './shareRecord'
 import { isNative } from './reminders'
 
-const INK = '#1D2150' // text/primary = navy/900
-const MUTED = '#5D6185' // text/secondary = navy/600
-const ACCENT = '#5068DD' // accent/primary = indigo/550
-const WARN = '#C42648' // status/waiting-text = rose/700
+export const INK = '#1D2150' // text/primary = navy/900
+export const MUTED = '#5D6185' // text/secondary = navy/600
+export const ACCENT = '#5068DD' // accent/primary = indigo/550
+export const WARN = '#C42648' // status/waiting-text = rose/700
 
 /** The webp wordmark as a PNG for jsPDF (which reads PNG and JPEG). */
-async function wordmarkPng(): Promise<{ data: string; w: number; h: number }> {
+export async function wordmarkPng(): Promise<{ data: string; w: number; h: number }> {
   const img = new Image()
   img.src = wordmark
   await img.decode()
