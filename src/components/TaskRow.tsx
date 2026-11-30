@@ -1,5 +1,5 @@
 // Task row — Figma "Task row" (Patterns): a checkbox, the pet photo, what to do and a grey line with pet and time.
-// States: default, done (checked and crossed out in place, grey; the photo stays as is), skipped (grey, not
+// States: default, done (a soft check, crossed out in place in text/tertiary; the photo stays as is), skipped (grey, not
 // checked; its line says "Skipped") and waiting
 // (overdue: the line and the circle take the waiting color).
 // Rows sit in a list card with no fill and no dividers of their own. Data comes in as props; see src/lib/tasks.ts.
@@ -38,11 +38,13 @@ export function TaskRow({ title, detail, meta, state, pet, onToggle, onOpen, flu
   const label = [title, detail, meta, state === 'waiting' && !done ? 'Overdue' : ''].filter(Boolean).join(', ')
   const text = (
     <div className="min-w-0 flex-1">
-      <p className={`truncate text-body font-medium ${done ? 'text-text-secondary line-through' : quiet ? 'text-text-secondary' : 'text-text-primary'}`}>
-        {title}
-        {detail && <span className={`font-regular text-text-secondary`}> · {detail}</span>}
+      {/* The title alone on the first line, so it is never cut short by the dose; the second line is whose and
+          when, then the dose or amount (Nov 30) */}
+      <p className={`truncate text-body font-medium ${done ? 'text-text-tertiary line-through' : quiet ? 'text-text-secondary' : 'text-text-primary'}`}>{title}</p>
+      <p className={`mt-2 truncate text-body-s ${done ? 'text-text-tertiary' : 'text-text-secondary'}`}>
+        <span className={!quiet && state === 'waiting' ? 'font-medium text-status-waiting-text' : undefined}>{meta}</span>
+        {detail && <> · {detail}</>}
       </p>
-      <p className={`mt-2 truncate text-body-s ${quiet ? 'text-text-secondary' : state === 'waiting' ? 'font-medium text-status-waiting-text' : 'text-text-secondary'}`}>{meta}</p>
     </div>
   )
   // Two tap targets side by side: the circle (44 × 44) checks, the rest of the row opens. Everything sits where
@@ -51,7 +53,7 @@ export function TaskRow({ title, detail, meta, state, pet, onToggle, onOpen, flu
     return (
       <div data-state={show} className="flex w-full items-stretch">
         <button type="button" role="checkbox" aria-checked={done} aria-label={label} onClick={onToggle} className="focus-inset ml-8 flex min-h-control-44 w-control-44 shrink-0 items-center justify-center rounded-full">
-          <Checkbox checked={done} tone={state === 'waiting' ? 'waiting' : 'default'} />
+          <Checkbox checked={done} quiet tone={state === 'waiting' ? 'waiting' : 'default'} />
         </button>
         <button type="button" aria-label={`Open ${title}`} onClick={onOpen} className="focus-inset flex min-w-0 flex-1 items-center gap-12 py-16 pr-16 pl-4 text-left active:bg-surface-subtle">
           <PetAvatar pet={pet} size="sm" />
@@ -71,7 +73,7 @@ export function TaskRow({ title, detail, meta, state, pet, onToggle, onOpen, flu
     >
       {/* The 24 circle sits where the old 44 tap area put it: 18 from the row edge, 12 + 2 before the photo */}
       <span className="mx-2">
-        <Checkbox checked={done} tone={state === 'waiting' ? 'waiting' : 'default'} />
+        <Checkbox checked={done} quiet tone={state === 'waiting' ? 'waiting' : 'default'} />
       </span>
       <PetAvatar pet={pet} size="sm" />
       {text}

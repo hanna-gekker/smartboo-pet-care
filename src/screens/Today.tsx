@@ -35,6 +35,10 @@ export function Today() {
   const t = today()
   const [openTask, setOpenTask] = useState<string | null>(null)
   const [showDone, setShowDone] = useState(false)
+  // Ticked off in Coming up: the row stays where it was, checked and crossed out, for a moment (held), then folds
+  // away into "N done today" (leaving), and the count nudges — so you see what you did (Nov 30)
+  const [held, setHeld] = useState<Record<string, number>>({})
+  const [leaving, setLeaving] = useState<string[]>([])
 
   const open = tasks.filter((x) => isOpen(x, t)).sort(byUrgency)
   const overdue = open.filter((x) => taskState(x) === 'waiting')
@@ -47,9 +51,16 @@ export function Today() {
   const upcoming = [...overdue, ...open.filter((x) => !overdue.includes(x))].filter((x) => !nextGroup.includes(x) && (x.date <= addDays(t, 1) || (x.kind !== 'chore' && x.date <= addDays(t, 60)))).slice(0, 4)
   // The list is what is still to do: at most four, overdue first. What was done today folds into one line under
   // it ("2 done today"), which opens the checked rows — so finished chores don't push the rest off the screen.
-  const doneToday = tasks.filter((x) => x.doneAt && toDay(new Date(x.doneAt)) === t && x.date === t).sort(byUrgency)
+  // Everything ticked off today, whatever day it was due (an overdue one done today too, Nov 30)
+  const doneToday = tasks.filter((x) => x.doneAt && toDay(new Date(x.doneAt)) === t).sort(byUrgency)
   const late = upcoming.filter((x) => x.date < t)
-  const comingUp = [...late, ...upcoming.filter((x) => x.date >= t)]
+  const comingUp: Task[] = [...late, ...upcoming.filter((x) => x.date >= t)]
+  // The rows just ticked off go back in at the place they had (unless Undo already brought them back as open)
+  for (const [id, at] of Object.entries(held).sort((a, b) => a[1] - b[1])) {
+    const x = tasks.find((y) => y.id === id)
+    if (x?.doneAt && !comingUp.includes(x)) comingUp.splice(Math.min(at, comingUp.length), 0, x)
+  }
+  const folded = doneToday.filter((x) => !(x.id in held))
   const dueSoon = new Set(open.filter((x) => x.date <= addDays(t, 7)).map((x) => x.petId))
   const nextBig = important.find((x) => x.date > t)
   const nextUpPet = nextUp && petById(pets, nextUp.petId)
@@ -70,7 +81,18 @@ export function Today() {
     if (ids.length) showToast(`${title} — done`, () => ids.forEach((id) => toggleTask(id)))
   }
 
-  const row = (x: Task, showDate = x.date !== t) => {
+  /** Coming up: tick off, hold the crossed-out row ~1 s, fold it away (300 ms), then it counts in "N done today". */
+  const tickInList = (x: Task, at: number) => {
+    setHeld((h) => ({ ...h, [x.id]: at }))
+    markDone([x], x.title)
+    setTimeout(() => setLeaving((l) => [...l, x.id]), 1000)
+    setTimeout(() => {
+      setHeld((h) => Object.fromEntries(Object.entries(h).filter(([id]) => id !== x.id)))
+      setLeaving((l) => l.filter((id) => id !== x.id))
+    }, 1300)
+  }
+
+  const row = (x: Task, showDate = x.date !== t, onTick?: () => void) => {
     const pet = petById(pets, x.petId)
     return (
       <TaskRow
@@ -80,7 +102,7 @@ export function Today() {
         meta={taskMeta(x, pet?.name, { showDate })}
         state={taskState(x)}
         pet={pet}
-        onToggle={() => (x.doneAt ? toggleTask(x.id) : markDone([x], x.title))}
+        onToggle={() => (x.doneAt ? toggleTask(x.id) : onTick ? onTick() : markDone([x], x.title))}
         onOpen={() => setOpenTask(x.id)}
       />
     )
@@ -191,7 +213,7 @@ export function Today() {
         {/* With Boo's hint in place of the Boo card, the quick-add chips stand on their own */}
         {noShots && <QuickAdd onAdd={(what) => openBoo('hand', '', { what })} />}
 
-        {(comingUp.length > 0 || doneToday.length > 0) && (
+        {(comingUp.length > 0 || folded.length > 0) && (
           <section aria-label="Coming up" className="panel-card overflow-hidden rounded-24">
             <div className="flex items-center justify-between gap-16 px-24 pt-24 pb-16">
               <h2 className="font-display text-title font-medium">Coming up</h2>
@@ -199,8 +221,12 @@ export function Today() {
                 See schedule
               </button>
             </div>
-            {comingUp.map((x) => row(x))}
-            {doneToday.length > 0 && (
+            {comingUp.map((x, i) => (
+              <div key={x.id} className="task-fold" data-leaving={leaving.includes(x.id) || undefined}>
+                <div>{row(x, x.date !== t, () => tickInList(x, i))}</div>
+              </div>
+            ))}
+            {folded.length > 0 && (
               <>
                 <button
                   type="button"
@@ -208,10 +234,15 @@ export function Today() {
                   onClick={() => setShowDone((v) => !v)}
                   className="focus-inset flex min-h-control-44 w-full items-center justify-between gap-16 px-24 py-12 text-left text-body-s text-text-secondary active:bg-surface-subtle"
                 >
-                  {doneToday.length} done today
+                  <span>
+                    <span key={folded.length} className="count-bump">
+                      {folded.length}
+                    </span>{' '}
+                    done today
+                  </span>
                   <Icon name="chevron-right" size={20} className={`shrink-0 transition-transform ${showDone ? 'rotate-90' : ''}`} />
                 </button>
-                {showDone && doneToday.map((x) => row(x))}
+                {showDone && folded.map((x) => row(x))}
               </>
             )}
           </section>
