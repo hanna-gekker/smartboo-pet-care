@@ -8,6 +8,7 @@ import { BooHint } from '../components/BooHint'
 import { Button } from '../components/Button'
 import { Card } from '../components/Card'
 import { Checkbox } from '../components/Checkbox'
+import { Icon } from '../components/Icon'
 import { ListRow } from '../components/ListRow'
 import { Logo } from '../components/Logo'
 import { PetAvatar } from '../components/PetAvatar'
@@ -15,7 +16,9 @@ import { StackScreen } from '../components/ui'
 import { useApp } from '../data/useApp'
 import { useUi } from '../data/useUi'
 import { sharePdf } from '../lib/pdf'
-import { buildRecord, petLine, SETS, type SetKey } from '../lib/shareRecord'
+import { formatDay } from '../lib/dates'
+import { formatUsd } from '../lib/money'
+import { buildRecord, claimChecklist, claimVisits, petLine, SETS, type SetKey } from '../lib/shareRecord'
 import { joinNames } from '../lib/vaccines'
 
 export function Share() {
@@ -49,16 +52,23 @@ export function Share() {
     ? `${joinNames(overdueByPet.map((x) => `${x.name}’s ${joinNames(x.overdue.map(word))}`))} ${overdueCount === 1 ? 'is' : 'are'} overdue — the boarding may ask for proof.`
     : undefined
 
-  const record = step === 3 ? buildRecord(set, picked, app) : undefined
+  // Insurance claim: one more choice before the preview — which visit (invoice) the claim is for
+  const [visitId, setVisitId] = useState<string>()
+  const visits = set === 'claim' ? claimVisits(picked, app) : []
+  const visit = visits.find((v) => v.id === visitId)
+  const pickingVisit = step === 3 && set === 'claim' && !visit
+  const record = step === 3 && !pickingVisit ? buildRecord(set, picked, app, visit) : undefined
+  const checklist = visit && claimChecklist(visit, app)
+  const openBoo = useUi((s) => s.openBoo)
   // Pet sitter: the first picked pet with no care notes yet
   const noNotes = app.pets.find((p) => picked.includes(p.id) && !p.careNotes)
   const navigate = useNavigate()
 
   return (
     <StackScreen
-      title={step === 1 ? 'Share records' : step === 2 ? setInfo.title : 'Preview'}
+      title={step === 1 ? 'Share records' : step === 2 || pickingVisit ? setInfo.title : 'Preview'}
       withTabBar={false}
-      onBack={step > 1 ? () => setStep((step - 1) as 1 | 2) : undefined}
+      onBack={step > 1 ? () => (step === 3 && visit ? setVisitId(undefined) : setStep((step - 1) as 1 | 2)) : undefined}
       footer={
         step === 1 ? (
           <Button full size="large" onClick={() => setStep(fromPet && picked.length ? 3 : 2)}>
@@ -140,8 +150,69 @@ export function Share() {
         </>
       )}
 
+      {pickingVisit && (
+        <>
+          <h2 className="mt-16 font-display text-title font-medium">Which visit?</h2>
+          {visits.length > 0 ? (
+            <Card variant="list" className="mt-16 overflow-hidden">
+              {visits.map((v) => (
+                <ListRow
+                  key={v.id}
+                  icon="file-text"
+                  iconTone="soft"
+                  title={v.title}
+                  subtitle={[app.pets.find((p) => p.id === v.petId)?.name, formatDay(v.date, { month: 'short', day: 'numeric', year: 'numeric' }), v.amount !== undefined && !v.title.includes('$') && formatUsd(v.amount)].filter(Boolean).join(' · ')}
+                  trailing="chevron"
+                  onClick={() => setVisitId(v.id)}
+                />
+              ))}
+            </Card>
+          ) : (
+            // No invoice in the app yet: the claim starts with one
+            <div className="mt-16">
+              <BooHint
+                actions={
+                  <Button icon="camera" onClick={() => openBoo('snap')}>
+                    Snap a vet paper
+                  </Button>
+                }
+              >
+                Not here yet. Snap it.
+              </BooHint>
+            </div>
+          )}
+        </>
+      )}
+
       {step === 3 && record && (
         <>
+          {/* What goes into a claim, and what this pack already has. The app can't tell if an invoice is itemized or
+              paid; it only says which papers are here. */}
+          {checklist && (
+            <Card className="mt-16 flex flex-col gap-12 p-24">
+              <p className="text-body font-medium text-text-primary">What insurers usually ask for</p>
+              <ul className="flex flex-col gap-12">
+                {(
+                  [
+                    ['Itemized invoice', checklist.invoice, 'Not here yet. Snap it.'],
+                    ['Records from this visit', checklist.records, 'Ask your vet for the visit notes, then snap them.'],
+                  ] as const
+                ).map(([what, has, todo]) => (
+                  <li key={what} className="flex items-start gap-12">
+                    <span className={`mt-2 flex size-icon-20 shrink-0 items-center justify-center rounded-full ${has ? 'bg-accent-primary text-text-on-accent' : 'ring-1 ring-inset ring-border-control'}`} aria-hidden="true">
+                      {has && <Icon name="check" size={16} />}
+                    </span>
+                    <span className="flex min-w-0 flex-col gap-2">
+                      <span className="text-body-s font-medium text-text-primary">{what}</span>
+                      <span className="text-body-s text-text-secondary">{has ? 'Included' : todo}</span>
+                    </span>
+                  </li>
+                ))}
+              </ul>
+              <p className="border-t border-surface-subtle pt-12 text-body-s text-text-secondary">First claim? Your insurer may ask for the last 12 months of records.</p>
+              <p className="text-body-s text-text-secondary">Deadlines differ. Check your policy.</p>
+            </Card>
+          )}
           {set === 'sitter' && noNotes && (
             <div className="mt-16">
               <BooHint
