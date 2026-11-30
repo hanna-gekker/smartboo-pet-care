@@ -1,7 +1,10 @@
 // Opens one task (Today → Coming up, Schedule → To do) in the record sheet: what it is, the pet and when, and
-// Delete (with Undo). Checking it off stays on the row's circle.
+// Edit (move it to another day or time) and Delete (with Undo). Checking it off stays on the row's circle.
 
+import { useState } from 'react'
 import { BottomSheet } from '../components/BottomSheet'
+import { Button } from '../components/Button'
+import { TextField } from '../components/TextField'
 import type { IconName } from '../components/Icon'
 import { RecordSheet } from '../components/RecordSheet'
 import type { TaskKind } from '../data/types'
@@ -20,14 +23,35 @@ const taskIcon: Record<TaskKind, IconName> = {
 }
 
 export function TaskDetail({ taskId, onClose }: { taskId: string | null; onClose: () => void }) {
-  const { tasks, pets, addTask, removeTask } = useApp()
+  const { tasks, pets, addTask, removeTask, updateTask } = useApp()
+  const [editing, setEditing] = useState(false)
   const showToast = useUi((s) => s.showToast)
   const task = tasks.find((x) => x.id === taskId)
   const pet = task && petById(pets, task.petId)
   if (!task || !pet) return null
+  const close = () => {
+    setEditing(false)
+    onClose()
+  }
+  // Moving a task to another day or time
+  if (editing)
+    return (
+      <BottomSheet open onClose={close} label={task.title}>
+        <TaskEdit
+          key={task.id}
+          date={task.date}
+          time={task.time}
+          onCancel={() => setEditing(false)}
+          onSave={(patch) => {
+            updateTask(task.id, patch)
+            setEditing(false)
+          }}
+        />
+      </BottomSheet>
+    )
   const day = formatDay(task.date, { weekday: 'short', month: 'short', day: 'numeric' })
   return (
-    <BottomSheet open onClose={onClose} label={task.title}>
+    <BottomSheet open onClose={close} label={task.title}>
       <RecordSheet
         icon={taskIcon[task.kind]}
         kind="Reminder"
@@ -35,12 +59,41 @@ export function TaskDetail({ taskId, onClose }: { taskId: string | null; onClose
         pet={pet}
         when={[day, task.time && formatTime(task.time)].filter(Boolean).join(' · ')}
         details={rowDetail(task)}
+        onEdit={() => setEditing(true)}
         onDelete={() => {
           removeTask(task.id)
           showToast('Deleted from Schedule', () => addTask(task))
-          onClose()
+          close()
         }}
       />
     </BottomSheet>
+  )
+}
+
+function TaskEdit({ date: was, time: wasTime, onSave, onCancel }: { date: string; time?: string; onSave: (patch: { date: string; time?: string }) => void; onCancel: () => void }) {
+  const [date, setDate] = useState(was)
+  const [time, setTime] = useState(wasTime ?? '')
+  return (
+    <form
+      noValidate
+      onSubmit={(e) => {
+        e.preventDefault()
+        if (date) onSave({ date, time: time || undefined })
+      }}
+      className="flex flex-col gap-16 pt-8 pb-24"
+    >
+      <div className="flex flex-col gap-8">
+        <TextField label="Date" type="date" trailingIcon="calendar" value={date} onChange={(e) => setDate(e.target.value)} />
+        <TextField label="Time" type="time" value={time} onChange={(e) => setTime(e.target.value)} />
+      </div>
+      <div className="flex flex-col gap-8">
+        <Button full size="large" type="submit" disabled={!date}>
+          Save
+        </Button>
+        <Button full variant="ghost" onClick={onCancel}>
+          Cancel
+        </Button>
+      </div>
+    </form>
   )
 }

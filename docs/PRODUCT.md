@@ -76,6 +76,10 @@ Boo takes three kinds of input:
   - A pet: Edit → **Delete Rocky** removes the pet with everything filed for it ("Rocky deleted" + Undo). After the last pet, Welcome shows again.
   - A course of meds: the "Started Apoquel" record has **Stop course** — the course ends and the doses not given from today on leave Schedule ("Apoquel stopped" + Undo). Deleting that record deletes the whole course with its doses.
   - A task: tap its row in Today or Schedule (the circle still checks it) → a sheet marked **Reminder** with **Delete** ("Deleted from Schedule" + Undo).
+  - A record: its sheet has **Edit** → Title and Date (for a weight: the number and Date) → **Save** / **Cancel**.
+  - A task can be moved: its sheet has **Edit** → Date and Time.
+  - A vet paper: deleting it also deletes what was filed from it (its vaccines and their reminders, its records, the courses of meds it started). Undo puts it all back.
+  - A vet: a tap on the vet in Settings opens the same form as Add a vet, with **Save** and **Delete vet** ("Dr. Lee deleted" + Undo). A change or a delete applies to every pet with that vet. Call stays on its own button.
   - Checking off a vaccine task (Done, Mark done) files the vaccine as given today, with a "Rabies given" line in History; its next due date stays empty until a new paper comes in. Unchecking takes it back.
 - A symptom's follow-up answers are chips: **Once** · **More than once**, **Eating fine** · **Not eating**.
 - If it's unclear which pet is meant, Boo doesn't guess — it asks: [Milo] [Cleo] [Both].

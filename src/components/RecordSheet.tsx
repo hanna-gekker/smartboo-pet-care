@@ -34,12 +34,14 @@ export type RecordSheetProps = {
   /** The vet paper this record came from */
   source?: { title: string; subtitle?: string; onOpen: () => void }
   onShare?: () => void
+  /** Opens the fields to correct it (the screen shows them in place of this sheet) */
+  onEdit?: () => void
   /** One more thing to do with it, above Delete, e.g. "Stop course" on the record that started a course of meds */
   action?: { label: string; onClick: () => void }
   onDelete: () => void
 }
 
-export function RecordSheet({ icon, kind, title, pet, when, said, saidWhen, question, choices, answers = [], onAnswer, details, source, onShare, action, onDelete }: RecordSheetProps) {
+export function RecordSheet({ icon, kind, title, pet, when, said, saidWhen, question, choices, answers = [], onAnswer, details, source, onShare, onEdit, action, onDelete }: RecordSheetProps) {
   return (
     <div className="flex flex-col gap-24 pt-8 pb-24">
       <div className="flex items-center gap-12">
@@ -94,6 +96,11 @@ export function RecordSheet({ icon, kind, title, pet, when, said, saidWhen, ques
         {onShare && (
           <Button full size="large" variant="secondary" icon="share" onClick={onShare}>
             Share
+          </Button>
+        )}
+        {onEdit && (
+          <Button full size="large" variant="secondary" onClick={onEdit}>
+            Edit
           </Button>
         )}
         {action && (
