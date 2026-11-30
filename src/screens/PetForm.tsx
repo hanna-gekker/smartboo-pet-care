@@ -11,7 +11,7 @@ import { useUi } from '../data/useUi'
 import type { Pet, Species, Vet } from '../data/types'
 import { today } from '../lib/dates'
 import { petColor } from '../lib/petColors'
-import { PET_PHOTO_SIDE, shrinkPhoto } from '../lib/photo'
+import { petPhoto } from '../lib/photo'
 import { SPECIES, speciesLabel } from '../lib/species'
 import { weightUnits } from '../lib/weight'
 
@@ -77,7 +77,8 @@ export function PetForm() {
           onChange={async (e) => {
             const file = e.target.files?.[0]
             e.target.value = ''
-            if (file) set({ photo: await shrinkPhoto(file, PET_PHOTO_SIDE) })
+            // On the iPhone the pet is cut out of the background (lib/photo)
+            if (file) set({ photo: (await petPhoto(file)).photo })
           }}
         />
 

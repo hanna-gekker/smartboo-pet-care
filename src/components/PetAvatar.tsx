@@ -7,10 +7,11 @@
 
 import type { Pet } from '../data/types'
 import { petColorAt, type PetColor } from '../lib/petColors'
+import { isCutout } from '../lib/photo'
 import { Icon } from './Icon'
 import { PetPlaceholder } from './PetPlaceholder'
 
-export type AvatarSize = 'tiny' | 'sm' | 'md' | 'lg' | 'xl' | 'hero' | 'card'
+export type AvatarSize = 'tiny' | 'sm' | 'md' | 'lg' | 'xl' | 'hero' | 'card' | 'photo'
 
 const sizes: Record<AvatarSize, { box: string; letter: string }> = {
   tiny: { box: 'size-icon-20', letter: 'text-tab-label' }, // Calendar day tiles
@@ -20,6 +21,7 @@ const sizes: Record<AvatarSize, { box: string; letter: string }> = {
   xl: { box: 'size-avatar-80', letter: 'text-display' }, // Your pack
   hero: { box: 'size-avatar-128', letter: 'text-display' }, // Pet folder, Edit profile, Add your pet
   card: { box: 'size-[112px]', letter: 'text-display' }, // Add your pet: the "all set" card (Figma 112, no token)
+  photo: { box: 'size-[200px]', letter: 'text-display' }, // Add your pet: the photo step (Figma draft 200, no token)
 }
 
 const petals: Record<PetColor, string> = {
@@ -56,7 +58,9 @@ const PETALS =
   'M39 5.47161C42.9498 -4.04382 57.0995 -0.251113 55.7642 9.96001C63.9443 3.69869 74.3013 14.0557 68.04 22.2358C78.2511 20.9005 82.0438 35.0502 72.5284 39C82.0438 42.9498 78.2511 57.0995 68.04 55.7642C74.3013 63.9443 63.9443 74.3013 55.7642 68.04C57.0995 78.2511 42.9498 82.0438 39 72.5284C35.0502 82.0438 20.9005 78.2511 22.2358 68.04C14.0557 74.3013 3.69869 63.9443 9.96001 55.7642C-0.251113 57.0995 -4.04382 42.9498 5.47161 39C-4.04382 35.0502 -0.251113 20.9005 9.96001 22.2358C3.69869 14.0557 14.0557 3.69869 22.2358 9.96001C20.9005 -0.251113 35.0502 -4.04382 39 5.47161Z'
 
 function Photo({ pet, color, small }: { pet?: Pet; color: PetColor; small?: boolean }) {
-  if (pet?.photo) return <img src={pet.photo} alt="" className="size-full rounded-full object-cover" draggable={false} />
+  // A cut-out (the pet without its background) sits on the pet's colour, like a sticker
+  if (pet?.photo)
+    return <img src={pet.photo} alt="" className="size-full rounded-full object-cover" style={isCutout(pet.photo) ? { backgroundColor: petals[color] } : undefined} draggable={false} />
   return (
     <span className="block size-full overflow-hidden rounded-full">
       <PetPlaceholder species={pet?.species ?? 'other'} color={color} face={!small} />
