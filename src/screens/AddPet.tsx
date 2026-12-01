@@ -16,6 +16,7 @@ import type { Pet, PetColor, Species, WeightUnit } from '../data/types'
 import { addMonths, nowTime, today } from '../lib/dates'
 import { pickPetColor, SPECIES_COLOR } from '../lib/petColors'
 import { packCardFacts, sharePackCard } from '../lib/packCard'
+import { openLibrary } from '../lib/library'
 import { petPhoto } from '../lib/photo'
 import { POPULAR_BREEDS, SPECIES, speciesLabel } from '../lib/species'
 import { getsWeighed, weightUnits } from '../lib/weight'
@@ -176,7 +177,7 @@ export function AddPet() {
                 <Button full size="large" icon="camera" loading={cutting} onClick={() => cameraInput.current?.click()}>
                   Take photo
                 </Button>
-                <button type="button" disabled={cutting} onClick={() => photoInput.current?.click()} className="press min-h-control-44 rounded-full px-16 text-body-s font-medium text-accent-on-subtle">
+                <button type="button" disabled={cutting} onClick={() => void openLibrary(photoInput.current, (f) => void pick(f))} className="press min-h-control-44 rounded-full px-16 text-body-s font-medium text-accent-on-subtle">
                   Choose from library
                 </button>
                 <button type="button" disabled={cutting} onClick={() => next()} className="press -mt-8 min-h-control-44 rounded-full px-16 text-body-s font-medium text-accent-on-subtle">
