@@ -7,6 +7,7 @@ import { Capacitor } from '@capacitor/core'
 import { newId, petById, useApp } from '../data/useApp'
 import { useUi } from '../data/useUi'
 import { SPECIES, type Pet, type PetRecord, type Repeat, type Species, type Task, type Vaccine } from '../data/types'
+import { openLibrary } from '../lib/library'
 import { answersLine, howOften, samplePaper, type BooResult, type PaperMed, type ParsedPaper } from '../lib/boo'
 import { readPaper, understand } from '../lib/booClient'
 import { canListen, listen } from '../lib/speech'
@@ -305,7 +306,7 @@ function StepView({ step, setStep, text, setText, sendNow }: { step: Step; setSt
           <SheetHeader title="Snap a vet paper" />
           <div className="flex flex-col gap-8">
             <FilePick icon="camera" label="Camera" accept="image/*" capture onPick={startReading} />
-            <FilePick icon="image" label="Photo library" accept="image/*" onPick={startReading} />
+            <FilePick icon="image" label="Photo library" accept="image/*" library onPick={startReading} />
             <FilePick icon="file-text" label="PDF from Files" accept="application/pdf" onPick={startReading} />
           </div>
           <Button full variant="ghost" onClick={() => startReading()} className="!text-accent-on-subtle">
@@ -534,8 +535,9 @@ function BigAction({ icon, label, main, onClick }: { icon: 'mic' | 'camera' | 'k
   )
 }
 
-/** Figma 6a "Sources": a tappable card with the source's icon in a soft accent circle, its name and a chevron. */
-function FilePick({ icon, label, accept, capture, onPick }: { icon: 'camera' | 'image' | 'file-text'; label: string; accept: string; capture?: boolean; onPick: (file?: File) => void }) {
+/** Figma 6a "Sources": a tappable card with the source's icon in a soft accent circle, its name and a chevron.
+ *  `library`: straight into the photo library on the iPhone (lib/library). */
+function FilePick({ icon, label, accept, capture, library, onPick }: { icon: 'camera' | 'image' | 'file-text'; label: string; accept: string; capture?: boolean; library?: boolean; onPick: (file?: File) => void }) {
   const ref = useRef<HTMLInputElement>(null)
   return (
     <>
@@ -553,7 +555,7 @@ function FilePick({ icon, label, accept, capture, onPick }: { icon: 'camera' | '
       />
       <button
         type="button"
-        onClick={() => ref.current?.click()}
+        onClick={() => (library ? void openLibrary(ref.current, onPick) : ref.current?.click())}
         className="press flex w-full items-center gap-16 rounded-16 bg-surface-card p-16 text-left ring-1 ring-inset ring-border-card active:bg-surface-subtle data-[state=pressed]:bg-surface-subtle"
       >
           <span className="flex size-control-40 shrink-0 items-center justify-center rounded-full bg-accent-primary-subtle text-accent-primary">

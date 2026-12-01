@@ -5,6 +5,7 @@
 
 import Capacitor
 import CoreImage
+import PhotosUI
 import UIKit
 import Vision
 
@@ -57,9 +58,57 @@ public class PhotoCutoutPlugin: CAPPlugin, CAPBridgedPlugin {
     }
 }
 
+/// "Choose from library" / "Photo library": straight into the photo library with the system photo picker. A web file
+/// input shows iOS's own menu first (Photo Library · Take Photo · Choose File), which asks the same question again.
+/// The system picker runs outside the app, so it needs no access to the library: no permission prompt.
+/// Gives back the picked photo as a JPEG data URL, or nothing when the picker was closed.
+@objc(PhotoLibraryPlugin)
+public class PhotoLibraryPlugin: CAPPlugin, CAPBridgedPlugin, PHPickerViewControllerDelegate {
+    public let identifier = "PhotoLibraryPlugin"
+    public let jsName = "PhotoLibrary"
+    public let pluginMethods: [CAPPluginMethod] = [
+        CAPPluginMethod(name: "pick", returnType: CAPPluginReturnPromise),
+    ]
+    private var call: CAPPluginCall?
+
+    @objc func pick(_ call: CAPPluginCall) {
+        self.call = call
+        DispatchQueue.main.async {
+            var config = PHPickerConfiguration()
+            config.filter = .images
+            config.selectionLimit = 1
+            let picker = PHPickerViewController(configuration: config)
+            picker.delegate = self
+            self.bridge?.viewController?.present(picker, animated: true)
+        }
+    }
+
+    public func picker(_ picker: PHPickerViewController, didFinishPicking results: [PHPickerResult]) {
+        picker.dismiss(animated: true)
+        guard let call else { return }
+        self.call = nil
+        guard let item = results.first?.itemProvider, item.canLoadObject(ofClass: UIImage.self) else {
+            call.resolve([:])
+            return
+        }
+        item.loadObject(ofClass: UIImage.self) { object, _ in
+            // Drawn upright and no bigger than 2400 px: enough for the cut-out and for reading a vet paper
+            guard let image = object as? UIImage else { return call.resolve([:]) }
+            let k = min(1, 2400 / max(image.size.width, image.size.height))
+            let size = CGSize(width: image.size.width * k, height: image.size.height * k)
+            let format = UIGraphicsImageRendererFormat()
+            format.scale = 1
+            let upright = UIGraphicsImageRenderer(size: size, format: format).image { _ in image.draw(in: CGRect(origin: .zero, size: size)) }
+            guard let jpeg = upright.jpegData(compressionQuality: 0.9) else { return call.resolve([:]) }
+            call.resolve(["image": "data:image/jpeg;base64," + jpeg.base64EncodedString()])
+        }
+    }
+}
+
 /// The app's bridge view controller: Capacitor's own, plus the app's local plugins.
 class AppViewController: CAPBridgeViewController {
     override open func capacitorDidLoad() {
         bridge?.registerPluginInstance(PhotoCutoutPlugin())
+        bridge?.registerPluginInstance(PhotoLibraryPlugin())
     }
 }
