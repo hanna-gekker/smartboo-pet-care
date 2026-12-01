@@ -4,7 +4,9 @@
 import { Capacitor } from '@capacitor/core'
 import { Share } from '@capacitor/share'
 import { paperFileUri, readPaperFile, savePaperFile } from '../data/store'
-import { prepare } from './booClient'
+import type { IconName } from '../components/Icon'
+import { PAPER_TITLES, prepare } from './booClient'
+import { recordIcon } from './records'
 
 const isPdf = (name: string) => name.endsWith('.pdf')
 
@@ -43,4 +45,22 @@ export async function openPaperPdf(name: string, title: string): Promise<void> {
   const url = URL.createObjectURL(new Blob([bytes], { type: 'application/pdf' }))
   window.open(url, '_blank')
   setTimeout(() => URL.revokeObjectURL(url), 60_000)
+}
+
+/** The icon for each kind of paper Boo reads, drawn from the record icons (a vaccine certificate is a vaccine…). */
+const KIND_ICON: Record<keyof typeof PAPER_TITLES, IconName> = {
+  'vaccine certificate': recordIcon.vaccine,
+  invoice: recordIcon.expense,
+  'visit summary': 'stethoscope',
+  'lab results': recordIcon.health,
+  prescription: recordIcon.meds,
+  'other vet paper': recordIcon.document,
+  'not a vet paper': recordIcon.document,
+}
+
+/** The icon for a paper, from the title Boo gave it ("Vaccine certificate", "Invoice · $148.00"). A paper of any
+ *  other title gets the plain file icon. */
+export function paperIcon(title: string): IconName {
+  const kind = (Object.keys(PAPER_TITLES) as (keyof typeof PAPER_TITLES)[]).find((k) => title === PAPER_TITLES[k] || title.startsWith(`${PAPER_TITLES[k]} `))
+  return kind ? KIND_ICON[kind] : recordIcon.document
 }

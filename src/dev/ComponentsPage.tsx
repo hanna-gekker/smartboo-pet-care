@@ -18,6 +18,8 @@ import { Calendar } from '../components/Calendar'
 import { BOO_ERRORS, type BooErrorCase } from '../lib/booErrors'
 import { ColorSwatches } from '../components/ColorSwatches'
 import { DayTile } from '../components/DayTile'
+import { PaperTile } from '../components/PaperTile'
+import { paperIcon } from '../lib/papers'
 import { SpeciesTile } from '../components/SpeciesTile'
 import { Chip } from '../components/ui'
 import { NextUpCard } from '../components/NextUpCard'
@@ -300,6 +302,18 @@ function Board({ theme }: { theme: 'light' | 'dark' }) {
           <DayTile day={4} label="Wednesday, November 4" today pets={[rocky, cleo, rocky]} onSelect={() => {}} />
           <DayTile day={3} label="Tuesday, November 3" selected pets={[rocky, cleo]} onSelect={() => {}} />
           <DayTile day={4} label="Wednesday, November 4" today selected pets={[rocky, cleo, rocky]} onSelect={() => {}} />
+        </div>
+      </Section>
+
+      <Section title="Paper tile" note="No picture: a sheet with the kind's icon (vaccine certificate · invoice · visit summary · lab results · prescription · any other) · a PDF · with a picture · pressed · focus">
+        <div className="grid grid-cols-2 gap-x-12 gap-y-16">
+          {['Vaccine certificate', 'Invoice · $148.00', 'Visit summary', 'Lab results', 'Prescription', 'Spay surgery discharge'].map((title) => (
+            <PaperTile key={title} title={title} meta="Rocky · May 6" icon={paperIcon(title)} onOpen={() => {}} />
+          ))}
+          <PaperTile title="Visit summary" meta="Cleo · Oct 12" icon={paperIcon('Visit summary')} pdf onOpen={() => {}} />
+          <PaperTile title="Vaccine certificate" meta="Rocky · May 6" picture={rockyCut} onOpen={() => {}} />
+          <PaperTile title="Vaccine certificate" meta="Rocky · May 6" icon="syringe" onOpen={() => {}} data-state="pressed" />
+          <PaperTile title="Vaccine certificate" meta="Rocky · May 6" icon="syringe" onOpen={() => {}} data-state="focus" />
         </div>
       </Section>
 

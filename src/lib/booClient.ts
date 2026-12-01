@@ -44,7 +44,8 @@ async function ask<T>(body: object): Promise<T> {
 
 // --- Papers ---
 
-const TITLES: Record<Paper['kind'], string> = {
+/** The title Boo gives a paper of each kind (the paper's kind is read back from it: see paperIcon). */
+export const PAPER_TITLES: Record<Paper['kind'], string> = {
   'vaccine certificate': 'Vaccine certificate',
   invoice: 'Invoice',
   'visit summary': 'Visit summary',
@@ -78,7 +79,7 @@ export async function readPaper(file: File): Promise<ParsedPaper> {
       })),
       unsure: paper.unsure.filter((f) => f.startsWith(`pets[${i}].`)).map((f) => f.slice(`pets[${i}].`.length)),
     })),
-    title: TITLES[paper.kind],
+    title: PAPER_TITLES[paper.kind],
     clinic: paper.clinic ?? '',
     date,
     amount: paper.amount ?? '',
