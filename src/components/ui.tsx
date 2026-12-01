@@ -124,7 +124,7 @@ export function Chip({
 
 /** Quick add: chips that open the by-hand forms in one tap (Today, inside the Boo card; Pet folder). Filled, so
  *  they read as actions and not as the outlined filter chips. */
-export function QuickAdd({ onAdd, plain }: { onAdd: (what: 'weight' | 'note' | 'reminder' | 'vaccine' | 'expense') => void; /** Inside the Boo card: compact chips (see Chip `tone`) under an "Add by hand" caption */ plain?: boolean }) {
+export function QuickAdd({ onAdd, plain }: { onAdd: (what: 'weight' | 'note' | 'reminder' | 'vaccine' | 'expense') => void; /** Compact chips (see Chip `tone`): inside the Boo card on Today, under the Attention card in the Pet folder */ plain?: boolean }) {
   return (
     // They wrap onto a second line instead of running off the edge, so all five are always in sight
     // Compact chips: their 44 tap areas touch vertically, so the visible pills are 8 apart
