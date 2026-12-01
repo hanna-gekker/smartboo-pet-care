@@ -55,7 +55,8 @@ type AppState = AppData & {
   startFresh: () => Promise<void>
 }
 
-const dataOf = (s: AppState): AppData => ({
+/** Just the data (no actions): what is saved, and what a backup or an Undo keeps. */
+export const dataOf = (s: AppData): AppData => ({
   version: 1,
   pets: s.pets,
   records: s.records,

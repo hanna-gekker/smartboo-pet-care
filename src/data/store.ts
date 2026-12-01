@@ -125,7 +125,8 @@ async function moveFromLocalStorage(): Promise<AppData | null> {
 // A photo saved as a dead link is dropped.
 const OLD_SPECIES: Record<string, Pet['species']> = { reptile: 'lizard', 'small mammal': 'hamster' }
 
-function migrate(data: AppData): AppData {
+/** Brings data saved by an older version (or read from an older backup) up to date. */
+export function migrate(data: AppData): AppData {
   return {
     ...data,
     // Invoices read before amounts were kept as numbers have theirs in the title or the detail ("Invoice · $148.00")
