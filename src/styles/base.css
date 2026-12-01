@@ -578,3 +578,16 @@ body::after {
   background: linear-gradient(135deg, var(--icon-status-chip-start), var(--icon-status-chip-end));
   box-shadow: inset 0 0 0 1px var(--icon-status-chip-border);
 }
+/* Dark: no ring. On the dark canvas the bright 1px border read as an empty checkbox and, a dozen times over on the
+   pet folder, looked noisy next to the ringless soft chips (accent/primary-subtle). The dark fill alone is the chip:
+   a calm filled circle, like the soft ones. Light keeps its border. */
+:root[data-theme="dark"] .chip-category,
+:root[data-theme="dark"] .chip-status {
+  box-shadow: none;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) .chip-category,
+  :root:not([data-theme="light"]) .chip-status {
+    box-shadow: none;
+  }
+}
