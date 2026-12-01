@@ -25,6 +25,7 @@ const DAILY = [
   // Every hour from 6:00 AM to 9:00 PM, written as in Figma: "8:00 AM"
   ...Array.from({ length: 16 }, (_, i) => i + 6).map((h) => ({ value: `${String(h).padStart(2, '0')}:00`, label: `${h % 12 || 12}:00 ${h < 12 ? 'AM' : 'PM'}` })),
 ]
+const petCount = (n: number) => `${n} ${n === 1 ? 'pet' : 'pets'}`
 const THEMES: { value: Theme; label: string }[] = [
   { value: 'system', label: 'System' },
   { value: 'light', label: 'Light' },
@@ -79,7 +80,7 @@ export function Settings() {
     try {
       const previous: AppData = await restoreBackup(pending)
       const n = pending.data.pets.length
-      showToast(`Restored ${n} pets`, () => restore(previous))
+      showToast(`Restored ${petCount(n)}`, () => restore(previous))
     } catch {
       showToast('That file isn’t a SmartBoo backup.')
     } finally {
@@ -166,7 +167,7 @@ export function Settings() {
         {pending && (
           <div className="flex flex-col gap-16 pb-24">
             <p className="text-body text-text-primary">
-              This replaces everything on this phone with the backup from {formatDay(toDay(new Date(pending.madeAt)), { month: 'short', day: 'numeric', year: 'numeric' })}: {pending.data.pets.length} pets.
+              This replaces everything on this phone with the backup from {formatDay(toDay(new Date(pending.madeAt)), { month: 'short', day: 'numeric', year: 'numeric' })}: {petCount(pending.data.pets.length)}.
             </p>
             <div className="flex flex-col gap-8">
               <Button full loading={busy} onClick={() => void confirmRestore()}>
