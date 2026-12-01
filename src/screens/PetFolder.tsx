@@ -2,11 +2,13 @@ import { useRef, useState } from 'react'
 import { useNavigate, useParams } from 'react-router'
 import { AttentionCard } from '../components/AttentionCard'
 import { BooBubble } from '../components/BooBubble'
+import { BottomSheet } from '../components/BottomSheet'
 import { BooHint } from '../components/BooHint'
 import { Icon } from '../components/Icon'
 import { Button } from '../components/Button'
 import { Card } from '../components/Card'
 import { ListRow } from '../components/ListRow'
+import { PackCard } from '../components/PackCard'
 import { PetAvatar } from '../components/PetAvatar'
 import { TextField } from '../components/TextField'
 import { Chip, QuickAdd, SectionTitle, StackScreen, TextLink } from '../components/ui'
@@ -15,6 +17,7 @@ import { useUi } from '../data/useUi'
 import type { PetRecord, RecordType } from '../data/types'
 import { ageLong, daysBetween, formatDay, today } from '../lib/dates'
 import { formatUsd, spentInYear } from '../lib/money'
+import { packCardFacts, sharePackCard } from '../lib/packCard'
 import { petColor } from '../lib/petColors'
 import { currentVaccines, vaccineSummary } from '../lib/vaccines'
 import { recordIcon } from '../lib/records'
@@ -42,6 +45,8 @@ export function PetFolder() {
   const [query, setQuery] = useState('')
   const [searching, setSearching] = useState(false)
   const [openRecord, setOpenRecord] = useState<string | null>(null)
+  const [packOpen, setPackOpen] = useState(false)
+  const [sharing, setSharing] = useState(false)
   const openBoo = useUi((s) => s.openBoo)
   const historyRef = useRef<HTMLDivElement>(null)
   const pet = petById(pets, id)
@@ -78,6 +83,18 @@ export function PetFolder() {
     historyRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' })
   }
 
+  // The Pack card from Add your pet, opened again from the photo: the same facts, with the latest weight
+  const pack = packCardFacts(pet, pets, lastWeight?.value)
+  const sharePack = async () => {
+    if (sharing) return
+    setSharing(true)
+    try {
+      await sharePackCard(pet, pack.subtitle, pack.stats)
+    } finally {
+      setSharing(false)
+    }
+  }
+
   const history = records
     .filter((r) => r.petId === pet.id)
     .filter((r) => filter === 'all' || (filter === 'expense' ? r.amount !== undefined : r.type === filter))
@@ -89,7 +106,19 @@ export function PetFolder() {
     <StackScreen title="" right={<TextLink onClick={() => navigate(`/pets/${pet.id}/edit`)}>Edit</TextLink>}>
       {/* Header: the photo in its flower, the name, a line of facts and Share records */}
       <div className="mt-16 flex flex-col items-center text-center">
-        <PetAvatar pet={pet} size="hero" petals={petColor(pet, pets)} onAddPhoto={pet.photo ? undefined : () => navigate(`/pets/${pet.id}/edit`)} />
+        {/* The photo opens the pet's Pack card. The button sits under the avatar, so the add-photo badge on top of
+            it stays its own button (a button can't hold another one) */}
+        <div className="relative">
+          <button
+            type="button"
+            aria-label={`${pet.name}’s pack card`}
+            onClick={() => setPackOpen(true)}
+            className="press absolute inset-0 rounded-full"
+          />
+          <span className="pointer-events-none block [&_button]:pointer-events-auto">
+            <PetAvatar pet={pet} size="hero" petals={petColor(pet, pets)} onAddPhoto={pet.photo ? undefined : () => navigate(`/pets/${pet.id}/edit`)} />
+          </span>
+        </div>
         <h1 className="mt-8 font-display text-display font-medium">{pet.name}</h1>
         <p className="mt-8 text-body-s text-text-secondary">
           {[speciesLabel(pet.species), pet.breed, ageLong(pet.birthDate), lastWeight && weightText(lastWeight.value!)].filter(Boolean).join(' · ')}
@@ -97,10 +126,6 @@ export function PetFolder() {
         <Button variant="secondary" icon="share" onClick={() => navigate(`/share?pet=${pet.id}`)} className="mt-24">
           Share records
         </Button>
-      </div>
-
-      <div className="mt-24">
-        <QuickAdd onAdd={(what) => openBoo('hand', '', { what, petId: pet.id })} />
       </div>
 
       {/* Shown while the overdue vaccine tasks are open; Mark done closes them and files each vaccine as given today
@@ -122,6 +147,12 @@ export function PetFolder() {
           />
         </div>
       )}
+
+      {/* Add by hand: compact chips (as in the Boo card on Today) under the Attention card, so the overdue card comes
+          first after the header; the pet is already picked */}
+      <div className="mt-24">
+        <QuickAdd plain onAdd={(what) => openBoo('hand', '', { what, petId: pet.id })} />
+      </div>
 
       {/* Health: one list of key facts (Figma 12) */}
       <SectionTitle>Health</SectionTitle>
@@ -255,6 +286,20 @@ export function PetFolder() {
       )}
 
       <RecordDetail recordId={openRecord} onClose={() => setOpenRecord(null)} />
+
+      <BottomSheet open={packOpen} onClose={() => setPackOpen(false)} label={`${pet.name}’s pack card`}>
+        <div className="flex flex-col gap-24 pt-8 pb-24">
+          <PackCard pet={pet} subtitle={pack.subtitle} stats={pack.stats} animated />
+          <div className="flex flex-col gap-12">
+            <Button full size="large" variant="secondary" icon="share" loading={sharing} onClick={sharePack}>
+              Share card
+            </Button>
+            <Button full size="large" onClick={() => setPackOpen(false)}>
+              Done
+            </Button>
+          </div>
+        </div>
+      </BottomSheet>
     </StackScreen>
   )
 }

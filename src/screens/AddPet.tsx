@@ -4,7 +4,7 @@ import { Button } from '../components/Button'
 import { Card } from '../components/Card'
 import { Checkbox } from '../components/Checkbox'
 import { ColorSwatches } from '../components/ColorSwatches'
-import { PackCard, type PackStat } from '../components/PackCard'
+import { PackCard } from '../components/PackCard'
 import { PetAvatar } from '../components/PetAvatar'
 import { SpeciesTile } from '../components/SpeciesTile'
 import { StepBar } from '../components/StepBar'
@@ -13,9 +13,9 @@ import { Chip, StackScreen } from '../components/ui'
 import { newId, useApp } from '../data/useApp'
 import { useUi } from '../data/useUi'
 import type { Pet, PetColor, Species, WeightUnit } from '../data/types'
-import { addMonths, ageLong, nowTime, today } from '../lib/dates'
+import { addMonths, nowTime, today } from '../lib/dates'
 import { pickPetColor, SPECIES_COLOR } from '../lib/petColors'
-import { sharePackCard } from '../lib/packCard'
+import { packCardFacts, sharePackCard } from '../lib/packCard'
 import { petPhoto } from '../lib/photo'
 import { POPULAR_BREEDS, SPECIES, speciesLabel } from '../lib/species'
 import { getsWeighed, weightUnits } from '../lib/weight'
@@ -107,13 +107,7 @@ export function AddPet() {
 
   // The last step: Welcome to the pack — the pet's Pack card, to share or keep (decided Nov 30)
   if (step === 'done' && saved) {
-    const subtitle = [speciesLabel(saved.species), saved.breed].filter(Boolean).join(' · ')
-    const place = pets.findIndex((p) => p.id === saved.id) + 1 || pets.length
-    const stats: PackStat[] = [
-      ...(saved.birthDate ? [{ value: ageLong(saved.birthDate), label: 'Age' }] : []),
-      ...(savedWeight > 0 ? [{ value: `${savedWeight} ${saved.weightUnit}`, label: 'Weight' }] : []),
-      { value: `No. ${place}`, label: 'In the pack' },
-    ]
+    const { subtitle, stats } = packCardFacts(saved, pets, savedWeight)
     const share = async () => {
       if (sharing) return
       setSharing(true)

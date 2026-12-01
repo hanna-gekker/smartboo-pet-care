@@ -6,9 +6,26 @@ import wave from '../assets/boo/wave.webp'
 import { animals } from '../components/petAnimals'
 import type { PackStat } from '../components/PackCard'
 import type { Pet } from '../data/types'
+import { ageLong } from './dates'
 import { petColorAt } from './petColors'
 import { isCutout } from './photo'
 import { shareFile } from './shareFile'
+import { speciesLabel } from './species'
+
+/**
+ * What the Pack card says about a pet: "Dog · Beagle", then Age, Weight (when known) and its place in the pack.
+ * `weight` is the latest weight (Pet folder) or the one just entered (Add your pet).
+ */
+export function packCardFacts(pet: Pet, pets: Pet[], weight?: number): { subtitle: string; stats: PackStat[] } {
+  const subtitle = [speciesLabel(pet.species), pet.breed].filter(Boolean).join(' · ')
+  const place = pets.findIndex((p) => p.id === pet.id) + 1 || pets.length
+  const stats: PackStat[] = [
+    ...(pet.birthDate ? [{ value: ageLong(pet.birthDate), label: 'Age' }] : []),
+    ...(weight && weight > 0 ? [{ value: `${weight} ${pet.weightUnit}`, label: 'Weight' }] : []),
+    { value: `No. ${place}`, label: 'In the pack' },
+  ]
+  return { subtitle, stats }
+}
 
 const W = 390 // the picture, in points (drawn at 3×)
 const H = 540
