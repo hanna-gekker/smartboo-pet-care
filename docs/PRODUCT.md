@@ -155,10 +155,17 @@ Tab bar: a floating capsule with **Today · Papers · Pets**, and **Boo** to the
    - After Boo reads an **Invoice** for a pet that has insurance: "Remind you to file a claim with Trupanion?" — Yes sets a reminder "File a claim · Invoice $148.00" a week from now; Not now sets none.
    3. PDF preview → the iOS share sheet. The papers themselves go with it (decided Nov 30): Boarding & groomer gets the papers the current vaccines came from (the proof they ask for), New vet gets every kept paper, Emergency none. A paper kept as a photo becomes a page of the PDF under its title; one kept as a PDF is sent along as its own file. The preview lists them under **Vet papers**. Only papers read since the app started keeping originals have a file.
 
+### Settings · Backup (Nov 30)
+
+There is no account or server copy yet, so this file is the only way to keep the records when the phone is lost.
+- **Export backup** — "Everything in one file": all pets, records, tasks, settings and the kept vet papers in one JSON file (`SmartBoo backup YYYY-MM-DD.json`) through the share sheet (Files, AirDrop, Mail…). On failure: "Couldn’t make the backup. Try again."
+- **Restore from a backup** — "Replaces what’s on this phone": pick the file → a sheet "This replaces everything on this phone with the backup from {date}: {N} pet(s)." [Restore] [Cancel] → "Restored {N} pet(s)" with Undo. A file that isn't a SmartBoo backup: "That file isn’t a SmartBoo backup."
+- The phone keeps its own anonymous Boo id and AI consent; a backup never carries the Boo id. A backup made by the app always reads back (checked by `scripts/check-backup.mjs` in `npm run lint`).
+
 ## Not now
 
 - Household sharing, "who did it", double-dose protection — after the demo (Wed Dec 2).
-- Backend, accounts and sign-in — after the demo, together with backup and in-app account deletion.
+- Backend, accounts and sign-in — after the demo, together with a backup on a server and in-app account deletion (a backup to a file is in Settings now).
 - Expiring share links for boarding (need a backend) — PDF only for now.
 - Terrarium and aquarium logs as a separate "habitat", water parameters.
 - Spoken replies from Boo.
