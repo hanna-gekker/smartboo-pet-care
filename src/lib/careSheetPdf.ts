@@ -7,7 +7,6 @@ import { ACCENT, INK, MUTED, WARN, wordmarkPng } from './pdf'
 import { rowTime, stayLabel, type CarePet, type CareSheet } from './careSheet'
 import { formatDay } from './dates'
 import { isCutout } from './photo'
-import { petColorAt, type PetColor } from './petColors'
 import { shareFile } from './shareFile'
 
 const LINE = '#F3F5FA' // surface/subtle = neutral/90: row lines
@@ -16,16 +15,14 @@ const TERTIARY = '#6E6E75' // text/tertiary = gray/500: "—" on a day with noth
 const PANEL = '#F8F9FD' // surface/canvas = neutral/80: the pet strip, Good to know
 const HONEY = '#FFF6E5' // status/waiting-bg = honey/40: If something's wrong, the allergy pill
 const DOT = '#EF4F6C' // status/waiting-dot = rose/500
-/** The pet colours (light), behind a cut-out photo. */
-const PET: Record<PetColor, string> = { ocean: '#9FBDF2', lavender: '#D2C4F6', pink: '#F7C3D8', butter: '#F7DD86', mint: '#B4E3CC', slate: '#C3CCDB' }
 
 const W = 612
 const H = 792
 const M = 40
 const WEEK = 7
 
-/** The pet's photo as a round PNG (a cut-out on its colour), for jsPDF. */
-async function roundPhoto(src: string, colour: string): Promise<string | undefined> {
+/** The pet's photo as a PNG for jsPDF: a plain photo in a circle, a sticker as it is. */
+async function roundPhoto(src: string): Promise<string | undefined> {
   const img = new Image()
   img.src = src
   try {
@@ -37,14 +34,14 @@ async function roundPhoto(src: string, colour: string): Promise<string | undefin
   const canvas = document.createElement('canvas')
   canvas.width = canvas.height = s
   const ctx = canvas.getContext('2d')!
-  ctx.beginPath()
-  ctx.arc(s / 2, s / 2, s / 2, 0, Math.PI * 2)
-  ctx.clip()
-  if (isCutout(src)) {
-    ctx.fillStyle = colour
-    ctx.fillRect(0, 0, s, s)
+  // A sticker (a cut-out) stands on its own, whole; a plain photo fills a circle
+  const sticker = isCutout(src)
+  if (!sticker) {
+    ctx.beginPath()
+    ctx.arc(s / 2, s / 2, s / 2, 0, Math.PI * 2)
+    ctx.clip()
   }
-  const k = Math.max(s / img.naturalWidth, s / img.naturalHeight)
+  const k = (sticker ? Math.min : Math.max)(s / img.naturalWidth, s / img.naturalHeight)
   ctx.drawImage(img, (s - img.naturalWidth * k) / 2, (s - img.naturalHeight * k) / 2, img.naturalWidth * k, img.naturalHeight * k)
   return canvas.toDataURL('image/png')
 }
@@ -70,8 +67,7 @@ export async function makeCareSheetPdf(sheet: CareSheet): Promise<Blob> {
   }
 
   for (const p of sheet.pets) {
-    const color = PET[p.pet.color ?? petColorAt(0)]
-    const photo = p.pet.photo ? await roundPhoto(p.pet.photo, color) : undefined
+    const photo = p.pet.photo ? await roundPhoto(p.pet.photo) : undefined
     // A page per week of the stay
     for (let w = 0; w < Math.max(1, Math.ceil(sheet.days.length / WEEK)); w++) {
       if (!first) doc.addPage()

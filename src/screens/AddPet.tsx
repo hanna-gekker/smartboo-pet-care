@@ -6,6 +6,7 @@ import { Checkbox } from '../components/Checkbox'
 import { ColorSwatches } from '../components/ColorSwatches'
 import { PackCard } from '../components/PackCard'
 import { PetAvatar } from '../components/PetAvatar'
+import { PhotoStyleChoice, type PhotoStyle } from '../components/PhotoStyleChoice'
 import { SpeciesTile } from '../components/SpeciesTile'
 import { StepBar } from '../components/StepBar'
 import { TextField } from '../components/TextField'
@@ -34,14 +35,14 @@ export function AddPet() {
   const navigate = useNavigate()
   const openBoo = useUi((s) => s.openBoo)
   const { pets, addPet, addRecord } = useApp()
-  const isFirst = pets.length === 0
 
   const [step, setStep] = useState<Step>('species')
   const [species, setSpecies] = useState<Species>()
   const [name, setName] = useState('')
   const [color, setColor] = useState<PetColor>('ocean')
-  const [noFrame, setNoFrame] = useState(false)
-  const [photo, setPhoto] = useState<string>()
+  /** The picked photo: the plain one and, on the iPhone, the pet cut out as a sticker; which one to keep. */
+  const [shot, setShot] = useState<{ plain: string; sticker?: string }>()
+  const [style, setStyle] = useState<PhotoStyle>('sticker')
   const [breed, setBreed] = useState('')
   const [notSure, setNotSure] = useState(false)
   const [birthDate, setBirthDate] = useState('')
@@ -52,7 +53,6 @@ export function AddPet() {
   const [saved, setSaved] = useState<Pet>()
   const [savedWeight, setSavedWeight] = useState(0)
   const [sharing, setSharing] = useState(false)
-  const [cutout, setCutout] = useState(false)
   const [cutting, setCutting] = useState(false)
   const photoInput = useRef<HTMLInputElement>(null)
   const cameraInput = useRef<HTMLInputElement>(null)
@@ -61,18 +61,18 @@ export function AddPet() {
     if (!file) return
     setCutting(true)
     try {
-      const p = await petPhoto(file)
-      setPhoto(p.photo)
-      setCutout(p.cutout)
+      setShot(await petPhoto(file))
+      setStyle('sticker')
     } finally {
       setCutting(false)
     }
   }
 
+  const photo = shot && (style === 'sticker' && shot.sticker ? shot.sticker : shot.plain)
   const flow: Step[] = ['species', 'photo', 'name', 'breed', 'birthday', ...(species && !getsWeighed(species) ? [] : (['weight'] as Step[]))]
   const index = flow.indexOf(step)
   const last = index === flow.length - 1
-  const pet: Pet = { id: saved?.id ?? 'new-pet', name: name.trim() || 'Your pet', species: species ?? 'other', color, noFrame: noFrame || undefined, photo, weightUnit: unit, allergies: [] }
+  const pet: Pet = { id: saved?.id ?? 'new-pet', name: name.trim() || 'Your pet', species: species ?? 'other', color, photo, weightUnit: unit, allergies: [] }
   const petName = name.trim()
   const ageYears = parseFloat(years.replace(',', '.'))
 
@@ -104,7 +104,8 @@ export function AddPet() {
 
   const next = () => (last ? save() : setStep(flow[index + 1]))
   const back = () => (index > 0 ? setStep(flow[index - 1]) : navigate(-1))
-  const finish = () => navigate(isFirst ? '/' : `/pets/${saved!.id}`, { replace: true })
+  // Pets, with the new pet on top, glowing once
+  const finish = () => navigate('/pets', { replace: true, state: { added: saved!.id } })
 
   // The last step: Welcome to the pack — the pet's Pack card, to share or keep (decided Nov 30)
   if (step === 'done' && saved) {
@@ -163,10 +164,7 @@ export function AddPet() {
                 </Button>
                 <button
                   type="button"
-                  onClick={() => {
-                    setPhoto(undefined)
-                    setCutout(false)
-                  }}
+                  onClick={() => setShot(undefined)}
                   className="press min-h-control-44 rounded-full px-16 text-body-s font-medium text-accent-on-subtle"
                 >
                   Retake
@@ -237,10 +235,17 @@ export function AddPet() {
 
         {step === 'photo' && (
           <>
-            <Question title="Got a photo?" sub={!photo ? 'We’ll cut your pet out and put them in a frame.' : cutout ? 'Background removed. Looks good?' : undefined} />
-            <div className="mt-24 flex justify-center">
-              <PetAvatar pet={pet} size="photo" petals={color} onAddPhoto={photo || cutting ? undefined : () => cameraInput.current?.click()} />
-            </div>
+            <Question title="Got a photo?" sub={!photo ? 'We’ll cut your pet out and put them in a frame.' : shot?.sticker ? 'Background removed. Looks good?' : undefined} />
+            {shot?.sticker ? (
+              // Two versions of the photo: the owner keeps one
+              <div className="mt-24">
+                <PhotoStyleChoice sticker={shot.sticker} photo={shot.plain} value={style} onChange={setStyle} />
+              </div>
+            ) : (
+              <div className="mt-24 flex justify-center">
+                <PetAvatar pet={pet} size="photo" color={color} onAddPhoto={photo || cutting ? undefined : () => cameraInput.current?.click()} />
+              </div>
+            )}
           </>
         )}
 
@@ -249,7 +254,7 @@ export function AddPet() {
             <Question title="What's their name?" />
             <div className="flex flex-col gap-24">
               <div className="mt-8 flex flex-col items-center gap-12">
-                <PetAvatar pet={pet} size="hero" petals={color} onAddPhoto={() => photoInput.current?.click()} />
+                <PetAvatar pet={pet} size="hero" color={color} onAddPhoto={() => photoInput.current?.click()} />
                 <button type="button" onClick={() => photoInput.current?.click()} className="press -my-12 min-h-control-44 rounded-full px-16 text-body-s font-medium text-accent-on-subtle">
                   {photo ? 'Change photo' : 'Add a photo'}
                 </button>
@@ -259,12 +264,8 @@ export function AddPet() {
                 <p className="mb-8 text-caption font-medium text-text-secondary">Frame colour</p>
                 <ColorSwatches
                   label="Frame colour"
-                  allowNone
-                  value={noFrame ? 'none' : color}
-                  onChange={(c) => {
-                    setNoFrame(c === 'none')
-                    if (c !== 'none') setColor(c)
-                  }}
+                  value={color}
+                  onChange={(c) => c !== 'none' && setColor(c)}
                 />
               </Card>
             </div>

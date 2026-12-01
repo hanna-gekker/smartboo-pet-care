@@ -1,10 +1,12 @@
 import { useRef, useState, type ChangeEvent } from 'react'
 import { useLocation, useNavigate, useParams } from 'react-router'
+import { BottomSheet } from '../components/BottomSheet'
 import { Button } from '../components/Button'
 import { Card } from '../components/Card'
 import { ColorSwatches } from '../components/ColorSwatches'
 import { ListRow } from '../components/ListRow'
 import { PetAvatar } from '../components/PetAvatar'
+import { PhotoStyleChoice, type PhotoStyle } from '../components/PhotoStyleChoice'
 import { TextField } from '../components/TextField'
 import { StackScreen } from '../components/ui'
 import { newId, petById, useApp } from '../data/useApp'
@@ -33,6 +35,8 @@ export function PetForm() {
   )
   const [allergies, setAllergies] = useState(draft?.allergies ?? pet.allergies.join(', '))
   const photoInput = useRef<HTMLInputElement>(null)
+  /** A picked photo the pet could be cut out of: Sticker or Photo is chosen in a sheet. */
+  const [shot, setShot] = useState<{ plain: string; sticker: string; style: PhotoStyle }>()
   const set = (patch: Partial<Pet>) => setPet((p) => ({ ...p, ...patch }))
   const routineCount = existing ? (petById(pets, existing.id)?.routine?.length ?? 0) : 0
 
@@ -70,7 +74,7 @@ export function PetForm() {
         className="mt-16 flex flex-col gap-16"
       >
         <button type="button" onClick={() => photoInput.current?.click()} className="press mx-auto flex flex-col items-center gap-8 rounded-24">
-          <PetAvatar pet={pet.name ? pet : undefined} size="hero" petals={pet.color ?? (existing ? petColor(existing, pets) : undefined)} />
+          <PetAvatar pet={pet.name ? pet : undefined} size="hero" color={pet.color ?? (existing ? petColor(existing, pets) : undefined)} />
           <span className="text-body font-medium text-accent-primary">{pet.photo ? 'Change photo' : 'Add a photo'}</span>
         </button>
         <input
@@ -81,19 +85,39 @@ export function PetForm() {
           onChange={async (e) => {
             const file = e.target.files?.[0]
             e.target.value = ''
-            // On the iPhone the pet is cut out of the background (lib/photo)
-            if (file) set({ photo: (await petPhoto(file)).photo })
+            if (!file) return
+            // On the iPhone the pet is also cut out of the background (lib/photo): the owner picks one
+            const p = await petPhoto(file)
+            if (p.sticker) setShot({ plain: p.plain, sticker: p.sticker, style: 'sticker' })
+            else set({ photo: p.plain })
           }}
         />
+        <BottomSheet open={!!shot} onClose={() => setShot(undefined)} label="Got a photo?">
+          {shot && (
+            <div className="flex flex-col gap-16 pb-24">
+              <h2 className="font-display text-title font-medium">Got a photo?</h2>
+              <PhotoStyleChoice sticker={shot.sticker} photo={shot.plain} value={shot.style} onChange={(style) => setShot({ ...shot, style })} />
+              <Button
+                full
+                size="large"
+                onClick={() => {
+                  set({ photo: shot.style === 'sticker' ? shot.sticker : shot.plain })
+                  setShot(undefined)
+                }}
+              >
+                Done
+              </Button>
+            </div>
+          )}
+        </BottomSheet>
 
         {/* Figma 14: the frame colour on its own card */}
         <Card>
           <p className="mb-8 text-caption font-medium text-text-secondary">Frame colour</p>
           <ColorSwatches
             label="Frame colour"
-            allowNone
-            value={pet.noFrame ? 'none' : (pet.color ?? (existing ? petColor(existing, pets) : 'ocean'))}
-            onChange={(c) => set(c === 'none' ? { noFrame: true } : { color: c, noFrame: false })}
+            value={pet.color ?? (existing ? petColor(existing, pets) : 'ocean')}
+            onChange={(c) => c !== 'none' && set({ color: c, noFrame: undefined })}
           />
         </Card>
 

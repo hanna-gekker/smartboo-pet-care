@@ -116,7 +116,7 @@ export function PetFolder() {
             className="press absolute inset-0 rounded-full"
           />
           <span className="pointer-events-none block [&_button]:pointer-events-auto">
-            <PetAvatar pet={pet} size="hero" petals={petColor(pet, pets)} onAddPhoto={pet.photo ? undefined : () => navigate(`/pets/${pet.id}/edit`)} />
+            <PetAvatar pet={pet} size="hero" color={petColor(pet, pets)} onAddPhoto={pet.photo ? undefined : () => navigate(`/pets/${pet.id}/edit`)} />
           </span>
         </div>
         <h1 className="mt-8 font-display text-display font-medium">{pet.name}</h1>

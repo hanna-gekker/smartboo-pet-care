@@ -46,16 +46,17 @@ async function onSquare(png: string, side: number): Promise<string> {
   return canvas.toDataURL('image/png')
 }
 
-/** A pet's photo. On the iPhone (iOS 17+) the pet is cut out of the background; anywhere else, or when no pet is
- *  found in the photo, it is the plain photo. `cutout` says which one it is. */
-export async function petPhoto(file: Blob): Promise<{ photo: string; cutout: boolean }> {
+/** A pet's photo. On the iPhone (iOS 17+) the pet is also cut out of the background (`sticker`); anywhere else, or
+ *  when no pet is found in the photo, there is only the plain photo. The owner picks which one to keep. */
+export async function petPhoto(file: Blob): Promise<{ plain: string; sticker?: string }> {
+  const plain = await shrinkPhoto(file, PET_PHOTO_SIDE)
   if (Capacitor.isNativePlatform()) {
     try {
       const { image } = await PhotoCutout.cutOut({ image: await shrinkPhoto(file, 1200) })
-      if (image) return { photo: await onSquare(image, PET_PHOTO_SIDE), cutout: true }
+      if (image) return { plain, sticker: await onSquare(image, PET_PHOTO_SIDE) }
     } catch {
-      // The plain photo below
+      // The plain photo alone
     }
   }
-  return { photo: await shrinkPhoto(file, PET_PHOTO_SIDE), cutout: false }
+  return { plain }
 }

@@ -568,3 +568,17 @@ No new component.
 - **Pack card** also opens from the Pet folder: tap the pet's photo in the header (a button under the avatar, "{Name}’s pack card"; the add-photo badge stays its own button) → a Bottom sheet with the card (animated), **Share card** and **Done**. Subtitle and stats come from `packCardFacts(pet, pets, weight)` in `lib/packCard.ts` (Add your pet passes the weight just entered, the folder the latest weight record).
 - **QuickAdd** `plain`: compact chips (Chip `tone="compact"`, 36 pills in 44 tap areas), used in the Boo card on Today and in the Pet folder under the Attention card, above Health. Without `plain` the chips are filled (Today with Boo's hint in place of the Boo card).
 - **Icon chips** in dark lose the ring and **Paper tile** draws a sheet for a paper with no picture (see their rows above).
+
+## 45. No flower; Sticker or Photo (Dec 1, 2026)
+
+The flower frame is gone everywhere. One round shape for every pet:
+
+| Component | File | What changes |
+|---|---|---|
+| **Pet avatar** | `PetAvatar.tsx` | No petals. `petals` is replaced by `color` (the pet's colour, for the placeholder). No photo → the species drawing in a circle of the pet's colour (as on Pets). A plain photo → the photo in a circle. A **sticker** (a cut-out, `isCutout`) → the pet alone, no circle and no colour behind it, with a thin white outline (`pet/animal`: white, off-white in dark) and a soft shadow (`.pet-sticker`). The due dot, the initial badge and the add-photo badge stay where they were |
+| **Photo style choice** *(new)* | `PhotoStyleChoice.tsx` | `sticker` and `photo` (the two versions of one picked photo, as data URLs) · `value` (`'sticker' \| 'photo'`) · `onChange`. Two tiles side by side in a radio group ("Photo style"): the sticker version, and the plain photo in a circle, labelled **Sticker** and **Photo** (SB/Caption). Same look as the Species tile: `surface/card`, 1px `border/card`, radius 16; selected = `accent/primary-subtle` fill + 1px `accent/primary` edge. Tap area ≥44, focus outline on each tile. Shown on Add pet's photo step and in Edit pet after picking a photo, only when the pet could be cut out |
+| **Colour swatches** | `ColorSwatches.tsx` | **No frame** is no longer offered (`allowNone` is not used): there is no frame to leave out. `Pet.noFrame` stays in the data and is ignored |
+
+The pet sitter's care sheet draws a sticker without the coloured circle as well.
+
+After **Done** on "Welcome to the pack", **Pets** opens. Pets lists the newest pet first; the one just added glows softly once (`.row-new`, off with Reduce Motion).

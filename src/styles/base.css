@@ -540,7 +540,24 @@ body::after {
 .animate-fade-in { animation: fade-in 200ms ease; }
 .animate-pulse-dot { animation: pulse-dot 1.2s ease-in-out infinite; }
 
+/* A sticker: the cut-out pet with a thin white outline all round and a soft shadow (Pet avatar, Photo style).
+   --sticker-line is set per size. */
+.pet-sticker {
+  --sticker-line: 2px;
+  filter: drop-shadow(var(--sticker-line) 0 0 var(--pet-animal)) drop-shadow(calc(-1 * var(--sticker-line)) 0 0 var(--pet-animal))
+    drop-shadow(0 var(--sticker-line) 0 var(--pet-animal)) drop-shadow(0 calc(-1 * var(--sticker-line)) 0 var(--pet-animal))
+    drop-shadow(0 2px 3px var(--glass-shadow));
+}
+
+/* Pets: the pet just added glows once */
+.row-new { animation: row-new 1600ms ease-out; }
+@keyframes row-new {
+  0%, 30% { background-color: var(--accent-primary-subtle); }
+  100% { background-color: transparent; }
+}
+
 @media (prefers-reduced-motion: reduce) {
+  .row-new,
   .animate-sheet-in,
   .animate-fade-in,
   .animate-pulse-dot,
