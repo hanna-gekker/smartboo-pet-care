@@ -14,7 +14,7 @@ import type { PetDocument } from '../data/types'
 import { petById, useApp } from '../data/useApp'
 import { useUi } from '../data/useUi'
 import { formatDay, today } from '../lib/dates'
-import { paperPicture } from '../lib/papers'
+import { paperIcon, paperIsPdf, paperPicture } from '../lib/papers'
 import { RecordDetail } from './RecordDetail'
 
 export function Papers() {
@@ -100,5 +100,14 @@ function Paper({ document, meta, onOpen }: { document: PetDocument; meta: string
       live = false
     }
   }, [file])
-  return <PaperTile title={document.title} meta={meta} picture={file ? picture : undefined} onOpen={onOpen} />
+  return (
+    <PaperTile
+      title={document.title}
+      meta={meta}
+      picture={file ? picture : undefined}
+      icon={paperIcon(document.title)}
+      pdf={!!file && paperIsPdf(file)}
+      onOpen={onOpen}
+    />
+  )
 }
