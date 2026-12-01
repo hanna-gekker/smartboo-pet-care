@@ -29,8 +29,8 @@ type ListRowProps = {
   iconTone?: 'accent' | 'soft'
   /** Leading pet photo (48). */
   pet?: Pet
-  /** The pet photo in its flower frame, in this colour (Today → Your pack). */
-  petals?: PetColor
+  /** The pet's colour for its avatar placeholder. */
+  petColor?: PetColor
   /** Leading round photo (40), e.g. the owner in Settings. Shown in place of the icon. */
   photo?: string
   /** Leading emoji, e.g. for the share sets. */
@@ -46,7 +46,7 @@ type ListRowProps = {
   'data-state'?: ShowState
 }
 
-export function ListRow({ title, subtitle, label, value, note, icon, iconTone = 'accent', pet, petals, photo, emoji, trailing, href, onClick, selected, 'data-state': state }: ListRowProps) {
+export function ListRow({ title, subtitle, label, value, note, icon, iconTone = 'accent', pet, petColor, photo, emoji, trailing, href, onClick, selected, 'data-state': state }: ListRowProps) {
   const pill = trailing && trailing !== 'chevron' ? trailing : undefined
   // The row opens and the pill has its own link: two tap targets side by side
   const split = !!(pill?.href && onClick)
@@ -77,7 +77,7 @@ export function ListRow({ title, subtitle, label, value, note, icon, iconTone = 
           <Icon name={icon} size={20} />
         </span>
       )}
-      {pet && <PetAvatar pet={pet} size="md" petals={petals} />}
+      {pet && <PetAvatar pet={pet} size="md" color={petColor} />}
       {emoji && (
         <span className="flex size-control-40 shrink-0 items-center justify-center text-title" aria-hidden="true">
           {emoji}

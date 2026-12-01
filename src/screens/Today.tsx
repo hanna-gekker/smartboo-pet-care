@@ -134,7 +134,7 @@ export function Today() {
             </BooHint>
           ) : (
             <section key={pet.id} className="panel-card overflow-hidden rounded-24">
-              <ListRow pet={pet} petals={petColor(pet, pets)} title={`${pet.name}’s birthday`} subtitle={`turns ${turns} ${relative(addDays(t, inDays))}`} onClick={() => navigate(`/pets/${pet.id}`)} />
+              <ListRow pet={pet} petColor={petColor(pet, pets)} title={`${pet.name}’s birthday`} subtitle={`turns ${turns} ${relative(addDays(t, inDays))}`} onClick={() => navigate(`/pets/${pet.id}`)} />
             </section>
           ),
         )}
@@ -265,7 +265,7 @@ export function Today() {
                 <ListRow
                   key={p.id}
                   pet={p}
-                  petals={petColor(p, pets)}
+                  petColor={petColor(p, pets)}
                   title={p.name}
                   note={lastEvent(records, p, t)}
                   value={<span className={status.overdue ? 'text-status-waiting-text' : undefined}>{status.label}</span>}

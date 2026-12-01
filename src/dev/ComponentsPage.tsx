@@ -25,6 +25,7 @@ import { Chip } from '../components/ui'
 import { NextUpCard } from '../components/NextUpCard'
 import { PackCard } from '../components/PackCard'
 import { PetAvatar } from '../components/PetAvatar'
+import { PhotoStyleChoice } from '../components/PhotoStyleChoice'
 import rockyCut from '../stories/rocky-cut.png?inline'
 import { SegmentedControl } from '../components/SegmentedControl'
 import { PhotoPick } from '../components/PhotoPick'
@@ -317,7 +318,7 @@ function Board({ theme }: { theme: 'light' | 'dark' }) {
         </div>
       </Section>
 
-      <Section title="Pet avatar" note="Round 40 · 48 · 72 outlined · petals 80 in each pet color, with the due dot">
+      <Section title="Pet avatar" note="Round 40 · 48 · 72 outlined · 80 in each pet color, with the due dot · a sticker">
         <Row label="">
           <PetAvatar pet={rocky} size="sm" />
           <PetAvatar pet={rocky} size="md" />
@@ -325,9 +326,20 @@ function Board({ theme }: { theme: 'light' | 'dark' }) {
         </Row>
         <Row label="">
           {(['ocean', 'lavender', 'butter', 'mint', 'pink', 'slate'] as const).map((c, i) => (
-            <PetAvatar key={c} pet={i % 2 ? cleo : rocky} petals={c} dueSoon={i === 1} />
+            <PetAvatar key={c} pet={i % 2 ? cleo : rocky} size="xl" color={c} dueSoon={i === 1} />
           ))}
         </Row>
+        <Row label="">
+          <PetAvatar pet={{ ...rocky, photo: rockyCut }} size="md" />
+          <PetAvatar pet={{ ...rocky, photo: rockyCut }} size="xl" dueSoon />
+          <PetAvatar pet={{ ...rocky, photo: rockyCut }} size="hero" />
+        </Row>
+      </Section>
+
+      <Section title="Photo style choice" note="Sticker or Photo, after picking a photo · selected · pressed · focus">
+        <PhotoStyleChoice sticker={rockyCut} photo="/pets/rocky.jpg" value="sticker" onChange={() => {}} />
+        <PhotoStyleChoice sticker={rockyCut} photo="/pets/rocky.jpg" value="photo" onChange={() => {}} data-state="pressed" />
+        <PhotoStyleChoice sticker={rockyCut} photo="/pets/rocky.jpg" value="sticker" onChange={() => {}} data-state="focus" />
       </Section>
 
       <Section title="Pack card" note="Cut-out pet · plain photo · no photo (Welcome to the pack)">

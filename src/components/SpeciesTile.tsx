@@ -1,5 +1,5 @@
 // Species tile — Figma "Species tile" (Add your pet, step 1).
-// surface/card with a 1px border/card edge, radius 16: the species placeholder in a 48 flower and the label (SB/Caption).
+// surface/card with a 1px border/card edge, radius 16: the species placeholder in a 48 circle and the label (SB/Caption).
 // Selected: accent/primary-subtle fill + a 1px accent/primary edge, label text/primary. A radio in a "Species" radio group.
 
 import type { PetColor, Species } from '../data/types'
@@ -32,7 +32,7 @@ export function SpeciesTile({ species, label, color, selected = false, onSelect,
           : 'bg-surface-card ring-border-card active:bg-surface-subtle data-[state=pressed]:bg-surface-subtle'
       }`}
     >
-      <PetAvatar pet={{ id: `species-${species}`, name: label, species, weightUnit: 'kg', allergies: [] }} size="md" petals={color} />
+      <PetAvatar pet={{ id: `species-${species}`, name: label, species, weightUnit: 'kg', allergies: [] }} size="md" color={color} />
       <span className={`w-full truncate text-caption ${selected ? 'text-text-primary' : 'text-text-secondary'}`}>{label}</span>
     </button>
   )

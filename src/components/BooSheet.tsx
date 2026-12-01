@@ -7,6 +7,7 @@ import { Capacitor } from '@capacitor/core'
 import { newId, petById, useApp } from '../data/useApp'
 import { useUi } from '../data/useUi'
 import { SPECIES, type Pet, type PetRecord, type Repeat, type Species, type Task, type Vaccine } from '../data/types'
+import { PhotoStyleChoice, type PhotoStyle } from './PhotoStyleChoice'
 import { openLibrary } from '../lib/library'
 import { answersLine, howOften, samplePaper, type BooResult, type PaperMed, type ParsedPaper } from '../lib/boo'
 import { readPaper, understand } from '../lib/booClient'
@@ -45,7 +46,7 @@ type Step =
   | { name: 'claim'; petId: string; petName: string; insurer: string; what: string; then: Step }
   | { name: 'remind'; documents: { petId: string; documentId: string }[]; petId: string; petName: string }
   | { name: 'notifications-off'; petId: string; petName: string }
-  | { name: 'photo'; petId: string; petName: string }
+  | { name: 'photo'; petId: string; petName: string; plain?: string; sticker?: string; style?: PhotoStyle }
   | { name: 'thinking' }
   | { name: 'new-pet'; found: Extract<BooResult, { kind: 'new-pet' }> }
   | { name: 'result'; result: BooResult; phrase: string }
@@ -466,16 +467,35 @@ function StepView({ step, setStep, text, setText, sendNow }: { step: Step; setSt
       return (
         <div className="flex flex-col gap-16">
           <SheetHeader title={`Add a photo of ${step.petName}?`} />
+          {step.sticker && step.plain && (
+            <PhotoStyleChoice sticker={step.sticker} photo={step.plain} value={step.style ?? 'sticker'} onChange={(style) => setStep({ ...step, style })} />
+          )}
           <div className="flex flex-col gap-8">
-            {pet?.photo ? (
+            {step.sticker && step.plain ? (
+              <Button
+                full
+                size="large"
+                onClick={() => {
+                  app.updatePet(step.petId, { photo: step.style === 'photo' ? step.plain : step.sticker })
+                  finish()
+                }}
+              >
+                Done
+              </Button>
+            ) : pet?.photo ? (
               <Button full size="large" onClick={finish}>
                 Done
               </Button>
             ) : (
               <PhotoPick
                 onPick={async (file) => {
-                  app.updatePet(step.petId, { photo: (await petPhoto(file)).photo })
-                  finish()
+                  // With a cut-out, the owner picks Sticker or Photo first
+                  const p = await petPhoto(file)
+                  if (p.sticker) setStep({ ...step, plain: p.plain, sticker: p.sticker, style: 'sticker' })
+                  else {
+                    app.updatePet(step.petId, { photo: p.plain })
+                    finish()
+                  }
                 }}
               />
             )}
