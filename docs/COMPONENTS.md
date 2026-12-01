@@ -227,7 +227,7 @@ Everything follows the current Figma "★ Screens" and the Design system page; t
 | Ask Boo input | `AskBooInput.tsx` | `variant="row"` (Today): a white pill with the placeholder and the Soft camera, then a separate 56 Primary mic. `variant="field"` (Welcome): one pill on `surface/canvas` with a `border/card` hairline, camera (white, `border/card`) and mic (`accent/primary`) both 40 inside |
 | Segmented control | `SegmentedControl.tsx` | White capsule (`surface/card`, `border/card`, card shadow); the chosen segment is a `nav/active-fill` pill with a medium `nav/active-content` label |
 | Next up, Attention, Key fact tile | `NextUpCard.tsx`, Pet folder | Honey attention: `status/waiting-bg`; the Attention tile adds `status/attention-border` |
-| Icon chips | `ListRow.tsx`, Pet folder history (`.chip-category`, `.chip-status` in `base.css`) | 40 circles with a diagonal `icon/category-chip-*` (or `icon/status-chip-*`) gradient, a 1px border inside and a white icon. Only for meaning icons; actions stay neutral |
+| Icon chips | `ListRow.tsx`, Pet folder history (`.chip-category`, `.chip-status` in `base.css`) | 40 circles with a diagonal `icon/category-chip-*` (or `icon/status-chip-*`) gradient and a white icon. Light: a 1px border inside. Dark: no ring (Nov 30) — the dark fill alone, a calm filled circle in the same family as the soft chips; the override lives in `base.css` until Figma's Dark `icon/category-chip-border` / `icon/status-chip-border` are made transparent. Only for meaning icons; actions stay neutral |
 | Boo card (Today) | `Today.tsx` | `ai/card-*` gradient with a white wash from the top left, `border/ai-card` hairline |
 | Filter chip | `ui.tsx` (`Chip`) | Selected = `accent/primary` with `text/on-accent`; default = white with a `border/control` outline |
 | BooFlower (new) | `BooFlower.tsx` | Boo's "jelly flower" drawing (Figma "Boo · Jelly flower", face G8): eight glossy petals, a soft core, round eyes with two glints, a smile and blush. Used by BooCharacter and the Logo mark. Its colours are the Figma Variables `boo/*` (light and dark) |
@@ -512,7 +512,7 @@ Chosen from two rough layouts in chat ("Records feed" vs "Papers shelf"); no Fig
 
 | Component | File | What it is |
 |---|---|---|
-| **Paper tile** *(new)* | `PaperTile.tsx` | One vet paper on the Papers shelf. A 4:3 window with the kept photo (cropped from its top, where the clinic's header is) or a 24 file icon on `surface/subtle`; radius 16, a 1px `border/card` edge inside. Under it the title (Body S Strong, one line) and a grey line (Caption), e.g. "Rocky · May 6". A real button; the whole tile is the tap area. Props: `title` · `meta` · `picture` · `onOpen`. |
+| **Paper tile** *(new)* | `PaperTile.tsx` | One vet paper on the Papers shelf. A 4:3 window with the kept photo (cropped from its top, where the clinic's header is), or with no picture (a PDF, or a paper from before originals were kept) a small drawn sheet of paper on `surface/subtle` (Nov 30): `surface/card`, radius 8, the soft card shadow, a 40 category chip with the kind's icon (`paperIcon(title)` in `lib/papers.ts`: syringe, bag, stethoscope, pulse, pill, file) and three short `border/card` lines (a PDF shows a tiny "PDF" in place of the last one); radius 16, a 1px `border/card` edge inside. Under it the title (Body S Strong, one line) and a grey line (Caption), e.g. "Rocky · May 6". A real button; the whole tile is the tap area. Props: `title` · `meta` · `picture` · `icon` · `pdf` · `onOpen`. |
 
 **Tab bar**: Today · Papers · Pets. Papers uses `file-text`, and `file-text-fill` when selected: the sheet filled, its folded corner left as an outline, the three text lines cut out of the fill (drawn in code on Nov 30, 2026; not in Figma yet). The overdue dot moved to Today.
 
@@ -561,3 +561,10 @@ No new component.
 - **Task row**: the title alone on the first line; the second line is the meta, then " · " and the detail (dose, amount). Done: title crossed out and both lines in `text/tertiary`. Waiting: only the meta part is rose and medium; it says "{n} days late" (`taskMeta`).
 - **Today · Coming up**: a ticked row stays checked and crossed out for 1 s, then folds away in 300 ms (`.task-fold`, the row's height to 0 and its opacity to 0); "N done today" counts it then, and the number nudges (`.count-bump`). With Reduce Motion the row just goes, and nothing scales.
 - **Schedule** (Nov 30): To do keeps the day in time order with done rows in place (overdue still first); on today an **Overdue** section (the same Section card, the count on the right) lists open tasks from earlier days.
+
+## 44. Audit fixes (Nov 30, 2026)
+
+No new component.
+- **Pack card** also opens from the Pet folder: tap the pet's photo in the header (a button under the avatar, "{Name}’s pack card"; the add-photo badge stays its own button) → a Bottom sheet with the card (animated), **Share card** and **Done**. Subtitle and stats come from `packCardFacts(pet, pets, weight)` in `lib/packCard.ts` (Add your pet passes the weight just entered, the folder the latest weight record).
+- **QuickAdd** `plain`: compact chips (Chip `tone="compact"`, 36 pills in 44 tap areas), used in the Boo card on Today and in the Pet folder under the Attention card, above Health. Without `plain` the chips are filled (Today with Boo's hint in place of the Boo card).
+- **Icon chips** in dark lose the ring and **Paper tile** draws a sheet for a paper with no picture (see their rows above).
