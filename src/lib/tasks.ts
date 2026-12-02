@@ -29,7 +29,7 @@ export function taskState(task: Task): TaskState {
   return task.date < t ? 'waiting' : 'default'
 }
 
-/** "Rocky · 8 AM", "Rocky · Thu, Nov 19 · 8 AM". An overdue task says how late, in rose: "Milo · 5 days late", or
+/** "Rocky · 8 AM", "Rocky · Thu, Nov 19 · 8 AM", "Rocky · Dec 15 · Every month". An overdue task says how late, in rose: "Milo · 5 days late", or
  *  with `weekday` (Schedule, on its own day) "Cleo · 12 PM · 2 days late". */
 export function taskMeta(task: Task, petName: string | undefined, { showDate = false, weekday = false } = {}): string {
   if (task.skippedAt) return [petName, 'Skipped'].filter(Boolean).join(' · ')
@@ -42,7 +42,8 @@ export function taskMeta(task: Task, petName: string | undefined, { showDate = f
     const late = `${days} day${days === 1 ? '' : 's'} late`
     when = weekday && task.time ? `${formatTime(task.time)} · ${late}` : late
   }
-  return [petName, when].filter(Boolean).join(' · ')
+  // A repeating task says so: "Rocky · Dec 15 · Every month"
+  return [petName, when, repeatLabel(task.repeat)].filter(Boolean).join(' · ')
 }
 
 /** The pill on Next up: "Overdue · 3 days", "Waiting · 8 AM", "12:00 PM", "Tomorrow", "Nov 20". */
