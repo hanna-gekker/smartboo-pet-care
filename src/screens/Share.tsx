@@ -171,7 +171,7 @@ export function Share() {
               >
                 {/* Figma 16: laid out like a Task row — the 24 circle 18 from the edge, a 40 photo, 12 between */}
                 <span className="mx-2">
-                  <Checkbox checked={chosen.includes(p.id)} />
+                  <Checkbox shape="square" checked={chosen.includes(p.id)} />
                 </span>
                 <PetAvatar pet={p} size="sm" />
                 <span className="flex min-w-0 flex-1 flex-col gap-2">

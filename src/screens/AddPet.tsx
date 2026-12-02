@@ -307,7 +307,7 @@ export function AddPet() {
               <div className="flex flex-col gap-8">
                 <TextField label="Date of birth" type="date" max={today()} value={noDate ? '' : birthDate} disabled={noDate} onChange={(e) => setBirthDate(e.target.value)} />
                 <label className="-ml-12 flex items-center gap-4 text-body text-text-primary">
-                  <Checkbox checked={noDate} label="I don't know the exact date" onChange={setNoDate} />
+                  <Checkbox shape="square" checked={noDate} label="I don't know the exact date" onChange={setNoDate} />
                   <span aria-hidden="true">I don't know the exact date</span>
                 </label>
                 <p className="text-caption text-text-secondary">If unsure, Boo asks for an approximate age instead.</p>

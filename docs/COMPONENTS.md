@@ -603,3 +603,12 @@ Figma: page "✏️ Drafts" → section "Pets · pet cards FINAL · 2026-12-01" 
 No new component.
 - **Pet folder** gets a **Coming up** section (Section title + "See schedule") between Health and History: a list Card of Task rows with everything still to do for this pet — reminders, vaccines, meds — overdue first, then by date, the first five. Daily chores stay in Schedule. A tap on the circle ticks it off; a tap on the row opens the task.
 - **Task row** meta says when a task repeats: "Dec 15 · Every month", "6 days late · Every month" (`taskMeta`), everywhere a task row shows.
+
+## 48. Checkbox, square, and the Radio mark (Dec 1, 2026)
+
+A tick, a pick of several and a pick of one now look different:
+
+| Component | File | What changes |
+|---|---|---|
+| **Checkbox** | `Checkbox.tsx` | New prop `shape`: `circle` (default) ticks off a task — done / not done (Task row on Today, Schedule, the pet folder), as in Apple Reminders. `square` (24, radius 8, the same fills and check; the 44 tap area and its focus outline are radius 16) is a choice where **several** can be picked: Share · Pick pets, Boo's routine finds, "I don't know the exact date" in Add your pet |
+| **Radio mark** *(new)* | `Checkbox.tsx` (`RadioMark`) | One choice of **several**: an empty 24 circle (`surface/card`, 1.5px `border/control`), or a solid `accent/primary` circle with an 8 dot in `text/on-accent` when chosen. Only the picture: the row is the radio. Used by List row `selected` (Share · Who is it for?) |

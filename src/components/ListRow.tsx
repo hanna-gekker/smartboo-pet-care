@@ -8,7 +8,7 @@
 
 import type { ReactNode } from 'react'
 import type { Pet, PetColor } from '../data/types'
-import { Checkbox } from './Checkbox'
+import { RadioMark } from './Checkbox'
 import { Icon, type IconName } from './Icon'
 import { PetAvatar } from './PetAvatar'
 import type { ShowState } from './showState'
@@ -40,8 +40,8 @@ type ListRowProps = {
   trailing?: 'chevron' | { label: string; icon?: IconName; href?: string }
   href?: string
   onClick?: () => void
-  /** A choice in a list (Share → Who is it for?): the row is a radio, tinted accent/primary-subtle with a checked
-   *  circle when chosen, an empty circle when not. */
+  /** A choice in a list (Share → Who is it for?): the row is a radio, tinted accent/primary-subtle with a Radio mark
+   *  (a circle with a white dot) when chosen, an empty circle when not. */
   selected?: boolean
   'data-state'?: ShowState
 }
@@ -98,7 +98,7 @@ export function ListRow({ title, subtitle, label, value, note, icon, iconTone = 
           {valueEl}
         </>
       )}
-      {selected !== undefined && <Checkbox checked={selected} />}
+      {selected !== undefined && <RadioMark checked={selected} />}
       {trailing === 'chevron' && <Icon name="chevron-right" size={20} className="shrink-0 text-text-secondary" />}
       {pill && !split && pillBody}
     </>
