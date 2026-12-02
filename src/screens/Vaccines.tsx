@@ -81,7 +81,7 @@ export function Vaccines() {
           {pet.vet && <Button onClick={() => {
                 window.location.href = `tel:${pet.vet!.phone}`
               }}>Book vet</Button>}
-          <Button variant="secondary" icon="share" onClick={() => navigate(`/share?pet=${pet.id}`)}>
+          <Button variant="secondary" icon="share" onClick={() => navigate(`/share?pet=${pet.id}&set=boarding`)}>
             Share
           </Button>
         </div>
