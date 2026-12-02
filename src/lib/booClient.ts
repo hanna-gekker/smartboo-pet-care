@@ -9,7 +9,7 @@ import type { Phrase, PhraseContext } from '../../server/boo/phrase.ts'
 import type { Routine } from '../../server/boo/routine.ts'
 import { useApp } from '../data/useApp'
 import type { Pet, Species } from '../data/types'
-import { howOften, RED_FLAGS, routineFake, understandFake, vaccineAnswer, type BooResult, type PaperPet, type ParsedPaper } from './boo'
+import { RED_FLAGS, routineFake, understandFake, vaccineAnswer, type BooResult, type PaperPet, type ParsedPaper } from './boo'
 import { BooPaperError } from './booErrors'
 import { currentVaccines } from './vaccines'
 import { addDays, addMonths, formatDay, relative, today } from './dates'
@@ -164,10 +164,19 @@ function toResult(p: Phrase, text: string, ctx: Ctx): BooResult {
     case 'symptom':
       return { kind: 'symptom', petId: pet!.id, title: p.symptom?.title ?? text.replace(/\.$/, ''), question: p.symptom?.question ?? `Just once? Is ${pet!.name} eating normally?` }
     case 'meds': {
-      // A course needs how often and how long; if the phrase doesn't say, Boo doesn't guess
-      if (!p.meds?.perDay || !p.meds.days) return { kind: 'unclear', text }
+      // A course needs how often and how long; what the phrase doesn't say, Boo asks in the review card (never guesses)
+      if (!p.meds?.name) return { kind: 'unclear', text }
       const { name, dose, perDay, days } = p.meds
-      return { kind: 'meds', petId: pet?.id ?? p.petIds[0], name, dose: dose ?? howOften(perDay), days, perDay, ...(p.petIds.length > 1 && { petIds: p.petIds }) }
+      return {
+        kind: 'meds',
+        petId: pet?.id ?? p.petIds[0],
+        // "ear drops" → "Ear drops", as a title
+        name: name[0].toUpperCase() + name.slice(1),
+        dose: dose ?? '',
+        ...(perDay && perDay > 0 && { perDay }),
+        ...(days && days > 0 && { days }),
+        ...(p.petIds.length > 1 && { petIds: p.petIds }),
+      }
     }
     case 'reminder': {
       if (!p.reminder?.title) return { kind: 'unclear', text }

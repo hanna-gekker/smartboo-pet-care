@@ -69,7 +69,18 @@ export type BooResult =
   | { kind: 'weight'; petId: string; value: number; unit: WeightUnit; text: string }
   | { kind: 'record'; petId: string; type: PetRecord['type']; title: string; text: string }
   | { kind: 'symptom'; petId: string; title: string; question: string }
-  | { kind: 'meds'; petId: string; name: string; dose: string; days: number; perDay: number; /** Both (8b): the same course for each. */ petIds?: string[] }
+  | {
+      kind: 'meds'
+      petId: string
+      name: string
+      /** The dose as said ("2 drops"); empty when only how often was said. */
+      dose: string
+      /** Not said: Boo asks in the review card ("For how long?", "How many times a day?"). */
+      days?: number
+      perDay?: number
+      /** Both (8b): the same course for each. */
+      petIds?: string[]
+    }
   /** "Remind me to book grooming on Friday at 3": a review card; the day stays empty if none was said. */
   | { kind: 'reminder'; petId: string; title: string; date?: string; time?: string; repeat?: Repeat }
   | {
