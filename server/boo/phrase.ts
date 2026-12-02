@@ -51,7 +51,7 @@ Work out what it is and which pet it is about. Fill only the field for that kind
 Kinds:
 - new-pet: the owner introduces a pet that is not in the pet list ("Rocky, my beagle, he's 7"). Name, species, breed and age only as said.
 - weight: a weight was measured. Keep the number and unit as said ("25 pounds" → 25 lb).
-- meds: a course of medicine starts ("ear drops twice a day for 10 days"): name, dose as said, times per day, number of days.
+- meds: the pet takes, starts or needs a medicine ("ear drops twice a day for 10 days", "Rocky needs ear drops every day", "Milo needs ear drops"): name, dose as said, times per day, number of days. Use meds even when how often or how long is not said: leave those null (the app asks the owner). Never guess them.
 - reminder: the owner asks to be reminded of something to do for a pet, or says a plan with a day ("remind me to book Rocky's grooming on Friday at 3", "Cleo's vet visit is on Dec 12"). Title: what to do, short. Work out the day from Today ("Friday" is the next Friday, "tomorrow" is the day after Today); if no day is said, date is null. Never invent a time. repeat only when the owner says how often ("every day", "weekly", "every month", "once a year"); otherwise "none".
 - symptom: something about the pet's health (threw up, limping, not eating, scratching). Title in the owner's words; question is ONE short, kind follow-up in Boo's voice, e.g. "Just once? Is Rocky eating normally?" Never a diagnosis or advice.
 - record: an everyday event or note (fed, walked, groomed, a bath, "loves the new toy"). Short title in the owner's words.

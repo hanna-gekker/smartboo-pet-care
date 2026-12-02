@@ -883,7 +883,17 @@ function PaperReview({ paper, onConfirm }: { paper: ParsedPaper; onConfirm: (sav
 }
 
 /** Times of day for a course of meds. */
-const courseTimes = (perDay: number) => (perDay === 1 ? ['08:00'] : perDay === 2 ? ['08:00', '20:00'] : ['08:00', '14:00', '20:00'])
+/** Dose times for N doses a day: 8 AM; 8 AM and 8 PM; 8, 2 and 8; more spread evenly from 8 AM to 10 PM (half hours). */
+const courseTimes = (perDay: number): string[] => {
+  if (perDay <= 1) return ['08:00']
+  if (perDay === 2) return ['08:00', '20:00']
+  if (perDay === 3) return ['08:00', '14:00', '20:00']
+  const step = (14 * 60) / (perDay - 1)
+  return Array.from({ length: perDay }, (_, i) => {
+    const m = 8 * 60 + Math.round((i * step) / 30) * 30
+    return `${String(Math.floor(m / 60)).padStart(2, '0')}:${String(m % 60).padStart(2, '0')}`
+  })
+}
 
 /** "½ tablet · twice a day · 10 days" — only what the paper says. */
 const medLine = (m: PaperMed) => [m.dose, m.perDay && howOften(m.perDay), m.days && `${m.days} day${m.days === 1 ? '' : 's'}`].filter(Boolean).join(' · ')
@@ -1018,47 +1028,7 @@ function ResultView({ result, phrase, onBack, onPick }: { result: BooResult; phr
 
   if (result.kind === 'meds') {
     const pets = (result.petIds ?? [result.petId]).map((id) => petById(app.pets, id)).filter(Boolean) as Pet[]
-    const until = addDays(today(), result.days - 1)
-    return (
-      <div className="flex flex-col gap-16 pt-8">
-        {said}
-        <ReviewShell
-          pets={pets}
-          kind="New course of meds"
-          title={result.name}
-          onConfirm={() => {
-            const before = useApp.getState()
-            const times = courseTimes(result.perDay)
-            for (const pet of pets) {
-              const medId = newId('med')
-              const tasks: Task[] = []
-              for (let i = 0; i < result.days; i++)
-                for (const time of times) {
-                  // Today's doses whose time has already passed are not planned (they would be late at once)
-                  if (i === 0 && time <= nowTime()) continue
-                  tasks.push({ id: newId('task'), petId: pet.id, kind: 'med', title: result.name, date: addDays(today(), i), time, medId })
-                }
-              app.addMed({ id: medId, petId: pet.id, name: result.name, dose: result.dose, start: today(), until }, tasks, {
-                id: newId('rec'),
-                medId,
-                petId: pet.id,
-                type: 'meds',
-                date: today(),
-                said: phrase || undefined,
-                title: `Started ${result.name}`,
-                detail: `${result.dose} for ${result.days} days`,
-              })
-            }
-            showToast(`${result.name} added to ${pets.map((p) => p.name).join(' & ')}’s schedule`, () => app.restore({ meds: before.meds, tasks: before.tasks, records: before.records }))
-            closeBoo()
-          }}
-        >
-          <p className="mt-8 text-body text-text-secondary">
-            {result.dose} · {result.days} days · until {formatDay(until)}
-          </p>
-        </ReviewShell>
-      </div>
-    )
+    return <MedsReview key={result.name} pets={pets} result={result} phrase={phrase} said={said} />
   }
 
   return (
@@ -1085,6 +1055,117 @@ function PetTile({ pets, label, onClick }: { pets: Pet[]; label: string; onClick
       </span>
       <span className="text-body font-medium text-text-primary">{label}</span>
     </button>
+  )
+}
+
+/** Lengths of a course to pick from when the owner didn't say; "none" = no end date. */
+const COURSE_DAYS: (number | 'none')[] = [5, 7, 10, 14, 'none']
+const PER_DAY: { value: number; label: string }[] = [
+  { value: 1, label: 'Once' },
+  { value: 2, label: 'Twice' },
+  { value: 3, label: '3 times' },
+]
+
+/** A new course of meds (Figma 8b). What the phrase didn't say — how many times a day, for how long — Boo asks right
+ *  here with answers to tap ("Rocky needs ear drops every day" → "For how long?"); nothing is saved until both are
+ *  known. "No end date": the med has no end, and each dose is a reminder that comes back every day. */
+function MedsReview({ pets, result, phrase, said }: { pets: Pet[]; result: Extract<BooResult, { kind: 'meds' }>; phrase: string; said: ReactNode }) {
+  const app = useApp()
+  const { closeBoo, showToast } = useUi()
+  const [perDayPick, setPerDayPick] = useState<number | 'other' | undefined>(result.perDay)
+  const [perDayText, setPerDayText] = useState('')
+  const [daysPick, setDaysPick] = useState<number | 'none' | 'other' | undefined>(result.days)
+  const [daysText, setDaysText] = useState('')
+  // "Other": the owner's own number (up to 12 doses a day, up to a year)
+  const typed = (text: string, max: number) => {
+    const n = Number(text)
+    return Number.isInteger(n) && n >= 1 && n <= max ? n : undefined
+  }
+  const perDay = perDayPick === 'other' ? typed(perDayText, 12) : perDayPick
+  const days = daysPick === 'other' ? typed(daysText, 365) : daysPick
+  const until = typeof days === 'number' ? addDays(today(), days - 1) : undefined
+  const dose = result.dose || (perDay ? howOften(perDay) : '')
+  const line = [result.dose, perDay && howOften(perDay), typeof days === 'number' ? `${days} day${days === 1 ? '' : 's'} · until ${formatDay(until!)}` : days === 'none' && 'no end date']
+    .filter(Boolean)
+    .filter((x, i, all) => all.indexOf(x) === i)
+    .join(' · ')
+
+  const save = () => {
+    if (!perDay || !days) return
+    const before = useApp.getState()
+    const times = courseTimes(perDay)
+    for (const pet of pets) {
+      const medId = newId('med')
+      const tasks: Task[] = []
+      if (days === 'none') {
+        // One reminder per dose that comes back every day; a missed day stays overdue until it is ticked
+        for (const time of times) tasks.push({ id: newId('task'), petId: pet.id, kind: 'reminder', title: result.name, date: time > nowTime() ? today() : addDays(today(), 1), time, medId, remind: true, repeat: 'day' })
+      } else {
+        for (let i = 0; i < days; i++)
+          for (const time of times) {
+            // Today's doses whose time has already passed are not planned (they would be late at once)
+            if (i === 0 && time <= nowTime()) continue
+            tasks.push({ id: newId('task'), petId: pet.id, kind: 'med', title: result.name, date: addDays(today(), i), time, medId })
+          }
+      }
+      app.addMed({ id: medId, petId: pet.id, name: result.name, dose, start: today(), ...(until && { until }) }, tasks, {
+        id: newId('rec'),
+        medId,
+        petId: pet.id,
+        type: 'meds',
+        date: today(),
+        said: phrase || undefined,
+        title: `Started ${result.name}`,
+        detail: days === 'none' ? `${dose} · no end date` : `${dose} for ${days} day${days === 1 ? '' : 's'}`,
+      })
+    }
+    showToast(`${result.name} added to ${pets.map((p) => p.name).join(' & ')}’s schedule`, () => app.restore({ meds: before.meds, tasks: before.tasks, records: before.records }))
+    closeBoo()
+  }
+
+  return (
+    <div className="flex flex-col gap-16 pt-8">
+      {said}
+      <ReviewShell pets={pets} kind="New course of meds" title={result.name} confirmDisabled={!perDay || !days} onConfirm={save}>
+        {line && <p className="mt-8 text-body text-text-secondary">{line}</p>}
+        {!result.perDay && (
+          <div className="mt-12">
+            <p className="text-body">How many times a day?</p>
+            <div role="radiogroup" aria-label="How many times a day?" className="mt-8 flex flex-wrap gap-8">
+              {PER_DAY.map((o) => (
+                <Chip key={o.value} role="radio" active={perDayPick === o.value} onClick={() => setPerDayPick(o.value)}>
+                  {o.label}
+                </Chip>
+              ))}
+              <Chip role="radio" active={perDayPick === 'other'} onClick={() => setPerDayPick('other')}>
+                Other
+              </Chip>
+            </div>
+            {perDayPick === 'other' && (
+              <TextField label="Times a day" type="number" inputMode="numeric" min={1} max={12} value={perDayText} onChange={(e) => setPerDayText(e.target.value)} className="mt-8" autoFocus />
+            )}
+          </div>
+        )}
+        {!result.days && (
+          <div className="mt-12">
+            <p className="text-body">For how long?</p>
+            <div role="radiogroup" aria-label="For how long?" className="mt-8 flex flex-wrap gap-8">
+              {COURSE_DAYS.map((d) => (
+                <Chip key={d} role="radio" active={daysPick === d} onClick={() => setDaysPick(d)}>
+                  {d === 'none' ? 'No end date' : `${d} days`}
+                </Chip>
+              ))}
+              <Chip role="radio" active={daysPick === 'other'} onClick={() => setDaysPick('other')}>
+                Other
+              </Chip>
+            </div>
+            {daysPick === 'other' && (
+              <TextField label="Number of days" type="number" inputMode="numeric" min={1} max={365} value={daysText} onChange={(e) => setDaysText(e.target.value)} className="mt-8" autoFocus />
+            )}
+          </div>
+        )}
+      </ReviewShell>
+    </div>
   )
 }
 
