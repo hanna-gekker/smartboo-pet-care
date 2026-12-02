@@ -597,3 +597,9 @@ Figma: page "✏️ Drafts" → section "Pets · pet cards FINAL · 2026-12-01" 
 **A sticker cut at the photo's edge** (the pet ran out of the frame, e.g. a fish whose nose is outside the photo): the cut-out then has a hard straight side. `lib/photo.ts` finds it by looking at the sticker's own pixels (a long run of solid pixels along its left, right or top edge), so it works for stickers saved before this change too.
 - In the photo step (Add pet, Edit pet, Boo), such a photo starts on **Photo** in the Sticker / Photo choice; the owner can still pick Sticker.
 - If the owner picks Sticker anyway, that side fades out over its last 12 px (`mask-image`). The bottom is never faded: the card hides it.
+
+## 47. Coming up in the pet folder (Dec 1, 2026)
+
+No new component.
+- **Pet folder** gets a **Coming up** section (Section title + "See schedule") between Health and History: a list Card of Task rows with everything still to do for this pet — reminders, vaccines, meds — overdue first, then by date, the first five. Daily chores stay in Schedule. A tap on the circle ticks it off; a tap on the row opens the task.
+- **Task row** meta says when a task repeats: "Dec 15 · Every month", "6 days late · Every month" (`taskMeta`), everywhere a task row shows.

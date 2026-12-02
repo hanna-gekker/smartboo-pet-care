@@ -22,6 +22,9 @@ import { petColor } from '../lib/petColors'
 import { currentVaccines, vaccineSummary } from '../lib/vaccines'
 import { recordIcon } from '../lib/records'
 import { RecordDetail } from './RecordDetail'
+import { TaskDetail } from './TaskDetail'
+import { TaskRow } from '../components/TaskRow'
+import { isOpen, rowDetail, taskMeta, taskState } from '../lib/tasks'
 import { getsVaccines, speciesLabel } from '../lib/species'
 
 // `expense` shows everything with an amount: invoices Boo read and expenses added by hand
@@ -45,6 +48,7 @@ export function PetFolder() {
   const [query, setQuery] = useState('')
   const [searching, setSearching] = useState(false)
   const [openRecord, setOpenRecord] = useState<string | null>(null)
+  const [openTask, setOpenTask] = useState<string | null>(null)
   const [packOpen, setPackOpen] = useState(false)
   const [sharing, setSharing] = useState(false)
   const openBoo = useUi((s) => s.openBoo)
@@ -69,6 +73,11 @@ export function PetFolder() {
   const spent = spentInYear(records, pet.id, t.slice(0, 4))
   const claim = tasks.filter((x) => x.petId === pet.id && x.kind === 'insurance' && !x.doneAt && !x.skippedAt).sort((a, b) => a.date.localeCompare(b.date))[0]
   // Mark done on the Attention card: the overdue vaccine tasks (as Done on Today)
+  // Coming up (Dec 1): this pet's open tasks — reminders, vaccines, meds — overdue first, then by date. Daily chores
+  // (feeding) stay in Schedule. A repeating task shows once, on its next date, with "Every month" in its line.
+  const comingUp = tasks
+    .filter((x) => x.petId === pet.id && x.kind !== 'chore' && isOpen(x, t))
+    .sort((a, b) => (a.date + (a.time ?? '99')).localeCompare(b.date + (b.time ?? '99')))
   const overdueVaxTasks = tasks.filter((x) => x.petId === pet.id && x.kind === 'vaccine' && !x.doneAt && !x.skippedAt && x.date < t)
   const callVet = pet.vet
     ? () => {
@@ -232,6 +241,27 @@ export function PetFolder() {
         </Card>
       )}
 
+      {/* Coming up: everything still to do for this pet (the first five; See schedule for the rest) */}
+      {comingUp.length > 0 && (
+        <>
+          <SectionTitle action={<TextLink onClick={() => navigate('/schedule')}>See schedule</TextLink>}>Coming up</SectionTitle>
+          <Card variant="list" className="overflow-hidden">
+            {comingUp.slice(0, 5).map((x) => (
+              <TaskRow
+                key={x.id}
+                title={x.title}
+                detail={rowDetail(x)}
+                meta={taskMeta(x, undefined, { showDate: x.date !== t })}
+                state={taskState(x)}
+                pet={pet}
+                onToggle={() => toggleTask(x.id)}
+                onOpen={() => setOpenTask(x.id)}
+              />
+            ))}
+          </Card>
+        </>
+      )}
+
       {/* History */}
       <div ref={historyRef} className="scroll-mt-16">
         <SectionTitle action={allRecords.length > 0 && <TextLink onClick={() => setSearching((v) => !v)}>Search</TextLink>}>History</SectionTitle>
@@ -287,6 +317,7 @@ export function PetFolder() {
 
       <RecordDetail recordId={openRecord} onClose={() => setOpenRecord(null)} />
 
+      <TaskDetail taskId={openTask} onClose={() => setOpenTask(null)} />
       <BottomSheet open={packOpen} onClose={() => setPackOpen(false)} label={`${pet.name}’s pack card`}>
         <div className="flex flex-col gap-24 pt-8 pb-24">
           <PackCard pet={pet} subtitle={pack.subtitle} stats={pack.stats} animated />
