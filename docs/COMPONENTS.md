@@ -612,3 +612,19 @@ A tick, a pick of several and a pick of one now look different:
 |---|---|---|
 | **Checkbox** | `Checkbox.tsx` | New prop `shape`: `circle` (default) ticks off a task — done / not done (Task row on Today, Schedule, the pet folder), as in Apple Reminders. `square` (24, radius 8, the same fills and check; the 44 tap area and its focus outline are radius 16) is a choice where **several** can be picked: Share · Pick pets, Boo's routine finds, "I don't know the exact date" in Add your pet |
 | **Radio mark** *(new)* | `Checkbox.tsx` (`RadioMark`) | One choice of **several**: an empty 24 circle (`surface/card`, 1.5px `border/control`), or a solid `accent/primary` circle with an 8 dot in `text/on-accent` when chosen. Only the picture: the row is the radio. Used by List row `selected` (Share · Who is it for?) |
+
+## 49. Pet folder regrouped; Share with (Dec 1, 2026)
+
+The pet folder's one long Health list mixed health facts, care, people, money and an action, and "Share records" hid five different records behind one button. Facts and actions are now apart, in short groups, in order of urgency.
+
+| Component | File | Props | Notes |
+|---|---|---|---|
+| **Action tile** *(new)* | `ActionTile.tsx` | `icon` · `label` · `onClick` · `data-state` | One thing to do, named by its purpose: a 104-wide tile (`surface/card`, 1px `border/card`, radius 16, padding 12 × 8) with a 20 icon in a 40 soft circle (`accent/primary-subtle`, `accent/on-subtle`: an action icon stays neutral) over the label (SB/Caption medium). Pressed = `surface/subtle`; focus outline on the tile. Used in a swipeable row |
+
+**Pet folder**, top to bottom: header (photo, name, facts) → Attention card → add-by-hand chips → **Share with** → **Coming up** → **Health** → **Care** → **Vet and insurance** → **History**.
+- **Share with** replaces the "Share records" button: a swipeable row of Action tiles, one per record — Boarding, Pet sitter, New vet, Insurance, Emergency (`short` in `SETS`). A tile opens Share for this pet with that record picked (`/share?pet=…&set=…`): "Who is it for?" and "Which pets?" are skipped, and Back from the first screen returns to the pet's folder. Pet sitter lands on the care sheet itself, with "When are you away?" as a card on top of it (From and To side by side, pre-filled with tomorrow and five days; the sheet follows them; there is no separate dates step any more). Insurance lands on "Which visit?".
+- **Health** keeps the health facts only: Vaccines, Meds now, Weight, Allergies.
+- **Care** (new group): Care notes and **Daily routine** ("3 things a day", or Add), which opens the routine screen; both feed the Pet sitter care sheet.
+- **Vet and insurance** (new group): Vet (Call), Insurance, Spent this year. With a claim to file, Insurance opens the claim pack; otherwise Edit.
+- **Vaccines · Share** opens the Boarding & groomer record for this pet.
+- Papers still opens the general Share ("Who is it for?").

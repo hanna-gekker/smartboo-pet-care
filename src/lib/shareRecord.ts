@@ -12,12 +12,12 @@ import { currentVaccines, byDue, isOverdue, shortName } from './vaccines'
 export type SetKey = 'boarding' | 'sitter' | 'vet' | 'emergency' | 'claim'
 
 /** Figma 15 "Who is it for?" */
-export const SETS: { key: SetKey; icon: 'home' | 'paw' | 'stethoscope' | 'shield-alert' | 'file-text'; title: string; what: string; record: string }[] = [
-  { key: 'boarding', icon: 'home', title: 'Boarding & groomer', what: 'Vaccines, vet, your contacts', record: 'Boarding & groomer record' },
-  { key: 'sitter', icon: 'paw', title: 'Pet sitter', what: 'A care sheet to tick off: routine, meds, vet, your contacts', record: 'Care sheet' },
-  { key: 'vet', icon: 'stethoscope', title: 'New vet', what: 'Everything: history, meds, vaccines, documents', record: 'New vet record' },
-  { key: 'claim', icon: 'file-text', title: 'Insurance claim', what: 'Invoice, visit records, policy', record: 'Insurance claim' },
-  { key: 'emergency', icon: 'shield-alert', title: 'Emergency', what: 'Meds now, allergies, last 2 weeks of symptoms, vet, weight', record: 'Emergency record' },
+export const SETS: { key: SetKey; icon: 'home' | 'paw' | 'stethoscope' | 'shield-alert' | 'file-text'; title: string; /** On an Action tile (Pet folder · Share with). */ short: string; what: string; record: string }[] = [
+  { key: 'boarding', icon: 'home', title: 'Boarding & groomer', short: 'Boarding', what: 'Vaccines, vet, your contacts', record: 'Boarding & groomer record' },
+  { key: 'sitter', icon: 'paw', title: 'Pet sitter', short: 'Pet sitter', what: 'A care sheet to tick off: routine, meds, vet, your contacts', record: 'Care sheet' },
+  { key: 'vet', icon: 'stethoscope', title: 'New vet', short: 'New vet', what: 'Everything: history, meds, vaccines, documents', record: 'New vet record' },
+  { key: 'claim', icon: 'file-text', title: 'Insurance claim', short: 'Insurance', what: 'Invoice, visit records, policy', record: 'Insurance claim' },
+  { key: 'emergency', icon: 'shield-alert', title: 'Emergency', short: 'Emergency', what: 'Meds now, allergies, last 2 weeks of symptoms, vet, weight', record: 'Emergency record' },
 ]
 
 export type RecordLine = { text: string; warn?: boolean }

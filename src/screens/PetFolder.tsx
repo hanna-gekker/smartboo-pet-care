@@ -21,6 +21,8 @@ import { packCardFacts, sharePackCard } from '../lib/packCard'
 import { petColor } from '../lib/petColors'
 import { currentVaccines, vaccineSummary } from '../lib/vaccines'
 import { recordIcon } from '../lib/records'
+import { SETS } from '../lib/shareRecord'
+import { ActionTile } from '../components/ActionTile'
 import { RecordDetail } from './RecordDetail'
 import { TaskDetail } from './TaskDetail'
 import { TaskRow } from '../components/TaskRow'
@@ -78,6 +80,7 @@ export function PetFolder() {
   const comingUp = tasks
     .filter((x) => x.petId === pet.id && x.kind !== 'chore' && isOpen(x, t))
     .sort((a, b) => (a.date + (a.time ?? '99')).localeCompare(b.date + (b.time ?? '99')))
+  const routineCount = pet.routine?.length ?? 0
   const overdueVaxTasks = tasks.filter((x) => x.petId === pet.id && x.kind === 'vaccine' && !x.doneAt && !x.skippedAt && x.date < t)
   const callVet = pet.vet
     ? () => {
@@ -113,7 +116,7 @@ export function PetFolder() {
   return (
     // Edit sits in the nav bar, so it is at hand without scrolling to Profile at the bottom
     <StackScreen title="" right={<TextLink onClick={() => navigate(`/pets/${pet.id}/edit`)}>Edit</TextLink>}>
-      {/* Header: the photo in its flower, the name, a line of facts and Share records */}
+      {/* Header: the photo, the name and a line of facts */}
       <div className="mt-16 flex flex-col items-center text-center">
         {/* The photo opens the pet's Pack card. The button sits under the avatar, so the add-photo badge on top of
             it stays its own button (a button can't hold another one) */}
@@ -132,9 +135,6 @@ export function PetFolder() {
         <p className="mt-8 text-body-s text-text-secondary">
           {[speciesLabel(pet.species), pet.breed, ageLong(pet.birthDate), lastWeight && weightText(lastWeight.value!)].filter(Boolean).join(' · ')}
         </p>
-        <Button variant="secondary" icon="share" onClick={() => navigate(`/share?pet=${pet.id}`)} className="mt-24">
-          Share records
-        </Button>
       </div>
 
       {/* Shown while the overdue vaccine tasks are open; Mark done closes them and files each vaccine as given today
@@ -163,7 +163,37 @@ export function PetFolder() {
         <QuickAdd plain onAdd={(what) => openBoo('hand', '', { what, petId: pet.id })} />
       </div>
 
-      {/* Health: one list of key facts (Figma 12) */}
+      {/* Share with: every record the owner may be asked for, named by who it is for and one tap away for this pet
+          (it was one "Share records" button with a menu behind it) */}
+      <SectionTitle>Share with</SectionTitle>
+      <div role="group" aria-label="Share with" className="swipe-row -mx-16 -my-4 flex gap-8 px-16 py-4">
+        {SETS.map((x) => (
+          <ActionTile key={x.key} icon={x.icon} label={x.short} onClick={() => navigate(`/share?pet=${pet.id}&set=${x.key}`)} />
+        ))}
+      </div>
+
+      {/* Coming up: everything still to do for this pet (the first five; See schedule for the rest) */}
+      {comingUp.length > 0 && (
+        <>
+          <SectionTitle action={<TextLink onClick={() => navigate('/schedule')}>See schedule</TextLink>}>Coming up</SectionTitle>
+          <Card variant="list" className="overflow-hidden">
+            {comingUp.slice(0, 5).map((x) => (
+              <TaskRow
+                key={x.id}
+                title={x.title}
+                detail={rowDetail(x)}
+                meta={taskMeta(x, undefined, { showDate: x.date !== t })}
+                state={taskState(x)}
+                pet={pet}
+                onToggle={() => toggleTask(x.id)}
+                onOpen={() => setOpenTask(x.id)}
+              />
+            ))}
+          </Card>
+        </>
+      )}
+
+      {/* Health: only the health facts (vaccines, meds, weight, allergies) */}
       <SectionTitle>Health</SectionTitle>
       {isNew && getsVaccines(pet.species) ? (
         <BooHint
@@ -213,51 +243,47 @@ export function PetFolder() {
             trailing="chevron"
             onClick={() => navigate(`/pets/${pet.id}/edit`)}
           />
-          {/* What someone looking after the pet needs to know (it goes into the Pet sitter record): the first line,
-              or Add; the text is written in Edit */}
-          <ListRow
-            icon="paw"
-            label="Care notes"
-            title={pet.careNotes ? pet.careNotes.split('\n')[0] : <span className="text-accent-primary">Add</span>}
-            trailing="chevron"
-            onClick={() => navigate(`/pets/${pet.id}/edit`)}
-          />
-          {spent > 0 && (
-            <ListRow icon="bag" label="Spent this year" title={formatUsd(spent)} trailing="chevron" onClick={() => showHistory('expense')} />
-          )}
-          {pet.vet && (
-            <ListRow icon="stethoscope" label="Vet" title={pet.vet.name} subtitle={pet.vet.clinic} trailing={{ label: 'Call', icon: 'phone' }} href={`tel:${pet.vet.phone}`} />
-          )}
-          {pet.insurance && (
-            <ListRow
-              icon="file-text"
-              label="Insurance"
-              title={pet.insurance.split(' · ')[0]}
-              subtitle={claim ? `${claim.title} · file by ${formatDay(claim.date)}` : undefined}
-              trailing="chevron"
-              onClick={() => navigate(`/pets/${pet.id}/edit`)}
-            />
-          )}
         </Card>
       )}
 
-      {/* Coming up: everything still to do for this pet (the first five; See schedule for the rest) */}
-      {comingUp.length > 0 && (
+      {/* Care: what someone looking after the pet needs (both go into the Pet sitter care sheet) */}
+      <SectionTitle>Care</SectionTitle>
+      <Card variant="list" className="overflow-hidden">
+        <ListRow
+          icon="paw"
+          label="Care notes"
+          title={pet.careNotes ? pet.careNotes.split('\n')[0] : <span className="text-accent-primary">Add</span>}
+          trailing="chevron"
+          onClick={() => navigate(`/pets/${pet.id}/edit`)}
+        />
+        <ListRow
+          icon="calendar"
+          label="Daily routine"
+          title={routineCount ? `${routineCount} ${routineCount === 1 ? 'thing' : 'things'} a day` : <span className="text-accent-primary">Add</span>}
+          trailing="chevron"
+          onClick={() => navigate(`/pets/${pet.id}/routine`)}
+        />
+      </Card>
+
+      {/* Vet and insurance: who to call and what it costs. With a claim to file, Insurance opens the claim pack */}
+      {(pet.vet || pet.insurance || spent > 0) && (
         <>
-          <SectionTitle action={<TextLink onClick={() => navigate('/schedule')}>See schedule</TextLink>}>Coming up</SectionTitle>
+          <SectionTitle>Vet and insurance</SectionTitle>
           <Card variant="list" className="overflow-hidden">
-            {comingUp.slice(0, 5).map((x) => (
-              <TaskRow
-                key={x.id}
-                title={x.title}
-                detail={rowDetail(x)}
-                meta={taskMeta(x, undefined, { showDate: x.date !== t })}
-                state={taskState(x)}
-                pet={pet}
-                onToggle={() => toggleTask(x.id)}
-                onOpen={() => setOpenTask(x.id)}
+            {pet.vet && (
+              <ListRow icon="stethoscope" label="Vet" title={pet.vet.name} subtitle={pet.vet.clinic} trailing={{ label: 'Call', icon: 'phone' }} href={`tel:${pet.vet.phone}`} />
+            )}
+            {pet.insurance && (
+              <ListRow
+                icon="file-text"
+                label="Insurance"
+                title={pet.insurance.split(' · ')[0]}
+                subtitle={claim ? `${claim.title} · file by ${formatDay(claim.date)}` : undefined}
+                trailing="chevron"
+                onClick={() => navigate(claim ? `/share?pet=${pet.id}&set=claim` : `/pets/${pet.id}/edit`)}
               />
-            ))}
+            )}
+            {spent > 0 && <ListRow icon="bag" label="Spent this year" title={formatUsd(spent)} trailing="chevron" onClick={() => showHistory('expense')} />}
           </Card>
         </>
       )}

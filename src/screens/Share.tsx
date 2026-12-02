@@ -30,11 +30,17 @@ export function Share() {
   const showToast = useUi((s) => s.showToast)
   // Back from Edit (adding care notes): the same record and step are still here
   const kept = useLocation().state as { set?: SetKey; step?: 1 | 2 | 3; chosen?: string[]; stay?: { from: string; to: string } } | null
-  const [step, setStep] = useState<1 | 2 | 3>(kept?.step ?? 1)
-  const [set, setSet] = useState<SetKey>(kept?.set ?? 'boarding')
   // Opened from a pet's folder: that pet is already picked, so "Which pets?" is skipped (Back from the preview
   // still opens it, to add another pet)
   const fromPet = params.get('pet')
+  // Opened for one purpose (a Share with tile in a pet's folder, Share on Vaccines → Boarding): "Who is it for?"
+  // is skipped too
+  const asked = SETS.find((x) => x.key === params.get('set'))?.key
+  // The step this visit to Share started on: Back from it leaves Share (to the pet's folder), it doesn't walk
+  // through the steps that were skipped
+  const entry: 1 | 2 | 3 = asked ? (fromPet ? 3 : 2) : 1
+  const [step, setStep] = useState<1 | 2 | 3>(kept?.step ?? entry)
+  const [set, setSet] = useState<SetKey>(kept?.set ?? asked ?? 'boarding')
   const [chosen, setChosen] = useState<string[]>(kept?.chosen ?? (fromPet ? [fromPet] : []))
   const [making, setMaking] = useState(false)
 
@@ -61,14 +67,15 @@ export function Share() {
   const visit = visits.find((v) => v.id === visitId)
   const pickingVisit = step === 3 && set === 'claim' && !visit
 
-  // Pet sitter: one more step before the preview — the days you are away; the record is the care sheet
+  // Pet sitter: the record is the care sheet for the days you are away
   const [from, setFrom] = useState(() => kept?.stay?.from ?? addDays(today(), 1))
   const [to, setTo] = useState(() => kept?.stay?.to ?? addDays(today(), 5))
-  const [datesDone, setDatesDone] = useState(!!kept?.stay)
   const stayLength = daysBetween(from, to) + 1
   const datesError = !from || !to ? undefined : stayLength < 1 ? 'Pick a day on or after the first one' : stayLength > MAX_DAYS ? `Up to ${MAX_DAYS} days` : undefined
-  const pickingDates = step === 3 && set === 'sitter' && !datesDone
-  const sheet = step === 3 && set === 'sitter' && datesDone ? buildCareSheet(picked, from, to, app) : undefined
+  // The care sheet shows at once, with the dates on top of it (pre-filled: tomorrow, five days); it follows them
+  const onSheet = step === 3 && set === 'sitter'
+  const datesOk = !!from && !!to && !datesError
+  const sheet = onSheet && datesOk ? buildCareSheet(picked, from, to, app) : undefined
   const record = step === 3 && !pickingVisit && set !== 'sitter' ? buildRecord(set, picked, app, visit) : undefined
   const checklist = visit && claimChecklist(visit, app)
   const openBoo = useUi((s) => s.openBoo)
@@ -79,30 +86,34 @@ export function Share() {
 
   return (
     <StackScreen
-      title={step === 1 ? 'Share records' : step === 2 || pickingVisit || pickingDates ? setInfo.title : 'Preview'}
+      title={step === 1 ? 'Share records' : step === 2 || pickingVisit || onSheet ? setInfo.title : 'Preview'}
       withTabBar={false}
-      onBack={step > 1 ? () => (step === 3 && visit ? setVisitId(undefined) : step === 3 && set === 'sitter' && datesDone ? setDatesDone(false) : setStep((step - 1) as 1 | 2)) : undefined}
+      onBack={
+        step === 3 && visit
+          ? () => setVisitId(undefined)
+          : step > entry
+              ? () => setStep((step - 1) as 1 | 2)
+              : undefined
+      }
       footer={
         step === 1 ? (
           <Button full size="large" onClick={() => setStep(fromPet && picked.length ? 3 : 2)}>
-            {fromPet && picked.length ? (set === 'sitter' ? 'Next · pick dates' : `Make PDF · ${picked.length} ${picked.length === 1 ? 'pet' : 'pets'}`) : 'Next · pick pets'}
+            {fromPet && picked.length ? `Make PDF · ${picked.length} ${picked.length === 1 ? 'pet' : 'pets'}` : 'Next · pick pets'}
           </Button>
         ) : step === 2 ? (
           <Button full size="large" disabled={!picked.length} onClick={() => setStep(3)}>
-            {set === 'sitter' ? 'Next · pick dates' : picked.length ? `Make PDF · ${picked.length} ${picked.length === 1 ? 'pet' : 'pets'}` : 'Make PDF'}
+            {picked.length ? `Make PDF · ${picked.length} ${picked.length === 1 ? 'pet' : 'pets'}` : 'Make PDF'}
           </Button>
-        ) : pickingDates ? (
-          <Button full size="large" disabled={!from || !to || !!datesError} onClick={() => setDatesDone(true)}>
-            Make care sheet
-          </Button>
-        ) : sheet ? (
+        ) : onSheet ? (
           <div className="flex flex-col gap-8">
             <Button
               full
               size="large"
               icon="share"
               loading={making}
+              disabled={!sheet}
               onClick={async () => {
+                if (!sheet) return
                 setMaking(true)
                 try {
                   await shareCareSheet(sheet)
@@ -223,19 +234,20 @@ export function Share() {
         </>
       )}
 
-      {pickingDates && (
-        <>
-          <h2 className="mt-16 font-display text-title font-medium">When are you away?</h2>
-          <div className="mt-16 flex flex-col gap-12">
-            <TextField label="From" type="date" min={today()} trailingIcon="calendar" value={from} onChange={(e) => setFrom(e.target.value)} />
-            <TextField label="To" type="date" min={from} trailingIcon="calendar" value={to} error={datesError} onChange={(e) => setTo(e.target.value)} />
+      {/* The dates sit on top of the sheet, side by side and already filled in: nothing to answer before seeing it */}
+      {onSheet && (
+        <Card className="mt-16 flex flex-col gap-8">
+          <h2 className="text-body font-medium text-text-primary">When are you away?</h2>
+          <div className="grid grid-cols-2 gap-8">
+            <TextField label="From" type="date" min={today()} value={from} onChange={(e) => setFrom(e.target.value)} />
+            <TextField label="To" type="date" min={from} value={to} error={datesError} onChange={(e) => setTo(e.target.value)} />
           </div>
-          {!datesError && from && to && (
-            <p className="mt-12 text-body-s text-text-secondary">
+          {datesOk && (
+            <p className="text-body-s text-text-secondary">
               {stayLength} {stayLength === 1 ? 'day' : 'days'}. The care sheet gets a box for each day: meals, walks, meds and anything due while you’re away.
             </p>
           )}
-        </>
+        </Card>
       )}
 
       {sheet && (

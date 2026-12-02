@@ -26,6 +26,7 @@ import { NextUpCard } from '../components/NextUpCard'
 import { PackCard } from '../components/PackCard'
 import { PetAvatar } from '../components/PetAvatar'
 import { PetCard } from '../components/PetCard'
+import { ActionTile } from '../components/ActionTile'
 import tankCut from '../stories/tank-cut.png?inline'
 import { PhotoStyleChoice } from '../components/PhotoStyleChoice'
 import rockyCut from '../stories/rocky-cut.png?inline'
@@ -365,6 +366,16 @@ function Board({ theme }: { theme: 'light' | 'dark' }) {
           <Card variant="dashed" className="overflow-hidden">
             <ListRow title="Add a pet" icon="plus" iconTone="soft" trailing="chevron" onClick={() => {}} />
           </Card>
+        </div>
+      </Section>
+
+      <Section title="Action tile" note="Pet folder · Share with (§49): default · pressed · focus, in a swipeable row">
+        <div className="swipe-row flex w-full max-w-[358px] gap-8 py-4">
+          <ActionTile icon="home" label="Boarding" onClick={() => {}} />
+          <ActionTile icon="paw" label="Pet sitter" onClick={() => {}} data-state="pressed" />
+          <ActionTile icon="stethoscope" label="New vet" onClick={() => {}} data-state="focus" />
+          <ActionTile icon="file-text" label="Insurance" onClick={() => {}} />
+          <ActionTile icon="shield-alert" label="Emergency" onClick={() => {}} />
         </div>
       </Section>
 
