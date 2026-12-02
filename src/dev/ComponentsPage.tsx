@@ -8,7 +8,7 @@ import { useEffect, useLayoutEffect, useRef, useState, type ReactNode } from 're
 import { BooCharacter } from '../components/BooCharacter'
 import { Button, type ButtonSize, type ButtonVariant } from '../components/Button'
 import { Card } from '../components/Card'
-import { Checkbox } from '../components/Checkbox'
+import { Checkbox, RadioMark } from '../components/Checkbox'
 import { Icon, type IconName } from '../components/Icon'
 import { IconButton, type IconButtonVariant } from '../components/IconButton'
 import { ListRow } from '../components/ListRow'
@@ -457,6 +457,11 @@ function CheckboxRow() {
       <Checkbox checked={on} label="Clean litter box" onChange={setOn} />
       <Checkbox checked label="Clean litter box" onChange={() => {}} />
       <Checkbox checked={false} tone="waiting" label="Clean litter box" onChange={() => {}} />
+      <Checkbox shape="square" checked={false} label="Rocky" onChange={() => {}} />
+      <Checkbox shape="square" checked label="Rocky" onChange={() => {}} />
+      <Checkbox shape="square" checked label="Rocky" onChange={() => {}} data-state="focus" />
+      <RadioMark checked={false} />
+      <RadioMark checked />
       <Checkbox checked={false} label="Clean litter box" onChange={() => {}} data-state="pressed" />
       <Checkbox checked={false} label="Clean litter box" onChange={() => {}} data-state="focus" />
       <Checkbox checked label="Clean litter box" onChange={() => {}} disabled />

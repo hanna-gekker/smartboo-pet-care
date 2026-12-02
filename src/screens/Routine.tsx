@@ -195,7 +195,7 @@ function FoundList({ pet, found, onChange, onAdd, onCancel }: { pet: string; fou
             onClick={() => onChange(found.map((x, j) => (j === i ? { ...x, keep: !x.keep } : x)))}
             className="press focus-inset flex w-full items-center gap-12 px-16 py-12 text-left active:bg-surface-subtle"
           >
-            <Checkbox checked={f.keep} />
+            <Checkbox shape="square" checked={f.keep} />
             <span className="w-[64px] shrink-0 text-body-s font-medium text-accent-primary">{f.time ? formatTime(f.time) : 'Any time'}</span>
             <span className="flex min-w-0 flex-1 flex-col gap-2">
               <span className="text-body text-text-primary">{f.title}</span>
