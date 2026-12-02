@@ -25,6 +25,8 @@ import { Chip } from '../components/ui'
 import { NextUpCard } from '../components/NextUpCard'
 import { PackCard } from '../components/PackCard'
 import { PetAvatar } from '../components/PetAvatar'
+import { PetCard } from '../components/PetCard'
+import tankCut from '../stories/tank-cut.png?inline'
 import { PhotoStyleChoice } from '../components/PhotoStyleChoice'
 import rockyCut from '../stories/rocky-cut.png?inline'
 import { SegmentedControl } from '../components/SegmentedControl'
@@ -347,6 +349,25 @@ function Board({ theme }: { theme: 'light' | 'dark' }) {
         <PackCard pet={{ ...rocky, photo: '/pets/rocky.jpg' }} subtitle="Dog · Beagle" stats={[{ value: 'No. 1', label: 'In the pack' }]} />
         <PackCard pet={{ ...rocky, photo: undefined }} subtitle="Dog · Beagle" stats={[{ value: 'No. 2', label: 'In the pack' }]} />
       </Section>
+      <Section title="Pet card" note="Pets (§46): hero · big · compact; sticker on the ledge · photo · no photo · clipped sticker (faded side) · pressed · focus">
+        <div className="flex w-full max-w-[358px] flex-col gap-16">
+          <PetCard pet={{ ...rocky, photo: rockyCut }} color="ocean" size="hero" meta="Beagle · 7 y · 24 lb" nextUp={{ label: '2 overdue', overdue: true }} last={{ when: '12 days ago', what: 'Started Apoquel' }} onClick={() => {}} />
+          <PetCard pet={{ ...rocky, name: 'Cleo', species: 'cat', photo: '/pets/cleo.jpg' }} color="pink" size="hero" meta="Bengal · 2 y" nextUp={{ label: 'Ear recheck Dec 3', overdue: false }} onClick={() => {}} />
+          <PetCard pet={{ ...rocky, photo: rockyCut }} color="ocean" size="big" meta="Beagle · 7 y · 24 lb" nextUp={{ label: '2 overdue', overdue: true }} onClick={() => {}} />
+          <PetCard pet={{ ...rocky, name: 'Cleo', species: 'cat', photo: '/pets/cleo.jpg' }} color="pink" size="big" meta="Bengal · 2 y · 9 lb" nextUp={{ label: 'Ear recheck Dec 3', overdue: false }} onClick={() => {}} />
+          <PetCard pet={{ ...rocky, name: 'Bella', photo: undefined }} color="mint" size="big" meta="Golden Retriever · 4 y" nextUp={{ label: 'All good', overdue: false }} onClick={() => {}} />
+          <PetCard pet={{ ...rocky, name: 'Tank', species: 'fish', photo: tankCut }} color="ocean" size="big" meta="Clownfish · 1 y" nextUp={{ label: 'All good', overdue: false }} onClick={() => {}} />
+          <PetCard pet={{ ...rocky, photo: rockyCut }} color="ocean" size="compact" meta="Beagle · 7 y" nextUp={{ label: '2 overdue', overdue: true }} onClick={() => {}} />
+          <PetCard pet={{ ...rocky, name: 'Cleo', species: 'cat', photo: '/pets/cleo.jpg' }} color="pink" size="compact" meta="Bengal · 2 y" nextUp={{ label: 'Ear recheck Dec 3', overdue: false }} onClick={() => {}} />
+          <PetCard pet={{ ...rocky, name: 'Bella', photo: undefined }} color="mint" size="compact" meta="Golden Retriever · 4 y" nextUp={{ label: 'All good', overdue: false }} onClick={() => {}} />
+          <PetCard pet={{ ...rocky, photo: rockyCut }} color="ocean" size="big" meta="Pressed" nextUp={{ label: '2 overdue', overdue: true }} onClick={() => {}} data-state="pressed" />
+          <PetCard pet={{ ...rocky, name: 'Cleo', species: 'cat', photo: '/pets/cleo.jpg' }} color="pink" size="compact" meta="Focus" nextUp={{ label: 'All good', overdue: false }} onClick={() => {}} data-state="focus" />
+          <Card variant="dashed" className="overflow-hidden">
+            <ListRow title="Add a pet" icon="plus" iconTone="soft" trailing="chevron" onClick={() => {}} />
+          </Card>
+        </div>
+      </Section>
+
       <Section title="List row" note="Leading: icon · photo · emoji · none. Trailing: chevron · action · value.">
         <Card variant="list" className="overflow-hidden">
           <ListRow icon="heart-pulse" title="Title" subtitle="Subtitle" trailing="chevron" onClick={() => {}} />

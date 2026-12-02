@@ -61,8 +61,10 @@ export function AddPet() {
     if (!file) return
     setCutting(true)
     try {
-      setShot(await petPhoto(file))
-      setStyle('sticker')
+      const p = await petPhoto(file)
+      setShot(p)
+      // A pet cut by the photo's edge starts on Photo (COMPONENTS §46)
+      setStyle(p.clipped ? 'photo' : 'sticker')
     } finally {
       setCutting(false)
     }

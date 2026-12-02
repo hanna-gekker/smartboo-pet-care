@@ -1,10 +1,11 @@
 // Card — Figma "Card" (Core components).
-// Types: Plain (padding 16), List (no padding, no outline, rows go edge to edge), Tappable (Plain + pressed state).
+// Types: Plain (padding 16), List (no padding, no outline, rows go edge to edge), Tappable (Plain + pressed state),
+// Dashed (no fill, a dashed border/control edge: the Add a pet row under the one-pet hero on Pets, COMPONENTS §46).
 // A card becomes Tappable when it gets onClick: then it is a real button.
 
 import type { HTMLAttributes, ReactNode } from 'react'
 
-export type CardVariant = 'plain' | 'list'
+export type CardVariant = 'plain' | 'list' | 'dashed'
 
 type CardProps = Omit<HTMLAttributes<HTMLElement>, 'onClick'> & {
   children: ReactNode
@@ -16,6 +17,7 @@ type CardProps = Omit<HTMLAttributes<HTMLElement>, 'onClick'> & {
 const variants: Record<CardVariant, string> = {
   plain: 'p-16',
   list: 'p-0',
+  dashed: 'card-dashed p-0',
 }
 
 export function Card({ children, variant = 'plain', onClick, className = '', ...rest }: CardProps) {

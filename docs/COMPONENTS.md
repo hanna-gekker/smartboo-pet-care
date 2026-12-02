@@ -582,3 +582,18 @@ The flower frame is gone everywhere. One round shape for every pet:
 The pet sitter's care sheet draws a sticker without the coloured circle as well.
 
 After **Done** on "Welcome to the pack", **Pets** opens. Pets lists the newest pet first; the one just added glows softly once (`.row-new`, off with Reduce Motion).
+
+## 46. Pet cards on Pets (Dec 1, 2026)
+
+Figma: page "✏️ Drafts" → section "Pets · pet cards FINAL · 2026-12-01" (the hand-off; v3–v6 above it are the explorations). The Pets list of rows becomes cards that show the pet itself. No circles and no colour behind a sticker.
+
+| Component | File | Props | Notes |
+|---|---|---|---|
+| **Pet card** *(new)* | `PetCard.tsx` | `pet` · `color` (the pet's colour) · `size` (`hero` \| `big` \| `compact`) · `meta` ("Beagle · 7 y · 24 lb") · `nextUp` (`{ label, overdue }`, from `petStatus`) · `last` (hero only: `{ when, what }`, from the last record) · `onClick` (opens the pet folder) · `data-state` | The whole card is one button ("{Name}"), with the chevron at the right. **Card**: the Card look (`panel-card`, radius 24), padding 16, gap 12. **Picture**, by the kind of photo: a **sticker** (`isCutout`) stands on the card's top edge, fitted whole into a stage box (big 176 × 124, its left edge at the card's padding; hero 240 × 184, centred; compact 80 × 88 on the left part, rising at most 12 over the row), bottom-aligned, never cropped; the card covers its bottom 10 px; a soft ground shadow (an ellipse 70% of the sticker's width × 8, `glass/shadow`, blurred) sits on the card's edge; nothing else behind it. A **plain photo** fills the card's left part edge to edge (big 148 wide, compact 76; hero: the top of the card, 200 high), cover. **No photo**: the same part with a gradient from `pet/<colour>` to `pet/<colour>-deep` and the species drawing (`PetPlaceholder` bare, 100; compact 50). **Text**: name (hero SB/Display, big SB/Title, compact SB/Body Strong), meta (SB/Body S, compact SB/Caption, `text/secondary`). **Next up**: big and hero = a tile (radius 16, padding 12 × 8): "Next up" (SB/Caption `text/secondary`) over the status (SB/Body Strong); overdue = `status/waiting-bg` with a 1px `status/waiting-border`, an 8 px `status/waiting-dot` and `status/waiting-text`, otherwise `surface/subtle` and `text/primary`. Compact = at the right: overdue a honey pill (`status/waiting-bg`, 1px `status/waiting-border`, a dot, SB/Caption medium `status/waiting-text`), upcoming SB/Caption medium `text/primary`, "All good" SB/Caption `text/secondary`. Hero adds a second tile with the last event (when over what). States: pressed, focus outline on the card, the `.row-new` glow for a pet just added |
+| **Add row** | `PetList.tsx` | — | Under the one-pet hero: a Card with a dashed 1.5px `border/control` edge holding a List row (plus icon, "Add a pet", chevron). Not a new component: the dashed edge is a `variant="dashed"` on **Card** |
+
+**Which layout** (Pets): 1 pet → the hero; 2 or 3 pets → big cards (the list scrolls when a third card does not fit); 4 or more → compact rows. Newest pet first, as now.
+
+**A sticker cut at the photo's edge** (the pet ran out of the frame, e.g. a fish whose nose is outside the photo): the cut-out then has a hard straight side. `lib/photo.ts` finds it by looking at the sticker's own pixels (a long run of solid pixels along its left, right or top edge), so it works for stickers saved before this change too.
+- In the photo step (Add pet, Edit pet, Boo), such a photo starts on **Photo** in the Sticker / Photo choice; the owner can still pick Sticker.
+- If the owner picks Sticker anyway, that side fades out over its last 12 px (`mask-image`). The bottom is never faded: the card hides it.

@@ -491,7 +491,7 @@ function StepView({ step, setStep, text, setText, sendNow }: { step: Step; setSt
                 onPick={async (file) => {
                   // With a cut-out, the owner picks Sticker or Photo first
                   const p = await petPhoto(file)
-                  if (p.sticker) setStep({ ...step, plain: p.plain, sticker: p.sticker, style: 'sticker' })
+                  if (p.sticker) setStep({ ...step, plain: p.plain, sticker: p.sticker, style: p.clipped ? 'photo' : 'sticker' })
                   else {
                     app.updatePet(step.petId, { photo: p.plain })
                     finish()

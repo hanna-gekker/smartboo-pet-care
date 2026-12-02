@@ -549,6 +549,38 @@ body::after {
     drop-shadow(0 2px 3px var(--glass-shadow));
 }
 
+/* Pet card (COMPONENTS §46). The whole card is one button; pressed, focus and the new-pet glow show on the card's
+   face, not on the sticker standing above it. */
+.pet-card:active .panel-card,
+.pet-card[data-state="pressed"] .panel-card {
+  background: var(--surface-subtle);
+}
+.pet-card:focus-visible,
+.pet-card[data-state="focus"] {
+  outline: none;
+}
+.pet-card:focus-visible .panel-card,
+.pet-card[data-state="focus"] .panel-card {
+  outline: 2px solid var(--accent-primary);
+  outline-offset: 2px;
+}
+/* The soft ground shadow where a sticker stands on the card's top edge */
+.sticker-ground {
+  background: var(--glass-shadow);
+  filter: blur(4px);
+}
+/* The pet just added: a soft accent ring around its card, once */
+.card-new { animation: card-new 1600ms ease-out; }
+@keyframes card-new {
+  0%, 30% { box-shadow: 0 0 0 6px var(--accent-primary-subtle), inset 0 0 0 1.5px var(--border-panel-edge); }
+}
+/* Card variant "dashed" (the Add a pet row under the one-pet hero) */
+.card-dashed {
+  background: transparent;
+  box-shadow: none;
+  border: 1.5px dashed var(--border-control);
+}
+
 /* Pets: the pet just added glows once */
 .row-new { animation: row-new 1600ms ease-out; }
 @keyframes row-new {
@@ -558,6 +590,7 @@ body::after {
 
 @media (prefers-reduced-motion: reduce) {
   .row-new,
+  .card-new,
   .animate-sheet-in,
   .animate-fade-in,
   .animate-pulse-dot,

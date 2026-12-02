@@ -47,16 +47,93 @@ async function onSquare(png: string, side: number): Promise<string> {
 }
 
 /** A pet's photo. On the iPhone (iOS 17+) the pet is also cut out of the background (`sticker`); anywhere else, or
- *  when no pet is found in the photo, there is only the plain photo. The owner picks which one to keep. */
-export async function petPhoto(file: Blob): Promise<{ plain: string; sticker?: string }> {
+ *  when no pet is found in the photo, there is only the plain photo. The owner picks which one to keep.
+ *  `clipped`: the pet runs out of the photo at the left, right or top, so the sticker has a hard straight side and the
+ *  choice starts on Photo (COMPONENTS §46). */
+export async function petPhoto(file: Blob): Promise<{ plain: string; sticker?: string; clipped?: boolean }> {
   const plain = await shrinkPhoto(file, PET_PHOTO_SIDE)
   if (Capacitor.isNativePlatform()) {
     try {
       const { image } = await PhotoCutout.cutOut({ image: await shrinkPhoto(file, 1200) })
-      if (image) return { plain, sticker: await onSquare(image, PET_PHOTO_SIDE) }
+      if (image) {
+        const sticker = await onSquare(image, PET_PHOTO_SIDE)
+        const { clipped } = await stickerInfo(sticker)
+        return { plain, sticker, clipped: clipped.left || clipped.right || clipped.top }
+      }
     } catch {
       // The plain photo alone
     }
   }
   return { plain }
+}
+
+// --- A sticker as the Pet card draws it: trimmed to the pet, with the sides where it was cut by the photo's edge ---
+
+export type StickerInfo = {
+  /** The sticker cropped tight to the pet (a PNG data URL). */
+  src: string
+  /** Its size in pixels, for the aspect ratio. */
+  width: number
+  height: number
+  /** Sides where the pet was cut by the photo's edge: a long run of solid pixels along that side. */
+  clipped: { left: boolean; right: boolean; top: boolean }
+}
+
+const stickerCache = new Map<string, Promise<StickerInfo>>()
+
+/** Trims a sticker's transparent margins and finds the sides cut by the photo's edge. Works on stickers saved before
+ *  Dec 1 too: it only reads the picture's own pixels. Cached per picture. */
+export function stickerInfo(png: string): Promise<StickerInfo> {
+  let job = stickerCache.get(png)
+  if (!job) {
+    job = readSticker(png)
+    stickerCache.set(png, job)
+  }
+  return job
+}
+
+async function readSticker(png: string): Promise<StickerInfo> {
+  const img = new Image()
+  img.src = png
+  await img.decode()
+  const W = img.naturalWidth
+  const H = img.naturalHeight
+  const canvas = document.createElement('canvas')
+  canvas.width = W
+  canvas.height = H
+  const ctx = canvas.getContext('2d', { willReadFrequently: true })!
+  ctx.drawImage(img, 0, 0)
+  const a = ctx.getImageData(0, 0, W, H).data
+  const alpha = (x: number, y: number) => a[(y * W + x) * 4 + 3]
+  // The pet's box: everything more than faintly visible
+  let x0 = W, y0 = H, x1 = -1, y1 = -1
+  for (let y = 0; y < H; y++)
+    for (let x = 0; x < W; x++)
+      if (alpha(x, y) > 24) {
+        if (x < x0) x0 = x
+        if (x > x1) x1 = x
+        if (y < y0) y0 = y
+        if (y > y1) y1 = y
+      }
+  if (x1 < 0) return { src: png, width: W, height: H, clipped: { left: false, right: false, top: false } }
+  const w = x1 - x0 + 1
+  const h = y1 - y0 + 1
+  // A side cut by the photo's edge is straight and solid: count solid pixels in the outermost two lines of the box.
+  // A pet that only touches its box (an ear tip, a paw) gives a short run; a cut gives a long one.
+  const solid = (n: number, at: (i: number, d: number) => number) => {
+    let run = 0
+    for (let i = 0; i < n; i++) if (at(i, 0) > 200 || at(i, 1) > 200) run++
+    return run / n
+  }
+  const CUT = 0.25
+  const clipped = {
+    left: solid(h, (i, d) => alpha(x0 + d, y0 + i)) > CUT,
+    right: solid(h, (i, d) => alpha(x1 - d, y0 + i)) > CUT,
+    top: solid(w, (i, d) => alpha(x0 + i, y0 + d)) > CUT,
+  }
+  const out = document.createElement('canvas')
+  out.width = w
+  out.height = h
+  out.getContext('2d')!.drawImage(canvas, x0, y0, w, h, 0, 0, w, h)
+  return { src: out.toDataURL('image/png'), width: w, height: h, clipped }
 }
