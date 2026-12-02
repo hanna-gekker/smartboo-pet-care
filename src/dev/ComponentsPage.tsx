@@ -27,6 +27,11 @@ import { PackCard } from '../components/PackCard'
 import { PetAvatar } from '../components/PetAvatar'
 import { PetCard } from '../components/PetCard'
 import { ActionTile } from '../components/ActionTile'
+import { CarePetHeader } from '../components/CarePetHeader'
+import { ContactRow } from '../components/ContactRow'
+import { DatesAway } from '../components/DatesAway'
+import { RoutineCard } from '../components/RoutineCard'
+import { WeekdayPicker } from '../components/WeekdayPicker'
 import tankCut from '../stories/tank-cut.png?inline'
 import { PhotoStyleChoice } from '../components/PhotoStyleChoice'
 import rockyCut from '../stories/rocky-cut.png?inline'
@@ -376,6 +381,30 @@ function Board({ theme }: { theme: 'light' | 'dark' }) {
           <ActionTile icon="stethoscope" label="New vet" onClick={() => {}} data-state="focus" />
           <ActionTile icon="file-text" label="Insurance" onClick={() => {}} />
           <ActionTile icon="shield-alert" label="Emergency" onClick={() => {}} />
+        </div>
+      </Section>
+
+      <Section title="Care sheet 2.0" note="§50: Routine card (plain · photo · day strip · Meds now · pressed · focus) · Dates away off · on · Weekday picker · Contact row · Care pet header">
+        <div className="flex w-full max-w-[358px] flex-col gap-12">
+          <CarePetHeader pet={rocky} color="ocean" meta="Dog · Beagle · 7 yrs · 24.6 lb" />
+          <DatesAway onOpen={() => {}} onClear={() => {}} />
+          <DatesAway range="Fri, Dec 5 – Tue, Dec 9" days={5} onOpen={() => {}} onClear={() => {}} />
+          <RoutineCard when="6 PM" title="Dinner" detail="1 cup of kibble" onClick={() => {}} />
+          <RoutineCard when="7:30 AM" title="Breakfast" detail="1 cup of kibble, the blue bowl" photo="/pets/rocky.jpg" onClick={() => {}} data-state="pressed" />
+          <RoutineCard
+            when="Sundays · 10 AM"
+            title="Change the water"
+            detail="Wash the bowl, fill with fresh water"
+            onClick={() => {}}
+            data-state="focus"
+            days={['Fri', 'Sat', 'Sun', 'Mon', 'Tue'].map((d, i) => ({ label: d, name: d, on: i === 2 }))}
+          />
+          <RoutineCard icon="pill" when="9 AM · Every day" title="Apoquel 16 mg" detail="until Dec 19" note="Filled in from Rocky’s meds." />
+          <WeekdayPicker label="Which days" multiple value={[1, 4]} onChange={() => {}} />
+          <Card variant="list" className="divide-y divide-border-card overflow-hidden">
+            <ContactRow name="Dr. Lee · Paws & Claws" phone="(415) 555-0142" />
+            <ContactRow name="Anna (owner)" phone="(415) 555-0193" />
+          </Card>
         </div>
       </Section>
 

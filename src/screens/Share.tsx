@@ -11,12 +11,22 @@ import { Checkbox } from '../components/Checkbox'
 import { Icon } from '../components/Icon'
 import { ListRow } from '../components/ListRow'
 import { Logo } from '../components/Logo'
+import { BottomSheet } from '../components/BottomSheet'
+import { CarePetHeader } from '../components/CarePetHeader'
+import { ContactRow } from '../components/ContactRow'
+import { DatesAway } from '../components/DatesAway'
+import { RoutineCard } from '../components/RoutineCard'
+import { RoutineItemForm } from '../components/RoutineItemForm'
+import { RoutineList } from '../components/RoutineList'
 import { PetAvatar } from '../components/PetAvatar'
-import { StackScreen } from '../components/ui'
-import { useApp } from '../data/useApp'
+import { SectionTitle, StackScreen, TextLink } from '../components/ui'
+import { newId, useApp } from '../data/useApp'
+import type { RoutineItem } from '../data/types'
+import { petColor } from '../lib/petColors'
+import { ideasKind, routineIdeas } from '../lib/routine'
 import { useUi } from '../data/useUi'
 import { sharePdf } from '../lib/pdf'
-import { buildCareSheet, MAX_DAYS, rowTime, stayDays } from '../lib/careSheet'
+import { buildCareSheet, MAX_DAYS, stayLabel, stripOf } from '../lib/careSheet'
 import { shareCareSheet } from '../lib/careSheetPdf'
 import { TextField } from '../components/TextField'
 import { addDays, daysBetween, formatDay, today } from '../lib/dates'
@@ -67,26 +77,37 @@ export function Share() {
   const visit = visits.find((v) => v.id === visitId)
   const pickingVisit = step === 3 && set === 'claim' && !visit
 
-  // Pet sitter: the record is the care sheet for the days you are away
-  const [from, setFrom] = useState(() => kept?.stay?.from ?? addDays(today(), 1))
-  const [to, setTo] = useState(() => kept?.stay?.to ?? addDays(today(), 5))
-  const stayLength = daysBetween(from, to) + 1
-  const datesError = !from || !to ? undefined : stayLength < 1 ? 'Pick a day on or after the first one' : stayLength > MAX_DAYS ? `Up to ${MAX_DAYS} days` : undefined
-  // The care sheet shows at once, with the dates on top of it (pre-filled: tomorrow, five days); it follows them
+  // Pet sitter: the care sheet (COMPONENTS §50). The days away are optional: without them it is a plain instruction,
+  // with them every row gets a box per day.
+  const [stay, setStay] = useState<{ from: string; to: string } | undefined>(kept?.stay)
+  const [datesOpen, setDatesOpen] = useState(false)
   const onSheet = step === 3 && set === 'sitter'
-  const datesOk = !!from && !!to && !datesError
-  const sheet = onSheet && datesOk ? buildCareSheet(picked, from, to, app) : undefined
+  const sheet = onSheet ? buildCareSheet(picked, stay?.from, stay?.to, app) : undefined
+  // A routine item being added or changed, right on the sheet
+  const [editing, setEditing] = useState<{ petId: string; item: RoutineItem; isNew: boolean }>()
   const record = step === 3 && !pickingVisit && set !== 'sitter' ? buildRecord(set, picked, app, visit) : undefined
   const checklist = visit && claimChecklist(visit, app)
   const openBoo = useUi((s) => s.openBoo)
-  // Pet sitter: the first picked pet with no daily routine, then with no care notes
-  const noRoutine = app.pets.find((p) => picked.includes(p.id) && !p.routine?.length)
-  const noNotes = app.pets.find((p) => picked.includes(p.id) && !p.careNotes)
   const navigate = useNavigate()
+  /** Leaves for another screen (Edit pet) and comes back to the same sheet. */
+  const keepAndGo = (to: string) => {
+    navigate('.', { replace: true, state: { set, step, chosen, stay } })
+    navigate(to)
+  }
+  const saveItem = (petId: string, item: RoutineItem) => {
+    const pet = app.pets.find((p) => p.id === petId)
+    if (pet) app.updatePet(petId, { routine: [...(pet.routine ?? []).filter((x) => x.id !== item.id), item] })
+    setEditing(undefined)
+  }
+  const removeItem = (petId: string, item: RoutineItem) => {
+    const pet = app.pets.find((p) => p.id === petId)
+    if (pet) app.updatePet(petId, { routine: (pet.routine ?? []).filter((x) => x.id !== item.id) })
+    setEditing(undefined)
+  }
 
   return (
     <StackScreen
-      title={step === 1 ? 'Share records' : step === 2 || pickingVisit || onSheet ? setInfo.title : 'Preview'}
+      title={step === 1 ? 'Share records' : onSheet ? 'Care sheet' : step === 2 || pickingVisit ? setInfo.title : 'Preview'}
       withTabBar={false}
       onBack={
         step === 3 && visit
@@ -111,7 +132,6 @@ export function Share() {
               size="large"
               icon="share"
               loading={making}
-              disabled={!sheet}
               onClick={async () => {
                 if (!sheet) return
                 setMaking(true)
@@ -126,7 +146,6 @@ export function Share() {
             >
               Share PDF
             </Button>
-            <p className="text-center text-caption text-text-secondary">Print it and leave it on the fridge, or send it.</p>
           </div>
         ) : (
           record && (
@@ -234,102 +253,106 @@ export function Share() {
         </>
       )}
 
-      {/* The dates sit on top of the sheet, side by side and already filled in: nothing to answer before seeing it */}
-      {onSheet && (
-        <Card className="mt-16 flex flex-col gap-8">
-          <h2 className="text-body font-medium text-text-primary">When are you away?</h2>
-          <div className="grid grid-cols-2 gap-8">
-            <TextField label="From" type="date" min={today()} value={from} onChange={(e) => setFrom(e.target.value)} />
-            <TextField label="To" type="date" min={from} value={to} error={datesError} onChange={(e) => setTo(e.target.value)} />
-          </div>
-          {datesOk && (
-            <p className="text-body-s text-text-secondary">
-              {stayLength} {stayLength === 1 ? 'day' : 'days'}. The care sheet gets a box for each day: meals, walks, meds and anything due while you’re away.
-            </p>
-          )}
-        </Card>
-      )}
-
+      {/* The care sheet (Figma "Care sheet 2.0"): every pet's routine, meds and notes, then who to call */}
       {sheet && (
         <>
-          {(noRoutine || noNotes) && (
-            <div className="mt-16">
-              <BooHint
-                actions={
-                  <Button
-                    variant="secondary"
-                    onClick={() => {
-                      navigate('.', { replace: true, state: { set, step, chosen, stay: { from, to } } })
-                      navigate(noRoutine ? `/pets/${noRoutine.id}/routine` : `/pets/${noNotes!.id}/edit`)
-                    }}
-                  >
-                    {noRoutine ? 'Add routine' : 'Edit'}
-                  </Button>
+          {sheet.pets.map((p, n) => (
+            <div key={p.pet.id}>
+              <div className="mt-16">
+                <CarePetHeader pet={p.pet} color={petColor(p.pet, app.pets)} meta={p.line} />
+              </div>
+              {n === 0 && (
+                <div className="mt-16">
+                  <DatesAway range={stay && stayLabel(stay.from, stay.to, false)} days={sheet.days.length || undefined} onOpen={() => setDatesOpen(true)} onClear={() => setStay(undefined)} />
+                </div>
+              )}
+
+              <SectionTitle>Routine</SectionTitle>
+              <RoutineList
+                petName={p.pet.name}
+                kind={ideasKind(p.pet)}
+                groups={p.groups.map((g) => ({ title: g.title, rows: g.rows.map((r, i) => ({ key: r.item?.id ?? `${g.title}-${i}`, when: r.when, title: r.title, detail: r.detail, photo: r.photo, item: r.item, days: sheet.days.length ? stripOf(sheet.days, r.on) : undefined })) }))}
+                ideas={routineIdeas(p.pet.species, p.pet.routine)}
+                onEdit={(item) => setEditing({ petId: p.pet.id, item, isNew: false })}
+                onAdd={(title = '') => setEditing({ petId: p.pet.id, item: { id: newId('rt'), title }, isNew: true })}
+                emptyExtra={
+                  p.pet.careNotes?.trim() ? (
+                    <BooHint
+                      actions={
+                        <Button variant="secondary" onClick={() => keepAndGo(`/pets/${p.pet.id}/routine`)}>
+                          Fill it in
+                        </Button>
+                      }
+                    >
+                      I can fill this in from {p.pet.name}’s care notes. You’ll check it first.
+                    </BooHint>
+                  ) : undefined
                 }
-              >
-                {noRoutine ? `Add ${noRoutine.name}’s daily routine so the sitter has boxes to tick.` : `Add care notes for ${noNotes!.name} so the sitter knows the routine.`}
-              </BooHint>
-            </div>
-          )}
-          {/* The care sheet as it will look (Figma "Care sheet · Letter"), a page per pet */}
-          {sheet.pets.map((p) => {
-            const days = stayDays(from, to).slice(0, 7)
-            return (
-              <Card key={p.pet.id} className="mt-16 flex flex-col gap-12 p-16 ring-1 ring-inset ring-border-control">
-                <div className="flex items-center justify-between gap-12">
-                  <Logo />
-                  <span className="text-right text-caption text-text-secondary">Care sheet</span>
-                </div>
-                <div className="flex items-center gap-12">
-                  <PetAvatar pet={p.pet} size="sm" />
-                  <span className="flex min-w-0 flex-col">
-                    <span className="text-body font-medium text-text-primary">{p.pet.name}</span>
-                    <span className="truncate text-caption text-text-secondary">{p.line}</span>
-                  </span>
-                </div>
-                {p.groups.length > 0 ? (
-                  <table className="w-full table-fixed border-collapse text-caption">
-                    <thead>
-                      <tr>
-                        <th className="w-[45%] pb-4 text-left font-medium text-text-primary">Every day</th>
-                        {days.map((d) => (
-                          <th key={d} className="pb-4 text-center font-medium text-text-secondary">
-                            {formatDay(d, { weekday: 'narrow' })}
-                          </th>
-                        ))}
-                      </tr>
-                    </thead>
-                    {p.groups.map((g) => (
-                      <tbody key={g.title}>
-                        <tr>
-                          <td colSpan={days.length + 1} className="pt-8 pb-2 font-medium text-text-secondary uppercase">
-                            {g.title}
-                          </td>
-                        </tr>
-                        {g.rows.map((r, i) => (
-                          <tr key={`${r.title}-${i}`} className="border-t border-surface-subtle">
-                            <td className="truncate py-4 pr-4 text-text-primary">
-                              {rowTime(r) && <span className="text-accent-primary">{rowTime(r)} </span>}
-                              {r.title}
-                            </td>
-                            {days.map((d, j) => (
-                              <td key={d} className="text-center">
-                                {r.on[j] ? <span className="inline-block size-[10px] rounded-[3px] ring-1 ring-border-control" /> : <span className="text-text-tertiary">–</span>}
-                              </td>
-                            ))}
-                          </tr>
-                        ))}
-                      </tbody>
+              />
+
+              {p.meds.length > 0 && (
+                <>
+                  <SectionTitle>Meds now</SectionTitle>
+                  <div className="flex flex-col gap-8">
+                    {p.meds.map((m, i) => (
+                      <RoutineCard key={`${m.title}-${i}`} icon="pill" when={m.when} title={m.title} detail={m.detail} days={sheet.days.length ? stripOf(sheet.days, m.on) : undefined} note={i === p.meds.length - 1 ? `Filled in from ${p.pet.name}’s meds.` : undefined} />
                     ))}
-                  </table>
-                ) : (
-                  <p className="text-caption text-text-secondary">Nothing to tick yet: add a daily routine.</p>
-                )}
-                {stayDays(from, to).length > 7 && <p className="text-caption text-text-secondary">A page for each week of the stay.</p>}
-                <p className="text-caption text-text-secondary">Good to know · If something’s wrong · Notes from the sitter</p>
+                  </div>
+                </>
+              )}
+
+              <SectionTitle action={<TextLink onClick={() => keepAndGo(`/pets/${p.pet.id}/edit`)}>Edit</TextLink>}>Good to know</SectionTitle>
+              {p.allergies.length || p.notes.length ? (
+                <Card className="flex flex-col">
+                  {p.allergies.length > 0 && (
+                    <div className="flex flex-wrap gap-8 pb-12">
+                      {p.allergies.map((a) => (
+                        <span key={a} className="inline-flex items-center gap-6 rounded-full bg-status-waiting-bg px-12 py-6 text-body-s text-status-waiting-text ring-1 ring-status-waiting-border ring-inset">
+                          <Icon name="alert-circle" size={16} className="shrink-0" />
+                          Allergic to {a.toLowerCase()}
+                        </span>
+                      ))}
+                    </div>
+                  )}
+                  {p.notes.map((l, i) => (
+                    <p key={i} className={`py-12 text-body text-text-primary ${i > 0 || p.allergies.length ? 'border-t border-border-card' : ''} ${i === 0 && !p.allergies.length ? 'pt-0' : ''} last:pb-0`}>
+                      {l}
+                    </p>
+                  ))}
+                </Card>
+              ) : (
+                <Card variant="list" className="overflow-hidden">
+                  <ListRow icon="plus" iconTone="soft" title="Add care notes" subtitle="Hiding spots, habits, what scares him. Anything a sitter should know." trailing="chevron" onClick={() => keepAndGo(`/pets/${p.pet.id}/edit`)} />
+                </Card>
+              )}
+            </div>
+          ))}
+
+          {sheet.contacts.length > 0 && (
+            <>
+              <SectionTitle>If something’s wrong</SectionTitle>
+              <Card variant="list" className="divide-y divide-border-card overflow-hidden">
+                {sheet.contacts.map((c) => (
+                  <ContactRow key={c.name} name={c.name} phone={c.phone} />
+                ))}
               </Card>
-            )
-          })}
+            </>
+          )}
+
+          <BottomSheet open={!!editing} onClose={() => setEditing(undefined)} label="Routine item">
+            {editing && <RoutineItemForm key={editing.item.id} item={editing.item} isNew={editing.isNew} onSave={(item) => saveItem(editing.petId, item)} onDelete={() => removeItem(editing.petId, editing.item)} />}
+          </BottomSheet>
+          <BottomSheet open={datesOpen} onClose={() => setDatesOpen(false)} label="When are you away?">
+            {datesOpen && (
+              <DatesForm
+                stay={stay}
+                onSave={(s) => {
+                  setStay(s)
+                  setDatesOpen(false)
+                }}
+              />
+            )}
+          </BottomSheet>
         </>
       )}
 
@@ -409,5 +432,31 @@ export function Share() {
         </>
       )}
     </StackScreen>
+  )
+}
+
+/** When are you away? From and To, up to 28 days (pre-filled: tomorrow, five days). */
+function DatesForm({ stay, onSave }: { stay?: { from: string; to: string }; onSave: (s: { from: string; to: string }) => void }) {
+  const [from, setFrom] = useState(stay?.from ?? addDays(today(), 1))
+  const [to, setTo] = useState(stay?.to ?? addDays(today(), 5))
+  const length = daysBetween(from, to) + 1
+  const error = !from || !to ? undefined : length < 1 ? 'Pick a day on or after the first one' : length > MAX_DAYS ? `Up to ${MAX_DAYS} days` : undefined
+  return (
+    <form
+      className="flex flex-col gap-16 pb-24"
+      onSubmit={(e) => {
+        e.preventDefault()
+        if (from && to && !error) onSave({ from, to })
+      }}
+    >
+      <h2 className="text-body font-medium text-text-primary">When are you away?</h2>
+      <div className="grid grid-cols-2 gap-8">
+        <TextField label="From" type="date" min={today()} value={from} onChange={(e) => setFrom(e.target.value)} />
+        <TextField label="To" type="date" min={from} value={to} error={error} onChange={(e) => setTo(e.target.value)} />
+      </div>
+      <Button type="submit" full size="large" disabled={!from || !to || !!error}>
+        Save
+      </Button>
+    </form>
   )
 }

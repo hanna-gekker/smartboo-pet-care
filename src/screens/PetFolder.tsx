@@ -258,8 +258,8 @@ export function PetFolder() {
         />
         <ListRow
           icon="calendar"
-          label="Daily routine"
-          title={routineCount ? `${routineCount} ${routineCount === 1 ? 'thing' : 'things'} a day` : <span className="text-accent-primary">Add</span>}
+          label="Routine"
+          title={routineCount ? `${routineCount} ${routineCount === 1 ? 'thing' : 'things'}` : <span className="text-accent-primary">Add</span>}
           trailing="chevron"
           onClick={() => navigate(`/pets/${pet.id}/routine`)}
         />

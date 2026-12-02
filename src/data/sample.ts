@@ -39,6 +39,15 @@ export function sampleData(): AppData {
         photo: '/pets/rocky.jpg',
         weightUnit: 'lb',
         allergies: ['Chicken'],
+        // Figma "Care sheet 2.0" sample (Dec 1)
+        careNotes: 'Scared of the vacuum — hides under the bed.\nTreats in the top drawer, 3 a day max.\nSleeps in his crate, door open.',
+        routine: [
+          { id: 'rt-rocky-1', time: '07:30', title: 'Breakfast', detail: '1 cup of kibble, the blue bowl' },
+          { id: 'rt-rocky-2', time: '08:00', title: 'Walk', detail: '30 min · leash by the door' },
+          { id: 'rt-rocky-3', time: '18:00', title: 'Dinner', detail: '1 cup of kibble' },
+          { id: 'rt-rocky-4', time: '19:00', title: 'Walk', detail: '20 min' },
+          { id: 'rt-rocky-5', time: '20:00', title: 'Brush teeth', detail: 'Toothbrush in the bathroom basket', often: 'other', next: t },
+        ],
         microchip: '985 141 000 123 456',
         insurance: 'Trupanion · #TR-88213',
         vet,

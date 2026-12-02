@@ -69,7 +69,20 @@ const pet = z.looseObject({
   weightUnit: z.enum(['kg', 'lb', 'g', 'oz']),
   allergies: z.array(str),
   careNotes: opt(str),
-  routine: opt(z.array(z.looseObject({ id, time: opt(time), title: str, detail: opt(str) }))),
+  routine: opt(
+    z.array(
+      z.looseObject({
+        id,
+        time: opt(time),
+        title: str,
+        detail: opt(str),
+        often: opt(z.enum(['day', 'other', 'week', 'days'])),
+        weekdays: opt(z.array(z.number().int().min(0).max(6)).max(7)),
+        next: opt(day),
+        photo: opt(z.string().max(20_000_000)),
+      }),
+    ),
+  ),
   microchip: opt(str),
   insurance: opt(str),
   vet: opt(vet),
