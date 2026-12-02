@@ -88,7 +88,7 @@ export function PetForm() {
             if (!file) return
             // On the iPhone the pet is also cut out of the background (lib/photo): the owner picks one
             const p = await petPhoto(file)
-            if (p.sticker) setShot({ plain: p.plain, sticker: p.sticker, style: 'sticker' })
+            if (p.sticker) setShot({ plain: p.plain, sticker: p.sticker, style: p.clipped ? 'photo' : 'sticker' })
             else set({ photo: p.plain })
           }}
         />

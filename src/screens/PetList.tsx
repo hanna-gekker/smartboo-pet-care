@@ -2,14 +2,24 @@ import { useLocation, useNavigate } from 'react-router'
 import { Card } from '../components/Card'
 import { IconButton } from '../components/IconButton'
 import { ListRow } from '../components/ListRow'
+import { PetCard, type PetCardSize } from '../components/PetCard'
 import { useApp } from '../data/useApp'
+import type { Pet, PetRecord } from '../data/types'
 import { ageShort } from '../lib/dates'
-import { speciesLabel } from '../lib/species'
+import { petColor } from '../lib/petColors'
 import { lastEvent } from '../lib/records'
+import { speciesLabel } from '../lib/species'
 import { petStatus } from '../lib/tasks'
 
-/** Figma "11 · Pets": the title (the tab's own name, "Pets"; "Your pack" is the block on Today) with a + button (the only way to add a pet by hand), the pet list with a status
- *  on the right. Newest pet first; the one just added (Add your pet → Done) glows once. */
+/** The latest weight on file, "24 lb". */
+function weightOf(records: PetRecord[], pet: Pet): string | undefined {
+  const w = records.filter((r) => r.petId === pet.id && r.type === 'weight' && r.value !== undefined).sort((a, b) => b.date.localeCompare(a.date))[0]
+  return w ? `${w.value} ${pet.weightUnit}` : undefined
+}
+
+/** Figma "Pets · pet cards FINAL" (COMPONENTS §46): the title with a + button (the only way to add a pet by hand) and
+ *  the pets as cards that show the pet itself. One pet → the hero card with an "Add a pet" row under it; two or three
+ *  → big cards; four or more → compact rows. Newest pet first; the one just added (Add your pet → Done) glows once. */
 export function PetList() {
   const navigate = useNavigate()
   const { pets, tasks, records } = useApp()
@@ -18,12 +28,8 @@ export function PetList() {
 
   const rows = [...pets].reverse().map((p) => ({ pet: p, status: petStatus(tasks, p.id) }))
   const due = rows.filter((r) => r.status.due).length
-  const caption = [
-    `${pets.length} pet${pets.length === 1 ? '' : 's'}`,
-    due > 0 && `${due} ${due === 1 ? 'has' : 'have'} something due`,
-  ]
-    .filter(Boolean)
-    .join(' · ')
+  const caption = [`${pets.length} pet${pets.length === 1 ? '' : 's'}`, due > 0 && `${due} ${due === 1 ? 'has' : 'have'} something due`].filter(Boolean).join(' · ')
+  const size: PetCardSize = pets.length === 1 ? 'hero' : pets.length <= 3 ? 'big' : 'compact'
 
   return (
     <div className="pt-safe min-h-dvh px-16 pb-tab-bar-room">
@@ -36,22 +42,35 @@ export function PetList() {
         <IconButton variant="primary" icon="plus" label="Add a pet" onClick={addPet} className="-mr-2 -mb-2" />
       </header>
 
-      <Card variant="list" className="overflow-hidden">
-        {rows.map(({ pet, status }) => (
-          <div key={pet.id} className={pet.id === added ? 'row-new' : undefined}>
-            <ListRow
-              pet={pet}
-              title={pet.name}
-              subtitle={<span className="block truncate">{[pet.breed || speciesLabel(pet.species), ageShort(pet.birthDate)].filter(Boolean).join(' · ')}</span>}
-              // The last thing filed for the pet, on its own line: "3 weeks ago · Vet visit"
-              note={lastEvent(records, pet)}
-              value={<span className={status.overdue ? 'text-status-waiting-text' : undefined}>{status.label}</span>}
-              trailing="chevron"
-              onClick={() => navigate(`/pets/${pet.id}`)}
-            />
-          </div>
-        ))}
-      </Card>
+      <ul className={`flex flex-col ${size === 'compact' ? 'gap-12' : 'gap-16'}`}>
+        {rows.map(({ pet, status }) => {
+          const weight = weightOf(records, pet)
+          const meta = [pet.breed || speciesLabel(pet.species), ageShort(pet.birthDate), size !== 'compact' && weight].filter(Boolean).join(' · ')
+          // "12 days ago · Started Apoquel" → when over what (hero only)
+          const ev = size === 'hero' ? lastEvent(records, pet) : undefined
+          const cut = ev?.indexOf(' · ') ?? -1
+          return (
+            <li key={pet.id}>
+              <PetCard
+                pet={pet}
+                color={petColor(pet, pets)}
+                size={size}
+                meta={meta}
+                nextUp={{ label: status.label, overdue: status.overdue }}
+                last={ev && cut > 0 ? { when: ev.slice(0, cut), what: ev.slice(cut + 3) } : undefined}
+                isNew={pet.id === added}
+                onClick={() => navigate(`/pets/${pet.id}`)}
+              />
+            </li>
+          )
+        })}
+      </ul>
+
+      {size === 'hero' && (
+        <Card variant="dashed" className="mt-16 overflow-hidden">
+          <ListRow title="Add a pet" icon="plus" iconTone="soft" trailing="chevron" onClick={addPet} />
+        </Card>
+      )}
     </div>
   )
 }
