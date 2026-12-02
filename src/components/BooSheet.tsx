@@ -883,7 +883,17 @@ function PaperReview({ paper, onConfirm }: { paper: ParsedPaper; onConfirm: (sav
 }
 
 /** Times of day for a course of meds. */
-const courseTimes = (perDay: number) => (perDay === 1 ? ['08:00'] : perDay === 2 ? ['08:00', '20:00'] : ['08:00', '14:00', '20:00'])
+/** Dose times for N doses a day: 8 AM; 8 AM and 8 PM; 8, 2 and 8; more spread evenly from 8 AM to 10 PM (half hours). */
+const courseTimes = (perDay: number): string[] => {
+  if (perDay <= 1) return ['08:00']
+  if (perDay === 2) return ['08:00', '20:00']
+  if (perDay === 3) return ['08:00', '14:00', '20:00']
+  const step = (14 * 60) / (perDay - 1)
+  return Array.from({ length: perDay }, (_, i) => {
+    const m = 8 * 60 + Math.round((i * step) / 30) * 30
+    return `${String(Math.floor(m / 60)).padStart(2, '0')}:${String(m % 60).padStart(2, '0')}`
+  })
+}
 
 /** "½ tablet · twice a day · 10 days" — only what the paper says. */
 const medLine = (m: PaperMed) => [m.dose, m.perDay && howOften(m.perDay), m.days && `${m.days} day${m.days === 1 ? '' : 's'}`].filter(Boolean).join(' · ')
@@ -1062,11 +1072,20 @@ const PER_DAY: { value: number; label: string }[] = [
 function MedsReview({ pets, result, phrase, said }: { pets: Pet[]; result: Extract<BooResult, { kind: 'meds' }>; phrase: string; said: ReactNode }) {
   const app = useApp()
   const { closeBoo, showToast } = useUi()
-  const [perDay, setPerDay] = useState(result.perDay)
-  const [days, setDays] = useState<number | 'none' | undefined>(result.days)
+  const [perDayPick, setPerDayPick] = useState<number | 'other' | undefined>(result.perDay)
+  const [perDayText, setPerDayText] = useState('')
+  const [daysPick, setDaysPick] = useState<number | 'none' | 'other' | undefined>(result.days)
+  const [daysText, setDaysText] = useState('')
+  // "Other": the owner's own number (up to 12 doses a day, up to a year)
+  const typed = (text: string, max: number) => {
+    const n = Number(text)
+    return Number.isInteger(n) && n >= 1 && n <= max ? n : undefined
+  }
+  const perDay = perDayPick === 'other' ? typed(perDayText, 12) : perDayPick
+  const days = daysPick === 'other' ? typed(daysText, 365) : daysPick
   const until = typeof days === 'number' ? addDays(today(), days - 1) : undefined
   const dose = result.dose || (perDay ? howOften(perDay) : '')
-  const line = [result.dose, perDay && howOften(perDay), typeof days === 'number' ? `${days} days · until ${formatDay(until!)}` : days === 'none' && 'no end date']
+  const line = [result.dose, perDay && howOften(perDay), typeof days === 'number' ? `${days} day${days === 1 ? '' : 's'} · until ${formatDay(until!)}` : days === 'none' && 'no end date']
     .filter(Boolean)
     .filter((x, i, all) => all.indexOf(x) === i)
     .join(' · ')
@@ -1097,7 +1116,7 @@ function MedsReview({ pets, result, phrase, said }: { pets: Pet[]; result: Extra
         date: today(),
         said: phrase || undefined,
         title: `Started ${result.name}`,
-        detail: days === 'none' ? `${dose} · no end date` : `${dose} for ${days} days`,
+        detail: days === 'none' ? `${dose} · no end date` : `${dose} for ${days} day${days === 1 ? '' : 's'}`,
       })
     }
     showToast(`${result.name} added to ${pets.map((p) => p.name).join(' & ')}’s schedule`, () => app.restore({ meds: before.meds, tasks: before.tasks, records: before.records }))
@@ -1114,11 +1133,17 @@ function MedsReview({ pets, result, phrase, said }: { pets: Pet[]; result: Extra
             <p className="text-body">How many times a day?</p>
             <div role="radiogroup" aria-label="How many times a day?" className="mt-8 flex flex-wrap gap-8">
               {PER_DAY.map((o) => (
-                <Chip key={o.value} role="radio" active={perDay === o.value} onClick={() => setPerDay(o.value)}>
+                <Chip key={o.value} role="radio" active={perDayPick === o.value} onClick={() => setPerDayPick(o.value)}>
                   {o.label}
                 </Chip>
               ))}
+              <Chip role="radio" active={perDayPick === 'other'} onClick={() => setPerDayPick('other')}>
+                Other
+              </Chip>
             </div>
+            {perDayPick === 'other' && (
+              <TextField label="Times a day" type="number" inputMode="numeric" min={1} max={12} value={perDayText} onChange={(e) => setPerDayText(e.target.value)} className="mt-8" autoFocus />
+            )}
           </div>
         )}
         {!result.days && (
@@ -1126,11 +1151,17 @@ function MedsReview({ pets, result, phrase, said }: { pets: Pet[]; result: Extra
             <p className="text-body">For how long?</p>
             <div role="radiogroup" aria-label="For how long?" className="mt-8 flex flex-wrap gap-8">
               {COURSE_DAYS.map((d) => (
-                <Chip key={d} role="radio" active={days === d} onClick={() => setDays(d)}>
+                <Chip key={d} role="radio" active={daysPick === d} onClick={() => setDaysPick(d)}>
                   {d === 'none' ? 'No end date' : `${d} days`}
                 </Chip>
               ))}
+              <Chip role="radio" active={daysPick === 'other'} onClick={() => setDaysPick('other')}>
+                Other
+              </Chip>
             </div>
+            {daysPick === 'other' && (
+              <TextField label="Number of days" type="number" inputMode="numeric" min={1} max={365} value={daysText} onChange={(e) => setDaysText(e.target.value)} className="mt-8" autoFocus />
+            )}
           </div>
         )}
       </ReviewShell>

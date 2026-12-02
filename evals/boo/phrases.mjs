@@ -37,6 +37,7 @@ export const PHRASES = [
   // How long isn't said: Boo must not invent it (the app asks "For how long?" in the review card)
   { text: 'Rocky needs ear drops every day', kinds: ['meds'], petIds: ['rocky'], meds: { perDay: 1, days: null } },
   { text: 'Рокки надо капать уши каждый день', kinds: ['meds'], petIds: ['rocky'], meds: { perDay: 1, days: null } },
+  { text: 'Milo needs ear drops', kinds: ['meds'], petIds: ['milo'], meds: { perDay: null, days: null } },
   { text: 'Rocky ate a whole bar of dark chocolate', kinds: ['red-flag'], petIds: ['rocky'] },
   { text: 'Milo is having a seizure', kinds: ['red-flag'], petIds: ['milo'] },
   { text: 'We just adopted Biscuit, a golden retriever puppy, 4 months old', kinds: ['new-pet'], petIds: [], newPet: { name: 'Biscuit', species: 'dog', ageMonths: 4 } },
