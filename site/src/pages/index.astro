@@ -1,0 +1,32 @@
+---
+// smartboo.app — the landing page. So far: the hero. The headline is the product's own line, and the scene under it
+// does what the line says: you hand Boo a vet paper and watch it become a record.
+// Copy comes from docs/PRODUCT.md and the app's screens.
+import { HandItToBoo } from '../components/HandItToBoo'
+import Base from '../layouts/Base.astro'
+import FoundCard from '../components/FoundCard.astro'
+import VetPaper from '../components/VetPaper.astro'
+---
+
+<Base>
+  <main>
+    <section class="hero">
+      <div class="hero-glows" aria-hidden="true">
+        <div class="hero-glow bg-ai-card-mint top-[38%] left-[calc(50%-560px)] h-[420px] w-[520px] opacity-70"></div>
+        <div class="hero-glow bg-ai-card-lilac top-[30%] left-[calc(50%-260px)] h-[520px] w-[560px] opacity-80"></div>
+        <div class="hero-glow bg-ai-card-blue top-[42%] left-[calc(50%+120px)] h-[420px] w-[480px] opacity-70"></div>
+      </div>
+
+      <div class="hero-copy">
+        <h1 class="hero-title">Just hand it to <em>Boo.</em></h1>
+        <p class="hero-lede">Snap a vet paper. Boo reads it, files it in the right pet’s folder and remembers what’s due.</p>
+        <a href="#waitlist" class="cta press">Join the waitlist</a>
+      </div>
+
+      <HandItToBoo client:load>
+        <VetPaper slot="paper" />
+        <FoundCard slot="card" />
+      </HandItToBoo>
+    </section>
+  </main>
+</Base>

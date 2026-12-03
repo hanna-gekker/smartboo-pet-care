@@ -15,6 +15,24 @@
       "port": 5173
     },
     {
+      "name": "app-shots",
+      "runtimeExecutable": "npm",
+      "runtimeArgs": ["run", "dev", "--", "--port", "5174", "--strictPort"],
+      "port": 5174
+    },
+    {
+      "name": "site",
+      "runtimeExecutable": "npm",
+      "runtimeArgs": [
+        "run",
+        "site",
+        "--",
+        "--port",
+        "4321"
+      ],
+      "port": 4321
+    },
+    {
       "name": "design",
       "runtimeExecutable": "python3",
       "runtimeArgs": [

@@ -39,6 +39,8 @@ Run them in the project folder. The first time, run `npm install`.
 - `npm run assets` — makes the app icon and the launch screen (splash) for iOS from `assets/` (icon-only.png, plus the light and dark splash drawn from the tokens by `scripts/make-splash.cjs`). Run it after changing the icon or the canvas colours, then `npm run ios`.
 - `npm run storybook` — opens Storybook at http://localhost:6006: every component on its own, in every state, with a Light/Dark switch and phone sizes. In the Claude app it starts from the Browser panel ("storybook" in `.claude/launch.json`).
 - `npm run build-storybook` — makes the finished Storybook in `storybook-static/`, for publishing.
+- `npm run site` — starts the marketing site (smartboo.app, the `site/` folder) on your computer at http://localhost:4321. In the Claude app it starts from the Browser panel ("site" in `.claude/launch.json`).
+- `npm run build:site` — makes the finished marketing site in `site/dist/`. This is what goes to Cloudflare Pages for smartboo.app.
 
 When I write «відкрий Storybook» / «открой Storybook» / «open Storybook»: start it ("storybook" in `.claude/launch.json`) and open it for me in the Browser panel.
 
@@ -74,6 +76,16 @@ Testing data: the first launch shows Welcome; "Try with sample pets" there loads
 - Touch targets at least 44×44, even when the shape is smaller. A real `button` for anything tappable, a label for every field, `aria-label` on icon-only buttons.
 - In classes only tokens: no hex and no values in square brackets for colors, spacing, radii or fonts.
 - Check page: `/components` (only in `npm run dev`) shows every component in every state, light and dark side by side.
+
+## Marketing site (`site/`)
+
+The landing page for smartboo.app is not the app, so it is free in form (decided Dec 3).
+
+- It keeps the brand: Boo, the logo, the colours and the font from the tokens, the warm tone.
+- Wherever it shows the product, it shows the real app UI (the app's own components or real screenshots), and it says only true things about Boo.
+- Its layout, scale, type sizes, motion and its own blocks and illustrations are its own. The app rules "only tokens for sizes and spacing", "no values in square brackets" and "a new component goes into `docs/COMPONENTS.md` first" do not apply inside `site/`. Colours still come from the tokens, in light and dark.
+- Copy about the product still comes from `docs/PRODUCT.md` or is approved by me first.
+- The mobile UI rules still apply (from 360px wide, 44px touch targets, no sideways scroll, contrast), and so does "less motion".
 
 ## Working with me
 

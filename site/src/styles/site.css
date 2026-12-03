@@ -1,0 +1,461 @@
+/* The site uses the app's own Tailwind setup: the same tokens (tokens.css) and the same utilities (base.css). */
+@import "../../../src/styles/base.css";
+
+/* Classes used by the app's components that the site renders, and by the site's own pages */
+@source "../../../src/components";
+@source "..";
+
+/* ---- The site's own styles (free in form; colours from the tokens) ---- */
+
+html {
+  scroll-behavior: smooth;
+}
+
+/* ---- Hero ---- */
+
+.hero {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  padding: clamp(16px, 3.5svh, 48px) 16px 40px;
+}
+.hero-copy {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 20px;
+  text-align: center;
+}
+.hero-title {
+  margin: 0;
+  font-family: var(--font-family-display);
+  font-weight: 600;
+  font-size: clamp(42px, min(7vw, 11svh), 88px);
+  line-height: 1;
+  letter-spacing: -0.045em;
+  text-wrap: balance;
+}
+.hero-title em {
+  color: var(--accent-primary);
+  font-style: normal;
+}
+.hero-lede {
+  margin: 0;
+  max-width: 46ch;
+  color: var(--text-secondary);
+  font-size: clamp(17px, 1.6vw, 21px);
+  line-height: 1.4;
+  letter-spacing: -0.012em;
+  text-wrap: pretty;
+}
+.cta {
+  display: inline-flex;
+  height: 52px;
+  align-items: center;
+  margin-top: 4px;
+  padding: 0 28px;
+  border-radius: 999px;
+  background: var(--accent-primary);
+  color: var(--text-on-accent);
+  font-size: 17px;
+  font-weight: var(--font-weight-medium);
+  letter-spacing: -0.01em;
+  text-decoration: none;
+  box-shadow:
+    inset 0 1px 0 color-mix(in srgb, var(--base-white) 30%, transparent),
+    0 12px 28px -10px color-mix(in srgb, var(--accent-primary) 80%, transparent);
+}
+
+/* Boo's own colours, blurred wide, behind the whole scene. The layer fades out towards the bottom, so the glow
+   never stops in a straight line where the hero ends. */
+.hero-glows {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  -webkit-mask-image: linear-gradient(to bottom, #000 55%, transparent 96%);
+  mask-image: linear-gradient(to bottom, #000 55%, transparent 96%);
+}
+.hero-glow {
+  position: absolute;
+  z-index: -1;
+  border-radius: 999px;
+  filter: blur(100px);
+  pointer-events: none;
+}
+
+/* ---- "Hand it to Boo": paper → Boo → the card ---- */
+
+.hand {
+  --ease: cubic-bezier(0.6, 0, 0.15, 1);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 28px;
+  width: 100%;
+  max-width: 1120px;
+  margin: clamp(76px, 10svh, 104px) auto 0;
+}
+.hand-stage {
+  display: grid;
+  grid-template-columns: 1fr auto 1fr;
+  align-items: center;
+  column-gap: clamp(28px, 6vw, 88px);
+  width: 100%;
+  height: clamp(340px, min(38vw, 50svh), 480px);
+}
+
+/* Once the paper is gone, Boo and the card take the middle of the page */
+.hand-stage {
+  transition: transform 0.9s var(--ease);
+}
+@media (min-width: 720px) {
+  .hand[data-phase='found'] .hand-stage,
+  .hand[data-phase='remind'] .hand-stage,
+  .hand[data-phase='done'] .hand-stage {
+    transform: translateX(calc((clamp(220px, 25vw, 310px) + clamp(28px, 6vw, 88px)) / -2));
+  }
+}
+
+/* The paper, where it rests. The button inside is the thing that travels. */
+.hand-rest {
+  position: relative;
+  z-index: 3;
+  justify-self: end;
+  width: clamp(220px, 25vw, 310px);
+}
+.hand-paper {
+  display: block;
+  width: 100%;
+  padding: 0;
+  border: 0;
+  border-radius: 6px;
+  background: none;
+  cursor: grab;
+  touch-action: none;
+  transform: translate(var(--px, 0px), var(--py, 0px)) rotate(-6deg);
+  transform-origin: center;
+  transition:
+    transform 0.9s var(--ease),
+    opacity 0.35s ease;
+}
+.hand-paper.is-dragging {
+  cursor: grabbing;
+  transition: none;
+  transform: translate(var(--px, 0px), var(--py, 0px)) rotate(-2deg) scale(1.03);
+}
+/* Boo takes it: it flies to his hands and is gone */
+.hand[data-phase='handing'] .hand-paper,
+.hand[data-phase='reading'] .hand-paper {
+  transform: translate(var(--to-boo-x), var(--to-boo-y)) rotate(4deg) scale(0.26);
+  opacity: 0;
+  transition:
+    transform 0.9s var(--ease),
+    opacity 0.3s ease 0.6s;
+}
+/* …and comes back clipped to the corner of the card it became: the paper is kept */
+.hand[data-phase='found'] .hand-paper,
+.hand[data-phase='remind'] .hand-paper,
+.hand[data-phase='done'] .hand-paper {
+  cursor: pointer;
+  transform: translate(var(--to-card-x), var(--to-card-y)) rotate(8deg) scale(0.3);
+  transition:
+    transform 0s,
+    opacity 0.5s ease 0.5s;
+}
+.hand-hint {
+  position: absolute;
+  top: calc(100% + 26px);
+  left: 0;
+  right: 0;
+  margin: 0;
+  color: var(--text-tertiary, var(--text-secondary));
+  font-size: 14px;
+  font-weight: var(--font-weight-medium);
+  text-align: center;
+  transition: opacity 0.3s ease;
+}
+.hand:not([data-phase='idle']) .hand-hint {
+  opacity: 0;
+}
+
+/* Boo, one picture per pose, cross-faded */
+.hand-boo {
+  position: relative;
+  z-index: 2;
+  width: clamp(190px, 21vw, 264px);
+  aspect-ratio: 176 / 192;
+}
+.hand-pose {
+  position: absolute;
+  inset: 0;
+  opacity: 0;
+  transition: opacity 0.3s ease;
+}
+.hand-pose[data-on='true'] {
+  opacity: 1;
+}
+.hand-pose > span {
+  width: 100% !important;
+  height: 100% !important;
+}
+
+/* What Boo says, above his head */
+@keyframes say {
+  from {
+    opacity: 0;
+    transform: translate(-50%, 8px) scale(0.96);
+  }
+}
+.hand-say {
+  position: absolute;
+  bottom: calc(100% + 14px);
+  left: 50%;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  width: max-content;
+  max-width: min(300px, 78vw);
+  padding: 12px 18px;
+  border-radius: 22px;
+  background: var(--surface-card);
+  color: var(--text-primary);
+  font-size: 16px;
+  line-height: 1.3;
+  letter-spacing: -0.012em;
+  text-align: left;
+  transform: translate(-50%, 0);
+  transform-origin: bottom center;
+  animation: say 0.4s var(--ease) both;
+  box-shadow:
+    inset 0 0 0 1px var(--border-card),
+    0 16px 36px -14px color-mix(in srgb, var(--accent-primary) 45%, transparent);
+}
+.hand-say::after {
+  content: '';
+  position: absolute;
+  bottom: -6px;
+  left: calc(50% - 7px);
+  width: 14px;
+  height: 14px;
+  border-radius: 3px;
+  background: inherit;
+  box-shadow: 1px 1px 0 var(--border-card);
+  transform: rotate(45deg);
+}
+.hand-yes {
+  flex: none;
+  height: 44px;
+  margin: -4px -8px -4px 0;
+  padding: 0 20px;
+  border: 0;
+  border-radius: 999px;
+  background: var(--accent-primary);
+  color: var(--text-on-accent);
+  font: inherit;
+  font-weight: var(--font-weight-medium);
+}
+
+/* The card's place: an empty outline until Boo has read the paper */
+.hand-slot {
+  position: relative;
+  justify-self: start;
+  align-self: stretch;
+  width: clamp(290px, 31vw, 360px);
+  /* Room around the card for its whole shadow: the fade below clips at this box's edge, so the box must be wider
+     than the shadow, or the glow ends in a straight line */
+  --bleed: 160px;
+  pointer-events: none;
+  box-sizing: content-box;
+  margin: 0 calc(var(--bleed) * -1);
+  padding: 0 var(--bleed);
+  overflow: hidden;
+  -webkit-mask-image: linear-gradient(to bottom, #000 72%, transparent 99%);
+  mask-image: linear-gradient(to bottom, #000 72%, transparent 99%);
+}
+.hand-card {
+  margin-top: 28px;
+  opacity: 0;
+  transform: translateY(36px) scale(0.97);
+  transform-origin: top center;
+  transition:
+    opacity 0.5s ease,
+    transform 0.8s var(--ease);
+}
+.hand[data-phase='found'] .hand-card,
+.hand[data-phase='remind'] .hand-card,
+.hand[data-phase='done'] .hand-card {
+  opacity: 1;
+  transform: none;
+}
+@keyframes shimmer {
+  to {
+    background-position: -200% 0;
+  }
+}
+.hand-skel {
+  position: absolute;
+  inset: 28px var(--bleed) 0;
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+  padding: 40px 28px;
+  border: 1.5px dashed var(--border-control);
+  border-bottom: 0;
+  border-radius: 22px 22px 0 0;
+  transition: opacity 0.4s ease;
+}
+.hand-skel i {
+  height: 14px;
+  border-radius: 999px;
+  background: var(--border-card);
+}
+.hand-skel i:nth-child(1) {
+  width: 34%;
+}
+.hand-skel i:nth-child(2) {
+  width: 78%;
+  height: 22px;
+}
+.hand-skel i:nth-child(3) {
+  width: 52%;
+  margin-bottom: 14px;
+}
+.hand-skel i:nth-child(n + 4) {
+  height: 52px;
+  border-radius: 18px;
+}
+/* While Boo reads, the outline comes alive */
+.hand[data-phase='handing'] .hand-skel i,
+.hand[data-phase='reading'] .hand-skel i {
+  background: linear-gradient(90deg, var(--border-card) 25%, var(--accent-primary-subtle) 50%, var(--border-card) 75%) 0 0 / 200% 100%;
+  animation: shimmer 1.3s linear infinite;
+}
+.hand[data-phase='found'] .hand-skel,
+.hand[data-phase='remind'] .hand-skel,
+.hand[data-phase='done'] .hand-skel {
+  opacity: 0;
+}
+
+/* The three steps: where you are, and a way to jump */
+.hand-steps {
+  display: flex;
+  gap: 4px;
+  padding: 4px;
+  border-radius: 999px;
+}
+.hand-steps button {
+  display: inline-flex;
+  height: 44px;
+  align-items: center;
+  gap: 10px;
+  padding: 0 18px 0 8px;
+  border: 0;
+  border-radius: 999px;
+  background: none;
+  color: var(--text-secondary);
+  font: inherit;
+  font-size: 15px;
+  font-weight: var(--font-weight-medium);
+  letter-spacing: -0.01em;
+  white-space: nowrap;
+  transition:
+    background-color 0.3s ease,
+    color 0.3s ease;
+}
+.hand-steps b {
+  display: grid;
+  width: 28px;
+  height: 28px;
+  place-items: center;
+  border-radius: 999px;
+  background: var(--surface-subtle);
+  font-size: 13px;
+  font-weight: var(--font-weight-medium);
+}
+.hand-steps .tab-on b {
+  background: var(--accent-primary);
+  color: var(--text-on-accent);
+}
+
+/* Phone: the paper and Boo side by side, the card under them */
+@media (max-width: 719px) {
+  .hand {
+    margin-top: 96px;
+    gap: 24px;
+  }
+  .hand-stage {
+    grid-template-columns: 1fr 1fr;
+    grid-template-rows: auto 300px;
+    row-gap: 36px;
+    column-gap: 12px;
+    height: auto;
+  }
+  .hand-rest {
+    justify-self: center;
+    width: min(172px, 94%);
+  }
+  .hand-hint {
+    top: calc(100% + 12px);
+    font-size: 13px;
+  }
+  .hand-boo {
+    justify-self: center;
+    width: min(150px, 90%);
+    transition: transform 0.9s var(--ease);
+  }
+  /* Once the paper is gone, Boo moves to the middle, over the card */
+  .hand[data-phase='found'] .hand-boo,
+  .hand[data-phase='remind'] .hand-boo,
+  .hand[data-phase='done'] .hand-boo {
+    transform: translateX(calc(-25vw + 5px));
+  }
+  .hand-say {
+    left: auto;
+    right: -6px;
+    max-width: min(250px, 70vw);
+    font-size: 15px;
+    transform: none;
+    transform-origin: bottom right;
+    animation-name: say-phone;
+  }
+  .hand-say::after {
+    left: auto;
+    right: 62px;
+  }
+  .hand-slot {
+    grid-column: 1 / -1;
+    justify-self: center;
+    --bleed: 100px;
+    width: min(330px, 88%);
+  }
+  .hand-steps button {
+    padding: 0 12px 0 8px;
+    gap: 6px;
+    font-size: 13px;
+  }
+  .hand-steps button:not(.tab-on) span {
+    display: none;
+  }
+  .hand-steps button:not(.tab-on) {
+    padding: 0 8px;
+  }
+}
+@keyframes say-phone {
+  from {
+    opacity: 0;
+    transform: translateY(8px) scale(0.96);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+  .hand *,
+  .hand *::after {
+    animation: none !important;
+    transition-duration: 0.01s !important;
+    transition-delay: 0s !important;
+  }
+}

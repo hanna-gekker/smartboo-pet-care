@@ -1,0 +1,35 @@
+---
+// The page shell of the marketing site: the head and the logo header.
+import { Logo } from '../../../src/components/Logo'
+import '../styles/site.css'
+
+interface Props {
+  title?: string
+  description?: string
+}
+const { title = 'SmartBoo — Just hand it to Boo.', description = 'SmartBoo keeps everything about your pets in one place.' } = Astro.props
+---
+
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="color-scheme" content="light dark" />
+    <title>{title}</title>
+    <meta name="description" content={description} />
+    <link rel="icon" type="image/png" href="/favicon.png" />
+    <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
+  </head>
+  <body>
+    <header class="pt-safe relative z-10 mx-auto flex w-full max-w-[1200px] items-center justify-between px-16 pb-8 sm:px-32">
+      <a href="/" aria-label="SmartBoo, home" class="flex min-h-[44px] items-center rounded-8"><Logo /></a>
+      <a href="#waitlist" class="press inline-flex h-[44px] items-center rounded-full bg-surface-card px-24 text-body-s font-medium text-text-primary ring-1 ring-inset ring-border-card">
+        Join the waitlist
+      </a>
+    </header>
+
+    <slot />
+
+  </body>
+</html>
