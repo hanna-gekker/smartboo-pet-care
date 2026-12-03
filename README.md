@@ -48,3 +48,7 @@ Opens at http://localhost:5173 with sample pets. Boo is simulated for now.
 ## Status
 
 Early development. Demo on December 2, 2026.
+
+## License
+
+© 2026 Hanna Gekker. All rights reserved. The code is here to read, not to reuse.
