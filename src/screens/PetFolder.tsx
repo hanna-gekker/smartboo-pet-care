@@ -1,5 +1,5 @@
-import { useRef, useState } from 'react'
-import { useNavigate, useParams } from 'react-router'
+import { useEffect, useRef, useState } from 'react'
+import { useLocation, useNavigate, useParams } from 'react-router'
 import { AttentionCard } from '../components/AttentionCard'
 import { BooBubble } from '../components/BooBubble'
 import { BottomSheet } from '../components/BottomSheet'
@@ -45,8 +45,10 @@ const filters: { key: 'all' | RecordType; label: string }[] = [
 export function PetFolder() {
   const { id = '' } = useParams()
   const navigate = useNavigate()
+  /** Opened from elsewhere on one kind of history (the care sheet's Meds now → "meds"). */
+  const openOn = (useLocation().state as { history?: RecordType } | null)?.history
   const { pets, records, vaccines, meds, documents, tasks, toggleTask } = useApp()
-  const [filter, setFilter] = useState<'all' | RecordType>('all')
+  const [filter, setFilter] = useState<'all' | RecordType>(openOn ?? 'all')
   const [query, setQuery] = useState('')
   const [searching, setSearching] = useState(false)
   const [openRecord, setOpenRecord] = useState<string | null>(null)
@@ -56,6 +58,9 @@ export function PetFolder() {
   const openBoo = useUi((s) => s.openBoo)
   const historyRef = useRef<HTMLDivElement>(null)
   const pet = petById(pets, id)
+  useEffect(() => {
+    if (openOn) historyRef.current?.scrollIntoView({ block: 'start' })
+  }, [openOn])
 
   if (!pet) {
     return (

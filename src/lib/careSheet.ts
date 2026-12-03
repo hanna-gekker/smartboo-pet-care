@@ -72,8 +72,13 @@ function taskDays(task: Task, days: string[]): boolean[] {
   return on
 }
 
-/** "16 mg · daily" → "16 mg" */
-const doseOnly = (dose: string) => dose.split(' · ')[0].trim()
+/** The dose without how often, when the line over it gives the times: "16 mg · daily" → "16 mg", "4 drops, twice a day"
+ *  → "4 drops". Without times, "twice a day" is the only place that says it, so it stays. */
+const HOW_OFTEN = /[\s,]*(?:(?:once|twice|three times|\d+ times)\s+)?(?:a|per|every)\s+day$|[\s,]*daily$/i
+const doseOnly = (dose: string, timed: boolean) => {
+  const d = dose.split(' · ')[0]
+  return (timed ? d.replace(HOW_OFTEN, '') : d).trim()
+}
 
 /** A med given every day while the sheet is in use: a course (it has an end), or one whose doses repeat daily. */
 function dailyMeds(p: Pet, data: AppData, first: string, last: string): Med[] {
@@ -102,7 +107,7 @@ export function buildCareSheet(petIds: string[], from: string | undefined, to: s
       return {
         when: [times.map(formatTime).join(', '), 'Every day'].filter(Boolean).join(' · '),
         time: times[0],
-        title: [m.name, doseOnly(m.dose)].filter(Boolean).join(' '),
+        title: [m.name, doseOnly(m.dose, times.length > 0)].filter(Boolean).join(' '),
         detail: m.until ? `until ${formatDay(m.until)}` : undefined,
         on: days.map((d) => (!m.start || d >= m.start) && (!m.until || d <= m.until)),
       }

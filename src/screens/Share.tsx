@@ -90,9 +90,9 @@ export function Share() {
   const openBoo = useUi((s) => s.openBoo)
   const navigate = useNavigate()
   /** Leaves for another screen (Edit pet) and comes back to the same sheet. */
-  const keepAndGo = (to: string) => {
+  const keepAndGo = (to: string, state?: unknown) => {
     navigate('.', { replace: true, state: { set, step, chosen, stay } })
-    navigate(to)
+    navigate(to, { state })
   }
   const saveItem = (petId: string, item: RoutineItem) => {
     const pet = app.pets.find((p) => p.id === petId)
@@ -295,7 +295,7 @@ export function Share() {
                   <SectionTitle>Meds now</SectionTitle>
                   <div className="flex flex-col gap-8">
                     {p.meds.map((m, i) => (
-                      <RoutineCard key={`${m.title}-${i}`} icon="pill" when={m.when} title={m.title} detail={m.detail} days={sheet.days.length ? stripOf(sheet.days, m.on) : undefined} note={i === p.meds.length - 1 ? `Filled in from ${p.pet.name}’s meds.` : undefined} />
+                      <RoutineCard key={`${m.title}-${i}`} icon="pill" when={m.when} title={m.title} detail={m.detail} days={sheet.days.length ? stripOf(sheet.days, m.on) : undefined} note={i === p.meds.length - 1 ? `Filled in from ${p.pet.name}’s meds.` : undefined} onClick={() => keepAndGo(`/pets/${p.pet.id}`, { history: 'meds' })} />
                     ))}
                   </div>
                 </>
