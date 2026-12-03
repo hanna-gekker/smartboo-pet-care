@@ -4,7 +4,7 @@
 
 SmartBoo is an iOS app for US pet owners that keeps everything about your pets in one place. Hand Boo, the built-in assistant, a paper from the vet or tell it what happened. Boo files it in the right pet's folder, remembers what's due and when, and pulls up the record you need in seconds — ready to share as a PDF.
 
-**Try it:** [smartboo-pet-care.pages.dev](https://smartboo-pet-care.pages.dev) — the web version with sample pets, best at phone width (Boo is simulated for now). On iPhone: TestFlight (invite only).
+**Try it:** [smartboo-pet-care.pages.dev](https://smartboo-pet-care.pages.dev) — the web version with sample pets, best at phone width. Boo is real: it runs on Claude. On iPhone: TestFlight (invite only).
 
 Building in the [UX Hero](https://uxhero.design) Design Engineer cohort.
 
@@ -19,15 +19,16 @@ Pet records are scattered across clinic emails, PDFs, paper and memory. Vaccine 
 - **Today and Schedule** — what's due for every pet, with simple checkboxes.
 - **Pet folders** — papers, vaccines, meds and notes for each pet, any species.
 - **Share** — a clean PDF of the record via the iOS share sheet.
+- **Care sheet for a pet sitter** — the pet's routine, meds on their days, good to know and who to call; with your dates away, a box for each day.
 - **Talk to Boo** — by voice or text. Boo never makes things up, never guesses which pet, and doesn't give diagnoses or doses.
 
-Until the demo, data stays on the phone: no accounts, no sign-in.
+Data stays on the phone: no accounts, no sign-in.
 
 ## Tech stack
 
 - Vite + React + TypeScript + Tailwind CSS, design tokens from Figma Variables
 - Capacitor → iOS (TestFlight); web version on Cloudflare Pages
-- Boo's AI runs in one Cloudflare Pages Function
+- Boo runs on Claude (Anthropic API) in one Cloudflare Pages Function; the key is a Cloudflare secret, never in the app
 - Storybook for components
 
 ## Components
@@ -43,11 +44,11 @@ npm install
 npm run dev
 ```
 
-Opens at http://localhost:5173 with sample pets. Boo is simulated for now.
+Opens at http://localhost:5173; "Try with sample pets" fills it with a sample household. For the real Boo, run `npm run functions` in a second terminal (it needs your own key in `.dev.vars`); without it, `VITE_BOO=fake npm run dev` uses a stand-in Boo.
 
 ## Status
 
-Early development. Demo on December 2, 2026.
+First version shown at the cohort demo on December 2, 2026. Now in TestFlight and still growing.
 
 ## License
 
