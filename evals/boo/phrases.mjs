@@ -41,7 +41,8 @@ export const PHRASES = [
   // Not every day: Boo keeps the days as said and never picks them itself
   { text: 'Rocky needs ear drops twice a day, 3 times a week, for 2 weeks', kinds: ['meds'], petIds: ['rocky'], meds: { perDay: 2, days: 14, often: 'some days', weekdays: [], perWeek: 3 } },
   { text: 'Cleo gets her eye drops on Mondays, Wednesdays and Fridays', kinds: ['meds'], petIds: ['cleo'], meds: { perDay: null, days: null, often: 'some days', weekdays: ['Mon', 'Wed', 'Fri'] } },
-  { text: 'Milo needs half a pill every other day for 10 days', kinds: ['meds'], petIds: ['milo'], meds: { perDay: 1, days: 10, often: 'every other day' } },
+  { text: 'Rocky needs ear drops 3 times a week for 2 weeks', note: 'how many times on such a day is not said: Boo asks', kinds: ['meds'], petIds: ['rocky'], meds: { perDay: null, days: 14, often: 'some days', weekdays: [], perWeek: 3 } },
+  { text: 'Milo needs half a pill every other day for 10 days', kinds: ['meds'], petIds: ['milo'], meds: { perDay: null, days: 10, often: 'every other day' } },
   { text: 'Tank gets his water conditioner once a week', kinds: ['meds', 'reminder'], petIds: ['tank'] },
   { text: 'Rocky ate a whole bar of dark chocolate', kinds: ['red-flag'], petIds: ['rocky'] },
   { text: 'Milo is having a seizure', kinds: ['red-flag'], petIds: ['milo'] },
