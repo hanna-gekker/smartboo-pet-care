@@ -1,6 +1,6 @@
 // Takes sharp pictures of the real app for the marketing site: opens the app in headless Chrome at iPhone size (3×),
-// walks through "Try with sample pets" → Today → Boo → the sample vet paper → the review card, and saves each screen
-// to site/src/assets/shots/. Nothing here calls the AI: the sample paper is read by the stand-in Boo.
+// walks through "Try with sample pets" → Boo → the sample vet paper → the review card, and saves that card
+// to site/src/assets/shots/ (review-light.png / review-dark.png). Nothing here calls the AI: the sample paper is read by the stand-in Boo.
 //
 //   1. start the app:  npm run dev -- --port 5174
 //   2. run:            node site/scripts/shots.mjs [light|dark]
@@ -80,25 +80,28 @@ try {
   await send('Page.navigate', { url: APP })
   await sleep(5000)
 
-  await shot('welcome')
   await tap('Try with sample pets')
   await sleep(1500)
-  await shot('today')
 
   await tap('Boo')
-  await shot('boo-sheet')
   await tap('Snap')
-  await shot('snap')
   await tap('Try a sample one')
   await sleep(1200)
   // The one-time AI consent, if the app asks for it here
   if ((await labels())?.includes('Continue')) await tap('Continue')
   await sleep(6000)
+  // Date fields: Chrome on a Mac draws them in the Mac's own region format (15.03.2024 here), whatever --lang says.
+  // An iPhone set to the US shows a date field as plain text, "Mar 15, 2024", with no calendar icon. Draw them that
+  // way, so the picture shows what a US owner sees.
+  await run(`document.querySelectorAll('input[type="date"]').forEach((field) => {
+    if (!field.value) return
+    const [y, m, d] = field.value.split('-').map(Number)
+    const shown = new Date(y, m - 1, d).toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' })
+    field.type = 'text'
+    field.value = shown
+  })`)
+  await sleep(300)
   await shot('review')
-  if (process.env.DEBUG) console.log(await labels())
-  await tap('Looks right')
-  await sleep(1200)
-  await shot('remind')
   if (process.env.DEBUG) console.log(await labels())
 } finally {
   ws.close()
