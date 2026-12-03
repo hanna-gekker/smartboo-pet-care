@@ -1,31 +1,53 @@
-// The pet sitter's care sheet (Share → Pet sitter): for the days you are away, what to do for each pet, with a box
-// per day to tick — Figma "Care sheet · Letter" (✏️ Drafts, Nov 30). One builder for the preview and the PDF.
+// The pet sitter's care sheet (Share → Pet sitter) — Figma "Pet sitter · care sheet 2.0" (✏️ Drafts, Dec 1),
+// COMPONENTS §50. One builder for the screen and the PDF.
 //
-// Rows come from three places:
-//  - the pet's Daily routine (Edit → Care): every day;
-//  - a course of meds during the stay, at the times its doses are set for: on the days of the course;
-//  - anything else due during the stay (a reminder, a monthly flea tube, a vet visit, a repeating chore): only on
-//    its own day(s). Not the owner's insurance claims.
+// Without dates it is a plain instruction: the routine in its groups (Every day, Every other day, Every week, Some
+// days), the meds being given now, good to know, who to call. With the days you are away, every row gets a box on
+// each day it is due, and the things due in those days (a reminder, a monthly flea tube, a vet visit) are added
+// under "While you're away". Not the owner's insurance claims.
 
-import type { AppData, Pet, Task } from '../data/types'
+import type { AppData, Med, Pet, RoutineItem, Task } from '../data/types'
 import { isDoseOf } from '../data/useApp'
-import { addDays, ageShort, daysBetween, formatDay, formatTime } from './dates'
+import { addDays, addMonths, ageShort, daysBetween, formatDay, formatTime, today } from './dates'
 import { formatPhone } from './phone'
+import { byTime, dueOn, groupRoutine, whenLabel } from './routine'
 import { speciesLabel } from './species'
 
 /** The longest stay a care sheet covers (four pages of a week each per pet). */
 export const MAX_DAYS = 28
 
-export type CareRow = { time?: string; title: string; detail?: string; /** a box on each of these days (indexes into `days`) */ on: boolean[] }
+export type CareRow = {
+  /** The line over the title: "7:30 AM", "Sundays · 10 AM", "Sun, Dec 7", "9 AM · Every day". */
+  when: string
+  time?: string
+  title: string
+  detail?: string
+  photo?: string
+  /** With dates: is it due on each day (indexes into `days`)? Empty without dates. */
+  on: boolean[]
+  /** The routine item behind the row (tap → edit it). */
+  item?: RoutineItem
+}
 export type CareGroup = { title: string; rows: CareRow[] }
-export type CarePet = { pet: Pet; line: string; allergies: string[]; notes: string[]; groups: CareGroup[] }
+export type CarePet = {
+  pet: Pet
+  line: string
+  allergies: string[]
+  notes: string[]
+  /** The routine's groups, then "While you're away" (with dates). */
+  groups: CareGroup[]
+  /** Meds now: courses and daily meds. */
+  meds: CareRow[]
+}
 export type CareContact = { name: string; phone?: string }
-export type CareSheet = { from: string; to: string; days: string[]; pets: CarePet[]; contacts: CareContact[] }
+export type CareSheet = { from?: string; to?: string; days: string[]; pets: CarePet[]; contacts: CareContact[] }
 
-/** "Fri, Dec 5 – Tue, Dec 9, 2026" */
-export function stayLabel(from: string, to: string): string {
+export const AWAY = 'While you’re away'
+
+/** "Fri, Dec 5 – Tue, Dec 9, 2026" (`year: false`: without the year) */
+export function stayLabel(from: string, to: string, year = true): string {
   const a = formatDay(from, { weekday: 'short', month: 'short', day: 'numeric' })
-  const b = formatDay(to, { weekday: 'short', month: 'short', day: 'numeric', year: 'numeric' })
+  const b = formatDay(to, { weekday: 'short', month: 'short', day: 'numeric', year: year ? 'numeric' : undefined })
   return from === to ? b : `${a} – ${b}`
 }
 
@@ -45,47 +67,62 @@ function taskDays(task: Task, days: string[]): boolean[] {
     const i = days.indexOf(d)
     if (i >= 0) on[i] = true
     if (!task.repeat) break
-    d = task.repeat === 'day' ? addDays(d, 1) : task.repeat === 'week' ? addDays(d, 7) : task.repeat === 'month' ? addMonth(d, 1) : addMonth(d, 12)
+    d = task.repeat === 'day' ? addDays(d, 1) : task.repeat === 'week' ? addDays(d, 7) : task.repeat === 'month' ? addMonths(d, 1) : addMonths(d, 12)
   }
   return on
 }
-const addMonth = (day: string, n: number) => {
-  const [y, m, dd] = day.split('-').map(Number)
-  const date = new Date(y, m - 1 + n, dd)
-  return `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, '0')}-${String(date.getDate()).padStart(2, '0')}`
+
+/** "16 mg · daily" → "16 mg" */
+const doseOnly = (dose: string) => dose.split(' · ')[0].trim()
+
+/** A med given every day while the sheet is in use: a course (it has an end), or one whose doses repeat daily. */
+function dailyMeds(p: Pet, data: AppData, first: string, last: string): Med[] {
+  return data.meds.filter((m) => {
+    if (m.petId !== p.id || (m.until && m.until < first) || (m.start && m.start > last)) return false
+    return !!m.until || data.tasks.some((t) => isDoseOf(t, m) && t.repeat === 'day')
+  })
 }
 
-/** Morning before noon, Afternoon before 5 PM, then Evening; a row without a time goes under Any time. */
-const partOfDay = (time?: string) => (!time ? 'Any time' : time < '12:00' ? 'Morning' : time < '17:00' ? 'Afternoon' : 'Evening')
-const PARTS = ['Morning', 'Afternoon', 'Evening', 'Any time']
-
-export function buildCareSheet(petIds: string[], from: string, to: string, data: AppData): CareSheet {
-  const days = stayDays(from, to)
-  const last = days[days.length - 1] ?? from
+export function buildCareSheet(petIds: string[], from: string | undefined, to: string | undefined, data: AppData): CareSheet {
+  const days = from && to ? stayDays(from, to) : []
+  const first = from ?? today()
+  const last = days[days.length - 1] ?? first
   const pets = petIds.map((id) => data.pets.find((p) => p.id === id)).filter((p): p is Pet => !!p)
 
   const carePets: CarePet[] = pets.map((p) => {
-    const daily: CareRow[] = []
-    // The routine: every day
-    for (const r of p.routine ?? []) daily.push({ time: r.time, title: r.title, detail: r.detail, on: days.map(() => true) })
-    // A course of meds (it has an end: a dose every day until then) during the stay, at each time a dose is set for,
-    // on the days of the course. Meds with no end (a monthly flea tube) come in below, on the days they are due.
-    const courses = data.meds.filter((x) => x.petId === p.id && x.until && x.until >= from && (!x.start || x.start <= last))
-    for (const m of courses) {
-      const times = [...new Set(data.tasks.filter((x) => isDoseOf(x, m) && x.time).map((x) => x.time!))].sort()
-      const on = days.map((d) => (!m.start || d >= m.start) && (!m.until || d <= m.until))
-      for (const time of times.length ? times : [undefined]) daily.push({ time, title: m.name, detail: m.dose, on })
-    }
-    // Anything else due during the stay, on its own day(s)
-    const once: CareRow[] = data.tasks
-      // Not the owner's own paperwork (an insurance claim), not a dose of a course already in the rows above
-      .filter((x) => x.petId === p.id && x.kind !== 'insurance' && !courses.some((m) => isDoseOf(x, m)) && !x.doneAt && !x.skippedAt)
-      .map((x) => ({ time: x.time, title: x.title, detail: x.detail, on: taskDays(x, days) }))
-      .filter((r) => r.on.some(Boolean))
+    const groups: CareGroup[] = groupRoutine(p.routine ?? []).map((g) => ({
+      title: g.label,
+      rows: g.items.map((item) => ({ when: whenLabel(item), time: item.time, title: item.title, detail: item.detail, photo: item.photo, item, on: days.map((d) => dueOn(item, d)) })),
+    }))
 
-    const byTime = (a: CareRow, b: CareRow) => (a.time ?? '99').localeCompare(b.time ?? '99')
-    const groups: CareGroup[] = PARTS.map((title) => ({ title, rows: daily.filter((r) => partOfDay(r.time) === title).sort(byTime) })).filter((g) => g.rows.length)
-    if (once.length) groups.push({ title: 'While you’re away', rows: once.sort((a, b) => a.on.indexOf(true) - b.on.indexOf(true) || byTime(a, b)) })
+    // Meds now, at each time a dose is set for, on the days of the course
+    const meds = dailyMeds(p, data, first, last)
+    const medRows: CareRow[] = meds.map((m) => {
+      const times = [...new Set(data.tasks.filter((x) => isDoseOf(x, m) && x.time).map((x) => x.time!))].sort()
+      return {
+        when: [times.map(formatTime).join(', '), 'Every day'].filter(Boolean).join(' · '),
+        time: times[0],
+        title: [m.name, doseOnly(m.dose)].filter(Boolean).join(' '),
+        detail: m.until ? `until ${formatDay(m.until)}` : undefined,
+        on: days.map((d) => (!m.start || d >= m.start) && (!m.until || d <= m.until)),
+      }
+    })
+
+    // With dates: anything else due during the stay, on its own day(s). Not the owner's own paperwork (an insurance
+    // claim), not a dose of a med already in Meds now.
+    if (days.length) {
+      const away: CareRow[] = data.tasks
+        .filter((x) => x.petId === p.id && x.kind !== 'insurance' && !meds.some((m) => isDoseOf(x, m)) && !x.doneAt && !x.skippedAt)
+        .map((x) => {
+          const on = taskDays(x, days)
+          const once = on.filter(Boolean).length === 1
+          const when = [once && formatDay(days[on.indexOf(true)], { weekday: 'short', month: 'short', day: 'numeric' }), x.time && formatTime(x.time)].filter(Boolean).join(' · ')
+          return { when, time: x.time, title: x.title, detail: x.detail, on }
+        })
+        .filter((r) => r.on.some(Boolean))
+        .sort((a, b) => a.on.indexOf(true) - b.on.indexOf(true) || byTime(a, b))
+      if (away.length) groups.push({ title: AWAY, rows: away })
+    }
 
     return {
       pet: p,
@@ -93,6 +130,7 @@ export function buildCareSheet(petIds: string[], from: string, to: string, data:
       allergies: p.allergies,
       notes: (p.careNotes ?? '').split('\n').map((l) => l.trim()).filter(Boolean),
       groups,
+      meds: medRows,
     }
   })
 
@@ -103,7 +141,7 @@ export function buildCareSheet(petIds: string[], from: string, to: string, data:
     ...vets.map((v) => ({ name: [v.name, v.clinic].filter(Boolean).join(' · '), phone: v.phone ? formatPhone(v.phone) : undefined })),
     ...(owner?.name ? [{ name: `${owner.name} (owner)`, phone: owner.phone ? formatPhone(owner.phone) : undefined }] : []),
   ]
-  return { from, to, days, pets: carePets, contacts }
+  return { from: days.length ? from : undefined, to: days.length ? to : undefined, days, pets: carePets, contacts }
 }
 
 function lastWeight(p: Pet, data: AppData): string | undefined {
@@ -111,5 +149,6 @@ function lastWeight(p: Pet, data: AppData): string | undefined {
   return w ? `${w.value} ${p.weightUnit}` : undefined
 }
 
-/** "7:30 AM" or "" */
-export const rowTime = (r: CareRow) => (r.time ? formatTime(r.time) : '')
+/** The care sheet's days as a Day strip: "Fri" over a box or a dash. */
+export const stripOf = (days: string[], on: boolean[]) =>
+  days.map((d, i) => ({ label: formatDay(d, { weekday: 'short' }), name: formatDay(d, { weekday: 'long', month: 'short', day: 'numeric' }), on: on[i] }))

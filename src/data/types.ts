@@ -30,20 +30,31 @@ export type Pet = {
   allergies: string[]
   /** What someone looking after the pet needs to know: food, walks, habits. Free text, written by the owner. */
   careNotes?: string
-  /** What someone looking after the pet does every day (Edit → Care → Daily routine): a box per day on the care sheet. */
+  /** What someone looking after the pet does (Edit → Care → Routine, or the care sheet): a box on each day it is due. */
   routine?: RoutineItem[]
   microchip?: string
   insurance?: string
   vet?: Vet
 }
 
-/** One thing in a pet's daily routine: "7:30 AM · Breakfast · 1 cup kibble". */
+/** How often a routine item comes up: every day, every other day, once a week, or on some days of the week. */
+export type RoutineOften = 'day' | 'other' | 'week' | 'days'
+
+/** One thing in a pet's routine: "7:30 AM · Breakfast · 1 cup kibble". */
 export type RoutineItem = {
   id: string
   /** "07:30". None: any time of day. */
   time?: string
   title: string
   detail?: string
+  /** None: every day (routines made before Dec 2 have none). */
+  often?: RoutineOften
+  /** Every week (one) and Some days (several): the days of the week, 0 = Sunday … 6 = Saturday. */
+  weekdays?: number[]
+  /** Every other day: a day it is due on, YYYY-MM-DD; it comes back every second day from there. */
+  next?: string
+  /** "Feed like this": a small photo, kept as a data URL like a pet's photo. */
+  photo?: string
 }
 
 /** `expense`: money spent on the pet, added by hand. A document (an invoice) can carry an amount too. */

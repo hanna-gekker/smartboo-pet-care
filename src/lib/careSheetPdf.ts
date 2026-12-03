@@ -1,28 +1,30 @@
-// The care sheet as a PDF — Figma "Care sheet · Letter · page 1" (✏️ Drafts, Nov 30): US Letter, made to be printed
-// and put on the fridge. Per pet and per week of the stay, one page: the header, the pet, the grid of things to do
-// with a box for each day, Good to know, If something's wrong, and lines for the sitter's own notes.
-// Colours are the light theme's (paper is white), as in lib/pdf.ts.
+// The care sheet as a PDF — Figma "Pet sitter · care sheet 2.0 · PDF" (✏️ Drafts, Dec 1), COMPONENTS §50: US
+// Letter, made to be printed and put on the fridge. Per pet one page (with dates: one per week of the stay): the
+// header, the pet, the table of things to do in its groups (Every day … Meds now … While you're away) with a photo
+// where there is one, then Good to know, If something's wrong and lines for the sitter's own notes.
+// Without dates the table has a "when" column; with dates a box on each day a row is due and a dash on the others.
+// Colours are the light theme's (paper is white), as in lib/pdf.ts. Meaning never rides on colour alone.
 
 import { ACCENT, INK, MUTED, WARN, wordmarkPng } from './pdf'
-import { rowTime, stayLabel, type CarePet, type CareSheet } from './careSheet'
+import { AWAY, stayLabel, type CareGroup, type CarePet, type CareSheet } from './careSheet'
 import { formatDay } from './dates'
 import { isCutout } from './photo'
 import { shareFile } from './shareFile'
 
-const LINE = '#F3F5FA' // surface/subtle = neutral/90: row lines
+const LINE = '#DFE3EE' // border/card on paper: row lines
 const BOX = '#8E93AD' // border/control = navy/400: the boxes to tick
-const TERTIARY = '#6E6E75' // text/tertiary = gray/500: "—" on a day with nothing to do
-const PANEL = '#F8F9FD' // surface/canvas = neutral/80: the pet strip, Good to know
-const HONEY = '#FFF6E5' // status/waiting-bg = honey/40: If something's wrong, the allergy pill
-const DOT = '#EF4F6C' // status/waiting-dot = rose/500
+const TERTIARY = '#6E6E75' // text/tertiary = gray/500: "–" on a day with nothing to do
+const PANEL = '#F3F5FA' // surface/subtle: Good to know
+const HONEY = '#FFF6E5' // status/waiting-bg = honey/40: If something's wrong
+const HONEY_EDGE = '#F2D9A6' // status/waiting-border
 
 const W = 612
 const H = 792
-const M = 40
+const M = 32
 const WEEK = 7
 
-/** The pet's photo as a PNG for jsPDF: a plain photo in a circle, a sticker as it is. */
-async function roundPhoto(src: string): Promise<string | undefined> {
+/** A photo drawn into a square PNG for jsPDF: a sticker whole, a plain photo cropped to fill, corners rounded. */
+async function squarePhoto(src: string, size: number, radius: number): Promise<string | undefined> {
   const img = new Image()
   img.src = src
   try {
@@ -30,15 +32,14 @@ async function roundPhoto(src: string): Promise<string | undefined> {
   } catch {
     return undefined
   }
-  const s = 132
+  const s = size * 3
   const canvas = document.createElement('canvas')
   canvas.width = canvas.height = s
   const ctx = canvas.getContext('2d')!
-  // A sticker (a cut-out) stands on its own, whole; a plain photo fills a circle
   const sticker = isCutout(src)
   if (!sticker) {
     ctx.beginPath()
-    ctx.arc(s / 2, s / 2, s / 2, 0, Math.PI * 2)
+    ctx.roundRect(0, 0, s, s, radius * 3)
     ctx.clip()
   }
   const k = (sticker ? Math.min : Math.max)(s / img.naturalWidth, s / img.naturalHeight)
@@ -46,11 +47,19 @@ async function roundPhoto(src: string): Promise<string | undefined> {
   return canvas.toDataURL('image/png')
 }
 
+/** The pet's table: the routine's groups, Meds now, then While you're away. */
+function tableOf(p: CarePet): CareGroup[] {
+  const routine = p.groups.filter((g) => g.title !== AWAY)
+  const away = p.groups.filter((g) => g.title === AWAY)
+  return [...routine, ...(p.meds.length ? [{ title: 'Meds now', rows: p.meds }] : []), ...away]
+}
+
 export async function makeCareSheetPdf(sheet: CareSheet): Promise<Blob> {
   const { jsPDF } = await import('jspdf')
   const doc = new jsPDF({ unit: 'pt', format: 'letter' })
   const logo = await wordmarkPng()
-  const dates = stayLabel(sheet.from, sheet.to)
+  const dates = sheet.from && sheet.to ? stayLabel(sheet.from, sheet.to) : ''
+  const withDates = sheet.days.length > 0
   let first = true
 
   const font = (size: number, color: string, style: 'normal' | 'bold' = 'normal') => {
@@ -67,164 +76,189 @@ export async function makeCareSheetPdf(sheet: CareSheet): Promise<Blob> {
   }
 
   for (const p of sheet.pets) {
-    const photo = p.pet.photo ? await roundPhoto(p.pet.photo) : undefined
-    // A page per week of the stay
-    for (let w = 0; w < Math.max(1, Math.ceil(sheet.days.length / WEEK)); w++) {
+    const photo = p.pet.photo ? await squarePhoto(p.pet.photo, 64, 16) : undefined
+    const table = tableOf(p)
+    // The rows' own photos, once
+    const thumbs = new Map<string, string | undefined>()
+    for (const g of table) for (const r of g.rows) if (r.photo && !thumbs.has(r.photo)) thumbs.set(r.photo, await squarePhoto(r.photo, 32, 8))
+    const weeks = withDates ? Math.ceil(sheet.days.length / WEEK) : 1
+    for (let w = 0; w < weeks; w++) {
       if (!first) doc.addPage()
       first = false
-      const days = sheet.days.slice(w * WEEK, w * WEEK + WEEK)
-      await page(p, days, w * WEEK, photo)
+      page(p, table, thumbs, sheet.days.slice(w * WEEK, w * WEEK + WEEK), w * WEEK, photo)
     }
   }
 
-  async function page(p: CarePet, days: string[], offset: number, photo?: string) {
+  function page(p: CarePet, table: CareGroup[], thumbs: Map<string, string | undefined>, days: string[], offset: number, photo?: string) {
     let y = M
     // Header: the wordmark; Care sheet and the dates on the right
-    const lh = 20
+    const lh = 22
     doc.addImage(logo.data, 'PNG', M, y, (logo.w / logo.h) * lh, lh)
-    font(12, INK, 'bold')
+    font(11, INK, 'bold')
     doc.text('Care sheet', W - M, y + 9, { align: 'right' })
-    font(9, MUTED)
-    doc.text(dates, W - M, y + 22, { align: 'right' })
-    y += 40
+    if (dates) {
+      font(9, MUTED)
+      doc.text(dates, W - M, y + 23, { align: 'right' })
+    }
+    y += 44
 
     // The pet: photo, name, a line of facts, the allergy pill
-    const stripH = 60
-    doc.setFillColor(PANEL)
-    doc.roundedRect(M, y, W - 2 * M, stripH, 12, 12, 'F')
-    let x = M + 12
+    let x = M
     if (photo) {
-      doc.addImage(photo, 'PNG', x, y + 8, 44, 44)
-      x += 56
+      doc.addImage(photo, 'PNG', x, y, 64, 64)
+      x += 80
     }
-    const allergy = p.allergies.length ? `No ${p.allergies.join(', no ').toLowerCase()}` : ''
-    font(8.5, WARN, 'bold')
-    const pillW = allergy ? Math.min(180, doc.getTextWidth(allergy) + 34) : 0
-    font(17, INK, 'bold')
-    doc.text(fit(p.pet.name, W - M - 12 - pillW - x - 12), x, y + 27)
-    font(8.5, MUTED)
-    doc.text(fit(p.line, W - M - 12 - pillW - x - 12), x, y + 42)
-    if (allergy) {
-      const px = W - M - 12 - pillW
-      doc.setFillColor(HONEY)
-      doc.roundedRect(px, y + 19, pillW, 22, 11, 11, 'F')
-      doc.setFillColor(DOT)
-      doc.circle(px + 12, y + 30, 3, 'F')
-      font(8.5, WARN, 'bold')
-      doc.text(fit(allergy, pillW - 28), px + 20, y + 33)
-    }
-    y += stripH + 18
-
-    // The grid: Every day, then the days as columns with a box in each
-    // The days share what the task column leaves, up to 64 each
-    const DW = Math.min(64, (W - 2 * M - 196) / days.length)
-    const TW = W - 2 * M - DW * days.length
-    const col = (i: number) => M + TW + i * DW + DW / 2
-    const gridHead = (title: string) => {
-      font(11, INK, 'bold')
-      doc.text(title, M, y + 10)
-      font(8.5, MUTED, 'bold')
-      // "Tue 1"
-      days.forEach((d, i) => doc.text(`${formatDay(d, { weekday: 'short' })} ${Number(d.slice(8))}`, col(i), y + 10, { align: 'center' }))
-      y += 18
-      doc.setDrawColor(LINE)
+    font(24, INK, 'bold')
+    doc.text(fit(p.pet.name, W - M - x), x, y + 24)
+    font(9.5, MUTED)
+    doc.text(fit(p.line, W - M - x), x, y + 40)
+    if (p.allergies.length) {
+      const text = `Allergic to ${p.allergies.map((a) => a.toLowerCase()).join(', ')}`
+      font(9, WARN, 'bold')
+      const pw = Math.min(W - M - x, doc.getTextWidth(text) + 34)
+      doc.setDrawColor(WARN)
+      doc.setLineWidth(0.8)
+      doc.roundedRect(x, y + 47, pw, 18, 9, 9, 'S')
+      // The alert icon: a ring with a bar, so it reads without colour
+      doc.circle(x + 12, y + 56, 4.2, 'S')
       doc.setLineWidth(1)
-      doc.line(M, y, W - M, y)
+      doc.line(x + 12, y + 53.8, x + 12, y + 56.6)
+      doc.line(x + 12, y + 58, x + 12, y + 58.4)
+      doc.text(fit(text, pw - 28), x + 22, y + 59.5)
     }
-    gridHead('Every day')
+    y += 64 + 20
+
+    // The table: when · what (and a photo) · a column per day with dates
+    const DW = withDates ? 36 : 0
+    const daysX = W - M - DW * days.length
+    const col = (i: number) => daysX + i * DW + DW / 2
+    const WHEN = 92
+    const textW = (has: boolean) => daysX - M - WHEN - (has ? 44 : 8)
+    const dayHeads = () => {
+      days.forEach((d, i) => {
+        font(8.5, INK, 'bold')
+        doc.text(formatDay(d, { weekday: 'short' }), col(i), y - 10, { align: 'center' })
+        font(8, MUTED)
+        doc.text(String(Number(d.slice(8))), col(i), y, { align: 'center' })
+      })
+    }
     /** A long list goes on to the next page, under the same day columns. */
     const room = (h: number) => {
       if (y + h <= H - 48) return
       doc.addPage()
-      y = M
-      gridHead(`${p.pet.name} · continued`)
+      y = M + 20
+      font(10, MUTED, 'bold')
+      doc.text(`${p.pet.name} · continued`, M, y)
+      if (withDates) dayHeads()
+      y += 8
     }
 
-    for (const g of p.groups) {
-      room(48)
-      y += 14
-      font(7.5, MUTED, 'bold')
-      doc.text(g.title.toUpperCase(), M, y)
-      y += 4
+    if (!table.length) {
+      font(10, MUTED)
+      doc.text('Nothing set yet. Add a routine in SmartBoo.', M, y + 8)
+      y += 24
+    }
+    table.forEach((g, gi) => {
+      room(56)
+      y += gi === 0 && withDates ? 18 : 14
+      if (gi === 0 && withDates) dayHeads()
+      font(10, ACCENT, 'bold')
+      doc.text(g.title, M, y)
+      y += 6
+      doc.setDrawColor(LINE)
+      doc.setLineWidth(0.8)
+      doc.line(M, y, W - M, y)
       for (const r of g.rows) {
-        room(30)
-        const on = r.on.slice(offset, offset + days.length)
-        // A thing that happens once: its day in place of a time
-        const once = g.title === 'While you’re away' && on.filter(Boolean).length === 1
-        const when = once ? formatDay(days[on.indexOf(true)], { weekday: 'short' }) : rowTime(r)
-        const rowH = r.detail ? 30 : 22
-        font(8.5, ACCENT, 'bold')
-        doc.text(when, M, y + (r.detail ? 17 : 14))
-        font(9.5, INK)
-        doc.text(fit(r.title, TW - 64), M + 56, y + 13)
+        const thumb = r.photo ? thumbs.get(r.photo) : undefined
+        // The when column wraps to two lines ("8 AM, 8 PM" over "Every day")
+        font(9, INK, 'bold')
+        const when = (doc.splitTextToSize(r.when.replace(' · ', '\n'), WHEN - 8) as string[]).slice(0, 2)
+        const rowH = Math.max(withDates ? 36 : 32, r.detail || when.length > 1 ? 34 : 26, thumb ? 40 : 0)
+        room(rowH)
+        const mid = y + rowH / 2
+        font(9, INK, 'bold')
+        when.forEach((l, i) => doc.text(fit(l.trim(), WHEN - 8), M, mid + 3 + (i - (when.length - 1) / 2) * 11))
+        font(10.5, INK)
+        doc.text(fit(r.title, textW(!!thumb)), M + WHEN, r.detail ? mid - 2 : mid + 3.5)
         if (r.detail) {
-          font(8, MUTED)
-          doc.text(fit(r.detail, TW - 64), M + 56, y + 24)
+          font(9, MUTED)
+          doc.text(fit(r.detail, textW(!!thumb)), M + WHEN, mid + 10)
         }
-        on.forEach((has, i) => {
-          if (has) {
-            doc.setDrawColor(BOX)
-            doc.setLineWidth(0.9)
-            doc.roundedRect(col(i) - 5.5, y + rowH / 2 - 5.5, 11, 11, 2.5, 2.5, 'S')
-          } else {
-            font(9, TERTIARY)
-            doc.text('—', col(i), y + rowH / 2 + 3, { align: 'center' })
-          }
-        })
+        if (thumb) doc.addImage(thumb, 'PNG', daysX - 40, mid - 16, 32, 32)
+        if (withDates)
+          r.on.slice(offset, offset + days.length).forEach((has, i) => {
+            if (has) {
+              doc.setDrawColor(BOX)
+              doc.setLineWidth(1)
+              doc.roundedRect(col(i) - 9, mid - 9, 18, 18, 3.5, 3.5, 'S')
+            } else {
+              doc.setDrawColor(TERTIARY)
+              doc.setLineWidth(1)
+              doc.line(col(i) - 3, mid, col(i) + 3, mid)
+            }
+          })
         y += rowH
         doc.setDrawColor(LINE)
-        doc.setLineWidth(1)
+        doc.setLineWidth(0.8)
         doc.line(M, y, W - M, y)
       }
-    }
-    if (!p.groups.length) {
-      y += 18
-      font(9.5, MUTED)
-      doc.text('Nothing set yet. Add a daily routine in SmartBoo: Edit → Care.', M, y)
-    }
+    })
 
-    // Good to know (care notes) and If something's wrong (vets, owner), side by side, right under the grid; on the
-    // next page if they don't fit with a couple of note lines under them
+    // Good to know (care notes) and If something's wrong (vets, owner), side by side; on the next page if they don't fit
     y += 20
-    if (y + 120 + 18 + 50 > H - 40) {
+    const cw = (W - 2 * M - 16) / 2
+    const lines = (list: [string, string?][]) => {
+      let n = 0
+      font(9.5, INK)
+      for (const [a, b] of list) n += (doc.splitTextToSize(a, cw - 24) as string[]).length + (b ? 1 : 0)
+      return n
+    }
+    const notes: [string, string?][] = p.notes.length ? p.notes.map((n) => [n]) : [['No care notes yet.']]
+    const contacts: [string, string?][] = sheet.contacts.length ? sheet.contacts.map((c) => [c.name, c.phone]) : [['Add your vet in SmartBoo.']]
+    const boxH = Math.min(220, 40 + 14 * Math.max(lines(notes), lines(contacts)) + 6 * Math.max(notes.length, contacts.length))
+    if (y + boxH > H - 48) {
       doc.addPage()
       y = M
     }
-    const cw = (W - 2 * M - 12) / 2
-    const card = (cx: number, title: string, lines: [string, string?][], fill: string, titleColor: string) => {
-      const height = 120
+    const card = (cx: number, title: string, list: [string, string?][], fill: string, edge: string) => {
       doc.setFillColor(fill)
-      doc.roundedRect(cx, y, cw, height, 12, 12, 'F')
-      font(7.5, titleColor, 'bold')
-      doc.text(title, cx + 12, y + 18)
-      let ly = y + 34
-      for (const [a, b] of lines) {
-        if (ly > y + height - 10) break
-        font(9, INK)
-        const wrapped = doc.splitTextToSize(a, cw - 24) as string[]
-        for (const l of wrapped.slice(0, 2)) {
-          doc.text(l, cx + 12, ly)
-          ly += 12
+      doc.setDrawColor(edge)
+      doc.setLineWidth(0.8)
+      doc.roundedRect(cx, y, cw, boxH, 12, 12, 'FD')
+      font(11, INK, 'bold')
+      doc.text(title, cx + 14, y + 22)
+      let ly = y + 40
+      for (const [a, b] of list) {
+        if (ly > y + boxH - 8) break
+        font(9.5, INK)
+        for (const l of doc.splitTextToSize(a, cw - 28) as string[]) {
+          doc.text(l, cx + 14, ly)
+          ly += 14
         }
         if (b) {
-          font(8.5, MUTED)
-          doc.text(b, cx + 12, ly)
-          ly += 12
+          font(9.5, INK, 'bold')
+          doc.text(b, cx + 14, ly)
+          ly += 14
         }
-        ly += 4
+        ly += 6
       }
     }
-    card(M, 'GOOD TO KNOW', p.notes.length ? p.notes.map((n) => [n]) : [['No care notes yet.']], PANEL, MUTED)
-    card(M + cw + 12, 'IF SOMETHING’S WRONG', sheet.contacts.length ? sheet.contacts.map((c) => [c.name, c.phone]) : [['Add your vet in SmartBoo.']], HONEY, WARN)
-    y += 120 + 18
+    card(M, 'Good to know', notes, PANEL, LINE)
+    card(M + cw + 16, 'If something’s wrong', contacts, HONEY, HONEY_EDGE)
+    y += boxH + 22
 
     // Lines for the sitter's own notes fill the rest of the page
-    font(7.5, MUTED, 'bold')
-    doc.text('NOTES FROM THE SITTER', M, y)
-    doc.setDrawColor(BOX)
-    doc.setLineWidth(0.4)
-    for (let ly = y + 24; ly <= H - 52; ly += 22) doc.line(M, ly, W - M, ly)
-    font(8, ACCENT)
+    if (y < H - 90) {
+      font(9, MUTED, 'bold')
+      doc.text('Notes from the sitter', M, y)
+      doc.setDrawColor(LINE)
+      doc.setLineWidth(0.6)
+      for (let ly = y + 22; ly <= H - 56; ly += 22) doc.line(M, ly, W - M, ly)
+    }
+    doc.setDrawColor(LINE)
+    doc.setLineWidth(0.6)
+    doc.line(M, H - 40, W - M, H - 40)
+    font(8.5, MUTED)
     doc.text('Made with SmartBoo · Boo keeps your pet’s records. It isn’t a vet.', M, H - 24)
   }
 
