@@ -94,13 +94,14 @@ export function petStatus(tasks: Task[], petId: string, horizonDays = 60): { lab
 export const REPEATS: { value: Repeat | ''; label: string }[] = [
   { value: '', label: 'Never' },
   { value: 'day', label: 'Every day' },
+  { value: 'other', label: 'Every other day' },
   { value: 'week', label: 'Every week' },
   { value: 'month', label: 'Every month' },
   { value: 'year', label: 'Every year' },
 ]
 export const repeatLabel = (r?: Repeat) => (r ? REPEATS.find((x) => x.value === r)!.label : undefined)
 
-const after = (day: string, r: Repeat) => (r === 'day' ? addDays(day, 1) : r === 'week' ? addDays(day, 7) : addMonths(day, r === 'month' ? 1 : 12))
+const after = (day: string, r: Repeat) => (r === 'day' ? addDays(day, 1) : r === 'other' ? addDays(day, 2) : r === 'week' ? addDays(day, 7) : addMonths(day, r === 'month' ? 1 : 12))
 
 /** The id of the task that follows a repeating one (so undoing "done" can take it back). */
 export const nextIdOf = (id: string) => `next-${id}`

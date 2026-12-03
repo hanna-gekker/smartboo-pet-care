@@ -21,6 +21,7 @@ import { packCardFacts, sharePackCard } from '../lib/packCard'
 import { petColor } from '../lib/petColors'
 import { currentVaccines, vaccineSummary } from '../lib/vaccines'
 import { recordIcon } from '../lib/records'
+import { oftenText } from '../lib/meds'
 import { SETS } from '../lib/shareRecord'
 import { ActionTile } from '../components/ActionTile'
 import { RecordDetail } from './RecordDetail'
@@ -225,7 +226,8 @@ export function PetFolder() {
           <ListRow
             icon="pill"
             label="Meds now"
-            title={medsNow.length ? medsNow.map((m) => `${m.name} ${m.dose}`).join(', ') : 'None'}
+            // "Ear drops twice a day · Mon, Wed, Fri": the days, when it isn't every day
+            title={medsNow.length ? medsNow.map((m) => [`${m.name} ${m.dose}`, oftenText(m)].filter(Boolean).join(' · ')).join(', ') : 'None'}
             subtitle={medsNow.length === 1 ? courseLine(medsNow[0].start, medsNow[0].until, t) : undefined}
             trailing="chevron"
             onClick={() => showHistory('meds')}

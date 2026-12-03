@@ -10,7 +10,7 @@ import type { AppData, Med, Pet, RoutineItem, Task } from '../data/types'
 import { isDoseOf } from '../data/useApp'
 import { addDays, addMonths, ageShort, daysBetween, formatDay, formatTime, today } from './dates'
 import { formatPhone } from './phone'
-import { byTime, dueOn, groupRoutine, whenLabel } from './routine'
+import { byTime, dueOn, groupRoutine, oftenLabel, weekdaysLabel, whenLabel } from './routine'
 import { speciesLabel } from './species'
 
 /** The longest stay a care sheet covers (four pages of a week each per pet). */
@@ -67,7 +67,7 @@ function taskDays(task: Task, days: string[]): boolean[] {
     const i = days.indexOf(d)
     if (i >= 0) on[i] = true
     if (!task.repeat) break
-    d = task.repeat === 'day' ? addDays(d, 1) : task.repeat === 'week' ? addDays(d, 7) : task.repeat === 'month' ? addMonths(d, 1) : addMonths(d, 12)
+    d = task.repeat === 'day' ? addDays(d, 1) : task.repeat === 'other' ? addDays(d, 2) : task.repeat === 'week' ? addDays(d, 7) : task.repeat === 'month' ? addMonths(d, 1) : addMonths(d, 12)
   }
   return on
 }
@@ -80,11 +80,12 @@ const doseOnly = (dose: string, timed: boolean) => {
   return (timed ? d.replace(HOW_OFTEN, '') : d).trim()
 }
 
-/** A med given every day while the sheet is in use: a course (it has an end), or one whose doses repeat daily. */
-function dailyMeds(p: Pet, data: AppData, first: string, last: string): Med[] {
+/** A med being given while the sheet is in use: a course (it has an end), or one whose doses come back (every day,
+ *  every other day, on some days of the week). Not one given once a month (a flea tube): that is under While you're away. */
+function medsNow(p: Pet, data: AppData, first: string, last: string): Med[] {
   return data.meds.filter((m) => {
     if (m.petId !== p.id || (m.until && m.until < first) || (m.start && m.start > last)) return false
-    return !!m.until || data.tasks.some((t) => isDoseOf(t, m) && t.repeat === 'day')
+    return !!m.until || data.tasks.some((t) => isDoseOf(t, m) && (t.repeat === 'day' || t.repeat === 'other' || t.repeat === 'week'))
   })
 }
 
@@ -101,15 +102,18 @@ export function buildCareSheet(petIds: string[], from: string | undefined, to: s
     }))
 
     // Meds now, at each time a dose is set for, on the days of the course
-    const meds = dailyMeds(p, data, first, last)
+    const meds = medsNow(p, data, first, last)
     const medRows: CareRow[] = meds.map((m) => {
       const times = [...new Set(data.tasks.filter((x) => isDoseOf(x, m) && x.time).map((x) => x.time!))].sort()
+      const often = { often: m.often, weekdays: m.weekdays, next: m.start }
+      const at = times.map(formatTime).join(', ')
       return {
-        when: [times.map(formatTime).join(', '), 'Every day'].filter(Boolean).join(' · '),
+        // "8 AM, 8 PM · Every day", "8 AM · Every other day", "Mon, Wed, Fri · 8 AM, 8 PM"
+        when: weekdaysLabel(often) ? [weekdaysLabel(often), at].filter(Boolean).join(' · ') : [at, oftenLabel(often)].filter(Boolean).join(' · '),
         time: times[0],
         title: [m.name, doseOnly(m.dose, times.length > 0)].filter(Boolean).join(' '),
         detail: m.until ? `until ${formatDay(m.until)}` : undefined,
-        on: days.map((d) => (!m.start || d >= m.start) && (!m.until || d <= m.until)),
+        on: days.map((d) => (!m.start || d >= m.start) && (!m.until || d <= m.until) && dueOn(often, d)),
       }
     })
 

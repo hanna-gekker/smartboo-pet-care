@@ -2,7 +2,7 @@
 // The real Boo is src/lib/booClient.ts, which calls the server function functions/api/boo.
 
 import type { Paper } from '../../server/boo/paper.ts'
-import type { Pet, PetDocument, PetRecord, Repeat, Species, Task, Vaccine, WeightUnit } from '../data/types'
+import type { Pet, PetDocument, PetRecord, Repeat, RoutineOften, Species, Task, Vaccine, WeightUnit } from '../data/types'
 import { addDays, addMonths, formatDay, relative, today } from './dates'
 
 const wait = (ms: number) => new Promise((r) => setTimeout(r, ms))
@@ -11,7 +11,8 @@ const wait = (ms: number) => new Promise((r) => setTimeout(r, ms))
 export const howOften = (perDay: number) => (perDay === 1 ? 'once a day' : perDay === 2 ? 'twice a day' : `${perDay} times a day`)
 
 /** A medicine on a paper. Only one to give at home with "how often" and "how long" becomes a course. */
-export type PaperMed = { name: string; where: 'clinic' | 'home' | 'unclear'; dose: string; perDay?: number; days?: number }
+/** `often`/`weekdays`: on which days, when the paper says ("every other day", "Mon/Wed/Fri"); none = every day. */
+export type PaperMed = { name: string; where: 'clinic' | 'home' | 'unclear'; dose: string; perDay?: number; days?: number; often?: RoutineOften; weekdays?: number[] }
 
 /** One pet on a paper, with what was given to it. */
 export type PaperPet = {
@@ -78,6 +79,12 @@ export type BooResult =
       /** Not said: Boo asks in the review card ("For how long?", "How many times a day?"). */
       days?: number
       perDay?: number
+      /** On which days, if said ("every other day", "on Mondays", "3 times a week"); not said = Boo asks. */
+      often?: RoutineOften
+      /** The days of the week, if said (0 = Sunday). "3 times a week" without days: Boo asks which. */
+      weekdays?: number[]
+      /** "3 times a week": how many days, while the days themselves are still to pick. */
+      perWeek?: number
       /** Both (8b): the same course for each. */
       petIds?: string[]
     }
@@ -249,7 +256,7 @@ export async function understandFake(
   if (course) {
     const perDay = course[1] === 'once' ? 1 : course[1] === 'twice' ? 2 : course[1] === 'three times' ? 3 : parseInt(course[1])
     const name = text.replace(new RegExp(p.name, 'i'), '').split(/,|\bonce\b|\btwice\b|\bthree times\b|\d+ times/i)[0].replace(/\b(gets?|gave|give|start(ed)?|on|the|both|cats?|dogs?)\b/gi, '').replace(/\s+/g, ' ').trim()
-    return { kind: 'meds', petId: p.id, name: name ? name[0].toUpperCase() + name.slice(1) : 'New medication', dose: `${course[1]} a day`, days: parseInt(course[2]), perDay }
+    return { kind: 'meds', petId: p.id, name: name ? name[0].toUpperCase() + name.slice(1) : 'New medication', dose: `${course[1]} a day`, days: parseInt(course[2]), perDay, often: 'day' }
   }
 
   // Symptoms

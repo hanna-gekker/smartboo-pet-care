@@ -98,13 +98,17 @@ export type Med = {
   dose: string
   start?: string // YYYY-MM-DD
   until?: string // YYYY-MM-DD
+  /** On which days the doses are given (none = every day). "Every other day" counts from `start`. */
+  often?: RoutineOften
+  /** Every week / Some days: 0 = Sunday … 6 = Saturday. */
+  weekdays?: number[]
 }
 
 /** `reminder`: something the owner asked to be reminded of (by hand, or "remind me to…"). */
 export type TaskKind = 'vaccine' | 'med' | 'lab' | 'insurance' | 'chore' | 'vet' | 'reminder'
 
 /** How often a reminder comes back. The next one is counted from the day it was actually done. */
-export type Repeat = 'day' | 'week' | 'month' | 'year'
+export type Repeat = 'day' | 'other' | 'week' | 'month' | 'year'
 
 export type Task = {
   id: string

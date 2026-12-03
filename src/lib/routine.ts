@@ -18,21 +18,33 @@ const DAY_LONG = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Frida
 const DAY_SHORT = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat']
 export const WEEKDAY_NAMES = DAY_LONG
 
-/** Is the item due on this day? */
-export function dueOn(item: RoutineItem, day: string): boolean {
-  const often = oftenOf(item)
+/** How often something comes up: a routine item, or a course of meds (`next` = its first day). */
+export type Often = { often?: RoutineOften; weekdays?: number[]; next?: string }
+
+/** Is it due on this day? */
+export function dueOn(item: Often, day: string): boolean {
+  const often = item.often ?? 'day'
   if (often === 'day') return true
   if (often === 'other') return !item.next || Math.abs(daysBetween(item.next, day)) % 2 === 0
   return (item.weekdays ?? []).includes(fromDay(day).getDay())
 }
 
+/** The days of the week it falls on: "Sundays" (one day of Every week), "Mon, Wed, Fri"; nothing for the others. */
+export function weekdaysLabel(item: Often): string {
+  const days = [...(item.weekdays ?? [])].sort()
+  if (item.often === 'week' && days.length === 1) return `${DAY_LONG[days[0]]}s`
+  return item.often === 'week' || item.often === 'days' ? days.map((d) => DAY_SHORT[d]).join(', ') : ''
+}
+
+/** "Every day", "Every other day", "Mondays", "Mon, Wed, Fri" */
+export const oftenLabel = (item: Often): string => weekdaysLabel(item) || OFTEN.find((o) => o.key === (item.often ?? 'day'))!.label
+
+/** Every week and Some days need their days picked. */
+export const oftenSet = (item: Often): boolean => !!item.often && (item.often === 'day' || item.often === 'other' || !!item.weekdays?.length)
+
 /** The line over the title: "7:30 AM", "Sundays · 10 AM", "Mon, Thu · 10 AM" (nothing for an untimed daily item). */
 export function whenLabel(item: RoutineItem): string {
-  const time = item.time ? formatTime(item.time) : ''
-  const often = oftenOf(item)
-  const days = [...(item.weekdays ?? [])].sort()
-  const on = often === 'week' && days.length === 1 ? `${DAY_LONG[days[0]]}s` : often === 'week' || often === 'days' ? days.map((d) => DAY_SHORT[d]).join(', ') : ''
-  return [on, time].filter(Boolean).join(' · ')
+  return [weekdaysLabel(item), item.time ? formatTime(item.time) : ''].filter(Boolean).join(' · ')
 }
 
 /** By time of day; the ones without a time go last. */
