@@ -1,0 +1,53 @@
+---
+// Boo's review card, lifted out of the phone: the real "Boo found" sheet from the app (a picture taken by
+// site/scripts/shots.mjs at 390 × 844, 3×). Cut just under the sheet's grab handle so it reads as a card on the page,
+// with the app's own corner (radius/24) at the size it has on the phone. No device frame.
+import { Image } from 'astro:assets'
+import dark from '../assets/shots/review-dark.png'
+import light from '../assets/shots/review-light.png'
+
+interface Props {
+  class?: string
+}
+const { class: cls = '' } = Astro.props
+const alt = 'Boo found: Vaccine certificate, Dec 1, Mission Bay Vet Hospital. A new pet, Biscuit, a Golden Retriever, with Rabies, DHPP and Bordetella and their due dates.'
+---
+
+<div class={`found ${cls}`}>
+ <div class="found-card">
+  <div class="found-crop">
+    <Image src={light} alt={alt} widths={[420, 840, 1170]} sizes="(min-width: 720px) 360px, 86vw" loading="eager" class="only-light" />
+    <Image src={dark} alt={alt} widths={[420, 840, 1170]} sizes="(min-width: 720px) 360px, 86vw" loading="eager" class="only-dark" />
+  </div>
+ </div>
+</div>
+
+<style>
+  /* The outer box is the measuring stick: cqw below means "% of the card's width", not of the window */
+  .found {
+    container-type: inline-size;
+  }
+  .found-card {
+    overflow: hidden;
+    /* The app's sheet corner (radius/24 on a 390 screen), scaled with the card */
+    border-radius: calc(24 / 390 * 100cqw);
+    /* A little room above "Boo found", so it sits as far from the top as from the side */
+    padding-top: 3cqw;
+    background: var(--surface-card);
+    box-shadow:
+      0 0 0 1px var(--border-card),
+      0 2px 6px var(--glass-shadow),
+      0 30px 60px -16px color-mix(in srgb, var(--accent-primary) 28%, transparent),
+      0 80px 120px -40px color-mix(in srgb, var(--accent-primary) 40%, transparent);
+  }
+  /* The screenshot is 1170 × 2532; the sheet's grab handle ends 365px down */
+  .found-crop {
+    aspect-ratio: 1170 / 2167;
+    overflow: hidden;
+  }
+  .found-crop :global(img) {
+    width: 100%;
+    height: auto;
+    margin-top: calc(-365 / 1170 * 100cqw);
+  }
+</style>

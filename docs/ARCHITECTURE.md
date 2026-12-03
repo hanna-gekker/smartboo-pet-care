@@ -57,6 +57,7 @@ src/
   lib/          bridges to the phone and the server: boo client, notifications, pdf, camera, speech
 functions/
   api/boo       Boo's server function (Cloudflare Pages Functions), deployed with the web version
+site/           the marketing site for smartboo.app (Astro); see "Marketing site" below
 docs/           PRODUCT.md, ARCHITECTURE.md, screenshots
 design/         early HTML sketches (not part of the app)
 ```
@@ -67,6 +68,17 @@ design/         early HTML sketches (not part of the app)
 - **data** — the shape of the data and the one module that reads and writes it.
 - **lib** — everything that talks to native plugins or the network, so screens never call plugins directly.
 - **functions** — server code; never imported by the app.
+
+### Marketing site (decided Dec 3)
+
+The landing page for **smartboo.app** lives in `site/`, in this repository, so it uses the app's own tokens, styles and components instead of copies.
+
+- **Astro** builds it into plain HTML (`npm run build:site` → `site/dist`). A page ships no JavaScript unless a part of it is switched on as a React island (the interactive demo will be one).
+- It shares the root `package.json` and `node_modules` with the app: one `npm install` for both.
+- `site/src/styles/site.css` imports `src/styles/base.css`, so every token and Tailwind utility is the same as in the app. Components are imported straight from `src/components/`.
+- One difference from the app's build: Astro hands an imported picture over as an object, the app's Vite as a plain address. `site/astro.config.mjs` asks for the plain address for pictures imported from `src/`, so the components work unchanged.
+- The site never imports `src/data/store` or calls `/api/boo`. Anything it shows is sample data passed in through props.
+- Hosting: a second Cloudflare Pages project built from the same repository (build command `npm run build:site`, output `site/dist`). The app's project `smartboo-pet-care` stays as it is: the iPhone app calls Boo at `smartboo-pet-care.pages.dev/api/boo`, so that address must keep working.
 
 Real vet documents used to test Boo live in a local `boo-tests/` folder that is listed in `.gitignore` and never committed.
 

@@ -20,3 +20,7 @@ evals/boo/out/
 # Local secrets for wrangler pages dev
 .dev.vars
 .wrangler/
+
+# The marketing site (site/): build output and Astro's generated files
+site/dist/
+site/.astro/

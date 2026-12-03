@@ -1,0 +1,198 @@
+---
+// A drawn vet paper: the same sample certificate the app reads in "Try a sample one" (src/lib/boo.ts → samplePaper).
+// Typed like a clinic printout, with the things Boo picks up marked as if with a highlighter, and a soft light
+// that travels down the page while Boo reads. Paper stays paper-white in both themes.
+interface Props {
+  class?: string
+}
+const { class: cls = '' } = Astro.props
+const rows = [
+  ['Rabies (1-year)', '12/01/2026', '12/01/2027'],
+  ['DHPP', '12/01/2026', '12/01/2027'],
+  ['Bordetella', '12/01/2026', '06/01/2027'],
+]
+---
+
+<div class={`paper ${cls}`} role="img" aria-label="A vaccination certificate from Mission Bay Vet Hospital for Biscuit, a Golden Retriever">
+  <div class="sheet">
+    <div class="head">
+      <svg viewBox="0 0 32 32" aria-hidden="true"><circle cx="16" cy="16" r="16" fill="currentColor"></circle><path d="M16 9v14M9 16h14" stroke="var(--base-white)" stroke-width="3.2" stroke-linecap="round"></path></svg>
+      <div>
+        <p class="clinic">Mission Bay Vet Hospital</p>
+        <p class="kind">Vaccination certificate</p>
+      </div>
+    </div>
+
+    <dl>
+      <div><dt>Patient</dt><dd><mark>Biscuit</mark></dd></div>
+      <div><dt>Species</dt><dd>Dog</dd></div>
+      <div><dt>Breed</dt><dd>Golden Retriever</dd></div>
+      <div><dt>Date</dt><dd>12/01/2026</dd></div>
+    </dl>
+
+    <table>
+      <thead><tr><th>Vaccine</th><th>Given</th><th>Next due</th></tr></thead>
+      <tbody>
+        {
+          rows.map(([name, given, due]) => (
+            <tr>
+              <td>{name}</td>
+              <td>{given}</td>
+              <td><mark>{due}</mark></td>
+            </tr>
+          ))
+        }
+      </tbody>
+    </table>
+
+    <div class="sign">
+      <svg viewBox="0 0 120 32" fill="none" aria-hidden="true">
+        <path d="M4 22c8-14 14-18 16-10s-6 14-2 12 10-16 16-14-2 12 4 10 8-10 14-8 2 8 8 6 10-6 18-8 16 2 34 0" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"></path>
+      </svg>
+      <span>Veterinarian</span>
+    </div>
+  </div>
+</div>
+
+<style>
+  /* The outer box is the measuring stick (cqw); everything on the sheet is sized from it */
+  .paper {
+    container-type: inline-size;
+  }
+  .sheet {
+    --ink: var(--base-ink);
+    position: relative;
+    aspect-ratio: 8.5 / 11;
+    overflow: hidden;
+    padding: 9cqw 8.5cqw;
+    border-radius: 1.2cqw;
+    /* Off-white stock with the faint crease of a page folded once */
+    background:
+      linear-gradient(to bottom, transparent 49.6%, color-mix(in srgb, var(--ink) 5%, transparent) 50%, transparent 50.8%),
+      linear-gradient(168deg, var(--base-white) 0%, var(--gray-50) 70%, var(--gray-100) 100%);
+    color: color-mix(in srgb, var(--ink) 88%, transparent);
+    font-family: ui-monospace, 'SF Mono', Menlo, Consolas, monospace;
+    font-size: 3.05cqw;
+    line-height: 1.4;
+    letter-spacing: -0.01em;
+    text-align: left;
+    box-shadow:
+      0 0 0 1px color-mix(in srgb, var(--ink) 6%, transparent),
+      0 2px 4px color-mix(in srgb, var(--ink) 6%, transparent),
+      0 24px 48px -12px color-mix(in srgb, var(--ink) 22%, transparent),
+      0 60px 90px -30px color-mix(in srgb, var(--accent-primary) 30%, transparent);
+  }
+  p {
+    margin: 0;
+  }
+  .head {
+    display: flex;
+    align-items: center;
+    gap: 3.4cqw;
+    padding-bottom: 5cqw;
+    border-bottom: 1px solid color-mix(in srgb, var(--ink) 80%, transparent);
+  }
+  .head svg {
+    width: 10cqw;
+    flex: none;
+  }
+  .clinic {
+    font-family: var(--font-family-text);
+    font-size: 4.5cqw;
+    font-weight: 700;
+    letter-spacing: -0.02em;
+    line-height: 1.15;
+  }
+  .kind {
+    margin-top: 0.8cqw;
+    font-size: 2.5cqw;
+    letter-spacing: 0.16em;
+    text-transform: uppercase;
+    opacity: 0.6;
+  }
+  dl {
+    display: grid;
+    gap: 1.6cqw;
+    margin: 6cqw 0 7cqw;
+  }
+  dl div {
+    display: flex;
+  }
+  dt {
+    width: 24cqw;
+    opacity: 0.55;
+  }
+  dd {
+    margin: 0;
+  }
+  table {
+    width: 100%;
+    border-collapse: collapse;
+  }
+  th {
+    padding-bottom: 1.8cqw;
+    border-bottom: 1px solid color-mix(in srgb, var(--ink) 80%, transparent);
+    font-size: 2.5cqw;
+    font-weight: 400;
+    letter-spacing: 0.1em;
+    text-align: left;
+    text-transform: uppercase;
+    opacity: 0.6;
+  }
+  td {
+    padding: 2.6cqw 0;
+    border-bottom: 1px dashed color-mix(in srgb, var(--ink) 20%, transparent);
+  }
+  /* The highlighter: what Boo picks up from the page */
+  mark {
+    margin: 0 -1cqw;
+    padding: 0.5cqw 1cqw;
+    border-radius: 0.8cqw;
+    background: var(--honey-200);
+    color: inherit;
+  }
+  .sign {
+    position: absolute;
+    right: 8.5cqw;
+    bottom: 8cqw;
+    display: flex;
+    flex-direction: column;
+    align-items: flex-end;
+    gap: 1cqw;
+    font-size: 2.4cqw;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+  }
+  .sign svg {
+    width: 30cqw;
+  }
+  .sign span {
+    opacity: 0.5;
+  }
+
+  /* Boo reading: a soft band of light moves down the page, then rests */
+  .sheet::after {
+    content: '';
+    position: absolute;
+    inset: -30% 0 auto;
+    height: 30%;
+    background: linear-gradient(to bottom, transparent, color-mix(in srgb, var(--accent-primary) 16%, transparent) 70%, color-mix(in srgb, var(--accent-primary) 45%, transparent) 99%, transparent);
+    animation: read 5.5s cubic-bezier(0.5, 0, 0.3, 1) infinite;
+    pointer-events: none;
+  }
+  @keyframes read {
+    0%,
+    10% {
+      transform: translateY(0);
+    }
+    55%,
+    100% {
+      transform: translateY(440%);
+    }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .sheet::after {
+      display: none;
+    }
+  }
+</style>
