@@ -106,7 +106,7 @@ const record = z.looseObject({
 })
 
 const vaccine = z.looseObject({ id, petId: id, name: str, given: day, due: opt(day), documentId: opt(id) })
-const med = z.looseObject({ id, petId: id, name: str, dose: str, start: opt(day), until: opt(day) })
+const med = z.looseObject({ id, petId: id, name: str, dose: str, start: opt(day), until: opt(day), often: opt(z.enum(['day', 'other', 'week', 'days'])), weekdays: opt(z.array(z.number().int().min(0).max(6)).max(7)) })
 
 const task = z.looseObject({
   id,
@@ -118,7 +118,7 @@ const task = z.looseObject({
   date: day,
   time: opt(time),
   doneAt: opt(iso),
-  repeat: opt(z.enum(['day', 'week', 'month', 'year'])),
+  repeat: opt(z.enum(['day', 'other', 'week', 'month', 'year'])),
   skippedAt: opt(iso),
   remind: opt(z.boolean()),
   medId: opt(id),

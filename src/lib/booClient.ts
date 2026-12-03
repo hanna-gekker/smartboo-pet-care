@@ -8,7 +8,7 @@ import type { Paper } from '../../server/boo/paper.ts'
 import type { Phrase, PhraseContext } from '../../server/boo/phrase.ts'
 import type { Routine } from '../../server/boo/routine.ts'
 import { useApp } from '../data/useApp'
-import type { Pet, Species } from '../data/types'
+import type { Pet, RoutineOften, Species } from '../data/types'
 import { RED_FLAGS, routineFake, understandFake, vaccineAnswer, type BooResult, type PaperPet, type ParsedPaper } from './boo'
 import { BooPaperError } from './booErrors'
 import { currentVaccines } from './vaccines'
@@ -17,6 +17,18 @@ import { addDays, addMonths, formatDay, relative, today } from './dates'
 /** The web version calls its own origin; the iPhone app calls the web version's function. */
 const BOO_URL = Capacitor.isNativePlatform() ? 'https://smartboo-pet-care.pages.dev/api/boo' : '/api/boo'
 const FAKE = import.meta.env.VITE_BOO === 'fake'
+
+/** Boo's "how often" as the app keeps it; nothing when it wasn't said. A named day list without a kind is Some days. */
+const OFTEN_OF: Record<string, RoutineOften> = { 'every day': 'day', 'every other day': 'other', 'every week': 'week', 'some days': 'days' }
+const WEEKDAY_OF = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat']
+function oftenFrom(often?: string, weekdays: string[] = []): { often?: RoutineOften; weekdays?: number[] } {
+  const days = [...new Set(weekdays.map((d) => WEEKDAY_OF.indexOf(d)).filter((d) => d >= 0))].sort()
+  const kind = (often && OFTEN_OF[often]) || (days.length ? 'days' : undefined)
+  if (!kind) return {}
+  // Every week is one day; more named days make it Some days
+  const k = kind === 'week' && days.length > 1 ? 'days' : kind
+  return { often: k, ...((k === 'week' || k === 'days') && days.length && { weekdays: days }) }
+}
 const MAX_SIDE = 2000 // px: plenty for reading a paper, and small enough to send quickly
 const MAX_PDF = 8 * 1024 * 1024
 
@@ -76,6 +88,7 @@ export async function readPaper(file: File): Promise<ParsedPaper> {
         dose: m.dose ?? '',
         ...(m.perDay && m.perDay > 0 && { perDay: m.perDay }),
         ...(m.days && m.days > 0 && { days: m.days }),
+        ...oftenFrom(m.often, m.weekdays),
       })),
       unsure: paper.unsure.filter((f) => f.startsWith(`pets[${i}].`)).map((f) => f.slice(`pets[${i}].`.length)),
     })),
@@ -166,7 +179,8 @@ function toResult(p: Phrase, text: string, ctx: Ctx): BooResult {
     case 'meds': {
       // A course needs how often and how long; what the phrase doesn't say, Boo asks in the review card (never guesses)
       if (!p.meds?.name) return { kind: 'unclear', text }
-      const { name, dose, perDay, days } = p.meds
+      const { name, dose, perDay, days, often, weekdays, perWeek } = p.meds
+      const on = oftenFrom(often, weekdays)
       return {
         kind: 'meds',
         petId: pet?.id ?? p.petIds[0],
@@ -175,6 +189,9 @@ function toResult(p: Phrase, text: string, ctx: Ctx): BooResult {
         dose: dose ?? '',
         ...(perDay && perDay > 0 && { perDay }),
         ...(days && days > 0 && { days }),
+        ...on,
+        // "3 times a week" with no days named: Boo asks which (a week has at most 7)
+        ...(on.often === 'days' && !on.weekdays && perWeek > 0 && perWeek < 7 && { perWeek }),
         ...(p.petIds.length > 1 && { petIds: p.petIds }),
       }
     }

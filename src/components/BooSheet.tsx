@@ -6,7 +6,7 @@ import { useNavigate } from 'react-router'
 import { Capacitor } from '@capacitor/core'
 import { newId, petById, useApp } from '../data/useApp'
 import { useUi } from '../data/useUi'
-import { SPECIES, type Pet, type PetRecord, type Repeat, type Species, type Task, type Vaccine } from '../data/types'
+import { SPECIES, type Pet, type PetRecord, type Repeat, type RoutineOften, type Species, type Vaccine } from '../data/types'
 import { PhotoStyleChoice, type PhotoStyle } from './PhotoStyleChoice'
 import { openLibrary } from '../lib/library'
 import { answersLine, howOften, samplePaper, type BooResult, type PaperMed, type ParsedPaper } from '../lib/boo'
@@ -22,6 +22,9 @@ import { carePresets, speciesLabel } from '../lib/species'
 import { convertWeight, weightUnits } from '../lib/weight'
 import { REPEATS } from '../lib/tasks'
 import { shortVaccine } from '../lib/vaccines'
+import { courseTimes, oftenText, planDoses } from '../lib/meds'
+import { OFTEN, oftenSet } from '../lib/routine'
+import { WeekdayPicker } from './WeekdayPicker'
 import { BottomSheet } from './BottomSheet'
 import { BooCharacter, type BooPose } from './BooCharacter'
 import { BooError } from './BooError'
@@ -759,21 +762,18 @@ function PaperReview({ paper, onConfirm }: { paper: ParsedPaper; onConfirm: (sav
       if (clinic.length)
         records.push({ id: newId('rec'), petId, type: 'meds', date: paper.date, title: `Given at the clinic: ${clinic.map((m) => m.name).join(', ')}`, documentId })
       // A medicine to give at home with "how often" and "how long" becomes a course from the visit day; the days
-      // still ahead get reminders. Without them (or if the course is over) it is filed as a record.
+      // still ahead get reminders (only on its days: every other day, Mon/Wed/Fri). Without them, with days of the week
+      // the paper doesn't name, or if the course is over, it is filed as a record.
       const courses: Parameters<typeof app.addMed>[] = []
       for (const m of found.meds.filter((x) => x.where !== 'clinic')) {
-        const until = m.perDay && m.days && m.where === 'home' ? addDays(paper.date, m.days - 1) : undefined
+        const daysKnown = !m.often || oftenSet(m)
+        const until = m.perDay && m.days && m.where === 'home' && daysKnown ? addDays(paper.date, m.days - 1) : undefined
         if (until && until >= today()) {
           const medId = newId('med')
-          const tasks: Task[] = []
-          for (let day = paper.date > today() ? paper.date : today(); day <= until; day = addDays(day, 1))
-            for (const time of courseTimes(m.perDay!)) {
-              if (day === today() && time <= nowTime()) continue
-              tasks.push({ id: newId('task'), petId, kind: 'med', title: m.name, date: day, time, medId })
-            }
+          const med = { start: paper.date, until, ...(m.often && m.often !== 'day' && { often: m.often, weekdays: m.weekdays }) }
           courses.push([
-            { id: medId, petId, name: m.name, dose: m.dose || howOften(m.perDay!), start: paper.date, until },
-            tasks,
+            { id: medId, petId, name: m.name, dose: m.dose || howOften(m.perDay!), ...med },
+            planDoses({ petId, medId, title: m.name, med, times: courseTimes(m.perDay!), from: paper.date > today() ? paper.date : today() }),
             { id: newId('rec'), petId, type: 'meds', date: paper.date, title: `Started ${m.name}`, detail: medLine(m), documentId, medId },
           ])
         } else records.push({ id: newId('rec'), petId, type: 'meds', date: paper.date, title: m.name, detail: medLine(m) || undefined, documentId })
@@ -882,21 +882,8 @@ function PaperReview({ paper, onConfirm }: { paper: ParsedPaper; onConfirm: (sav
   )
 }
 
-/** Times of day for a course of meds. */
-/** Dose times for N doses a day: 8 AM; 8 AM and 8 PM; 8, 2 and 8; more spread evenly from 8 AM to 10 PM (half hours). */
-const courseTimes = (perDay: number): string[] => {
-  if (perDay <= 1) return ['08:00']
-  if (perDay === 2) return ['08:00', '20:00']
-  if (perDay === 3) return ['08:00', '14:00', '20:00']
-  const step = (14 * 60) / (perDay - 1)
-  return Array.from({ length: perDay }, (_, i) => {
-    const m = 8 * 60 + Math.round((i * step) / 30) * 30
-    return `${String(Math.floor(m / 60)).padStart(2, '0')}:${String(m % 60).padStart(2, '0')}`
-  })
-}
-
 /** "½ tablet · twice a day · 10 days" — only what the paper says. */
-const medLine = (m: PaperMed) => [m.dose, m.perDay && howOften(m.perDay), m.days && `${m.days} day${m.days === 1 ? '' : 's'}`].filter(Boolean).join(' · ')
+const medLine = (m: PaperMed) => [m.dose, m.perDay && howOften(m.perDay), oftenText(m), m.days && `${m.days} day${m.days === 1 ? '' : 's'}`].filter(Boolean).join(' · ')
 
 /** Figma 8b / 10 / 8c: a short conversation — your phrase on the right, Boo's reply under it, then what to do. */
 function YouSaid({ children }: { children: ReactNode }) {
@@ -1066,14 +1053,17 @@ const PER_DAY: { value: number; label: string }[] = [
   { value: 3, label: '3 times' },
 ]
 
-/** A new course of meds (Figma 8b). What the phrase didn't say — how many times a day, for how long — Boo asks right
- *  here with answers to tap ("Rocky needs ear drops every day" → "For how long?"); nothing is saved until both are
- *  known. "No end date": the med has no end, and each dose is a reminder that comes back every day. */
+/** A new course of meds (Figma draft "Meds · how often", M1–M4). What the phrase didn't say — how many times a day,
+ *  on which days, for how long — Boo asks right here with answers to tap ("Rocky needs ear drops 3 times a week" →
+ *  "Which days?"); nothing is saved until all of it is known, and Boo never picks the days itself. "No end date": the
+ *  med has no end, and each dose is a reminder that comes back. */
 function MedsReview({ pets, result, phrase, said }: { pets: Pet[]; result: Extract<BooResult, { kind: 'meds' }>; phrase: string; said: ReactNode }) {
   const app = useApp()
   const { closeBoo, showToast } = useUi()
   const [perDayPick, setPerDayPick] = useState<number | 'other' | undefined>(result.perDay)
   const [perDayText, setPerDayText] = useState('')
+  const [often, setOften] = useState<RoutineOften | undefined>(result.often)
+  const [weekdays, setWeekdays] = useState<number[]>(result.weekdays ?? [])
   const [daysPick, setDaysPick] = useState<number | 'none' | 'other' | undefined>(result.days)
   const [daysText, setDaysText] = useState('')
   // "Other": the owner's own number (up to 12 doses a day, up to a year)
@@ -1084,31 +1074,25 @@ function MedsReview({ pets, result, phrase, said }: { pets: Pet[]; result: Extra
   const perDay = perDayPick === 'other' ? typed(perDayText, 12) : perDayPick
   const days = daysPick === 'other' ? typed(daysText, 365) : daysPick
   const until = typeof days === 'number' ? addDays(today(), days - 1) : undefined
+  const course = { often, weekdays: often === 'week' || often === 'days' ? weekdays : undefined }
+  const ready = !!perDay && !!days && oftenSet(course)
   const dose = result.dose || (perDay ? howOften(perDay) : '')
-  const line = [result.dose, perDay && howOften(perDay), typeof days === 'number' ? `${days} day${days === 1 ? '' : 's'} · until ${formatDay(until!)}` : days === 'none' && 'no end date']
+  // "Twice a day · 3 times a week" until the days are picked, then "Twice a day · Mon, Wed, Fri"
+  const when = oftenSet(course) ? oftenText(course) : result.perWeek ? `${result.perWeek} times a week` : ''
+  const line = [result.dose, perDay && howOften(perDay), when, typeof days === 'number' ? `${days} day${days === 1 ? '' : 's'} · until ${formatDay(until!)}` : days === 'none' && 'no end date']
     .filter(Boolean)
+    .map((x, i) => (i === 0 ? String(x)[0].toUpperCase() + String(x).slice(1) : x))
     .filter((x, i, all) => all.indexOf(x) === i)
     .join(' · ')
 
   const save = () => {
-    if (!perDay || !days) return
+    if (!ready) return
     const before = useApp.getState()
     const times = courseTimes(perDay)
     for (const pet of pets) {
       const medId = newId('med')
-      const tasks: Task[] = []
-      if (days === 'none') {
-        // One reminder per dose that comes back every day; a missed day stays overdue until it is ticked
-        for (const time of times) tasks.push({ id: newId('task'), petId: pet.id, kind: 'reminder', title: result.name, date: time > nowTime() ? today() : addDays(today(), 1), time, medId, remind: true, repeat: 'day' })
-      } else {
-        for (let i = 0; i < days; i++)
-          for (const time of times) {
-            // Today's doses whose time has already passed are not planned (they would be late at once)
-            if (i === 0 && time <= nowTime()) continue
-            tasks.push({ id: newId('task'), petId: pet.id, kind: 'med', title: result.name, date: addDays(today(), i), time, medId })
-          }
-      }
-      app.addMed({ id: medId, petId: pet.id, name: result.name, dose, start: today(), ...(until && { until }) }, tasks, {
+      const med = { start: today(), ...(until && { until }), ...(often !== 'day' && course) }
+      app.addMed({ id: medId, petId: pet.id, name: result.name, dose, ...med }, planDoses({ petId: pet.id, medId, title: result.name, med, times }), {
         id: newId('rec'),
         medId,
         petId: pet.id,
@@ -1116,17 +1100,18 @@ function MedsReview({ pets, result, phrase, said }: { pets: Pet[]; result: Extra
         date: today(),
         said: phrase || undefined,
         title: `Started ${result.name}`,
-        detail: days === 'none' ? `${dose} · no end date` : `${dose} for ${days} day${days === 1 ? '' : 's'}`,
+        detail: [dose, oftenText(course)].filter(Boolean).join(' · ') + (days === 'none' ? ' · no end date' : ` for ${days} day${days === 1 ? '' : 's'}`),
       })
     }
     showToast(`${result.name} added to ${pets.map((p) => p.name).join(' & ')}’s schedule`, () => app.restore({ meds: before.meds, tasks: before.tasks, records: before.records }))
     closeBoo()
   }
 
+  const picker = (label: string) => <WeekdayPicker label={label} multiple={often === 'days'} value={weekdays} onChange={setWeekdays} />
   return (
     <div className="flex flex-col gap-16 pt-8">
       {said}
-      <ReviewShell pets={pets} kind="New course of meds" title={result.name} confirmDisabled={!perDay || !days} onConfirm={save}>
+      <ReviewShell pets={pets} kind="New course of meds" title={result.name} confirmDisabled={!ready} onConfirm={save}>
         {line && <p className="mt-8 text-body text-text-secondary">{line}</p>}
         {!result.perDay && (
           <div className="mt-12">
@@ -1145,6 +1130,35 @@ function MedsReview({ pets, result, phrase, said }: { pets: Pet[]; result: Extra
               <TextField label="Times a day" type="number" inputMode="numeric" min={1} max={12} value={perDayText} onChange={(e) => setPerDayText(e.target.value)} className="mt-8" autoFocus />
             )}
           </div>
+        )}
+        {!result.often ? (
+          <div className="mt-12">
+            <p className="text-body">How often?</p>
+            <div role="radiogroup" aria-label="How often?" className="mt-8 flex flex-wrap gap-8">
+              {OFTEN.map((o) => (
+                <Chip
+                  key={o.key}
+                  role="radio"
+                  active={often === o.key}
+                  onClick={() => {
+                    setOften(o.key)
+                    if (o.key === 'week') setWeekdays((w) => w.slice(0, 1))
+                  }}
+                >
+                  {o.label}
+                </Chip>
+              ))}
+            </div>
+            {(often === 'week' || often === 'days') && <div className="mt-8">{picker(often === 'week' ? 'Which day?' : 'Which days?')}</div>}
+          </div>
+        ) : (
+          (often === 'week' || often === 'days') &&
+          !result.weekdays?.length && (
+            <div className="mt-12">
+              <p className="text-body">{often === 'week' ? 'Which day?' : 'Which days?'}</p>
+              <div className="mt-8">{picker(often === 'week' ? 'Which day?' : 'Which days?')}</div>
+            </div>
+          )
         )}
         {!result.days && (
           <div className="mt-12">

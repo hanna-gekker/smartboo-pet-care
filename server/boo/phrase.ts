@@ -21,7 +21,16 @@ export const Phrase = z.object({
   weight: z.object({ value: z.number(), unit: z.enum(['lb', 'kg', 'g', 'oz']) }).nullable(),
   record: z.object({ title: z.string() }).nullable().describe('for record: a short title in the owner\'s words, e.g. "Walked 30 min"'),
   symptom: z.object({ title: z.string(), question: z.string() }).nullable(),
-  meds: z.object({ name: z.string(), dose: z.string().nullable(), perDay: z.number().nullable(), days: z.number().nullable() }).nullable(),
+  meds: z.object({
+    name: z.string(),
+    dose: z.string().nullable(),
+    perDay: z.number().nullable(),
+    days: z.number().nullable(),
+    // Not nullable on purpose (the API's limit on "this or null" fields, see reminder.repeat)
+    often: z.enum(['not said', 'every day', 'every other day', 'every week', 'some days']).describe('on which days the doses are given, only as said'),
+    weekdays: z.array(z.enum(['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'])).describe('the days of the week, only if named ("on Mondays and Thursdays"); otherwise empty'),
+    perWeek: z.number().describe('"3 times a week" → 3; 0 when not said'),
+  }).nullable(),
   reminder: z.object({
     title: z.string().describe('what to do, short, without "remind me to", e.g. "Book grooming"'),
     date: z.string().nullable().describe('the day as YYYY-MM-DD, worked out from Today; null if no day was said'),
@@ -52,6 +61,7 @@ Kinds:
 - new-pet: the owner introduces a pet that is not in the pet list ("Rocky, my beagle, he's 7"). Name, species, breed and age only as said.
 - weight: a weight was measured. Keep the number and unit as said ("25 pounds" → 25 lb).
 - meds: the pet takes, starts or needs a medicine ("ear drops twice a day for 10 days", "Rocky needs ear drops every day", "Milo needs ear drops"): name, dose as said, times per day, number of days. Use meds even when how often or how long is not said: leave those null (the app asks the owner). Never guess them.
+  often = on which days: "every day" / "daily" / "twice a day" → every day; "every other day" → every other day; "once a week", "every Monday" → every week; "3 times a week", "on Mondays and Thursdays" → some days; nothing said about days → not said. weekdays only when the days are named; never pick days yourself ("3 times a week" → some days, perWeek 3, weekdays empty). perDay counts the doses on one of those days ("twice a day, 3 times a week" → perDay 2); "every day" or "daily" with no count means once a day (perDay 1).
 - reminder: the owner asks to be reminded of something to do for a pet, or says a plan with a day ("remind me to book Rocky's grooming on Friday at 3", "Cleo's vet visit is on Dec 12"). Title: what to do, short. Work out the day from Today ("Friday" is the next Friday, "tomorrow" is the day after Today); if no day is said, date is null. Never invent a time. repeat only when the owner says how often ("every day", "weekly", "every month", "once a year"); otherwise "none".
 - symptom: something about the pet's health (threw up, limping, not eating, scratching). Title in the owner's words; question is ONE short, kind follow-up in Boo's voice, e.g. "Just once? Is Rocky eating normally?" Never a diagnosis or advice.
 - record: an everyday event or note (fed, walked, groomed, a bath, "loves the new toy"). Short title in the owner's words.
