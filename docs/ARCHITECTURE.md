@@ -78,7 +78,7 @@ The landing page for **smartboo.app** lives in `site/`, in this repository, so i
 - `site/src/styles/site.css` imports `src/styles/base.css`, so every token and Tailwind utility is the same as in the app. Components are imported straight from `src/components/`.
 - One difference from the app's build: Astro hands an imported picture over as an object, the app's Vite as a plain address. `site/astro.config.mjs` asks for the plain address for pictures imported from `src/`, so the components work unchanged.
 - The site never imports `src/data/store` or calls `/api/boo`. Anything it shows is sample data passed in through props.
-- Hosting: a second Cloudflare Pages project built from the same repository (build command `npm run build:site`, output `site/dist`). The app's project `smartboo-pet-care` stays as it is: the iPhone app calls Boo at `smartboo-pet-care.pages.dev/api/boo`, so that address must keep working.
+- Hosting: a second Cloudflare Pages project, `smartboo-site`, built from the same repository with root directory `site` and build command `cd .. && npm ci && npm run build:site`. Its own `site/wrangler.toml` (name and output `dist`) keeps Cloudflare from reading the app's `wrangler.toml` in the root. The app's project `smartboo-pet-care` stays as it is: the iPhone app calls Boo at `smartboo-pet-care.pages.dev/api/boo`, so that address must keep working.
 
 Real vet documents used to test Boo live in a local `boo-tests/` folder that is listed in `.gitignore` and never committed.
 
