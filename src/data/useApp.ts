@@ -3,11 +3,12 @@
 import { create } from 'zustand'
 import { addDays, nowTime, today } from '../lib/dates'
 import { pickPetColor } from '../lib/petColors'
+import { drawSamplePaper } from '../lib/samplePapers'
 import { syncReminders } from '../lib/reminders'
 import { nextRound } from '../lib/tasks'
 import { shortVaccine } from '../lib/vaccines'
 import { emptyData, sampleData } from './sample'
-import { clearData, loadData, saveData } from './store'
+import { clearData, loadData, saveData, savePaperFile } from './store'
 import type { AppData, Med, Pet, PetDocument, PetRecord, Settings, Task, Vaccine, Vet } from './types'
 
 export const newId = (prefix = 'id') => `${prefix}-${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 7)}`
@@ -226,7 +227,20 @@ export const useApp = create<AppState>((set, get) => ({
 
   updateSettings: (patch) => set((s) => ({ settings: { ...s.settings, ...patch } })),
 
-  loadSample: () => set({ ...sampleData() }),
+  loadSample: () => {
+    set({ ...sampleData() })
+    // The sample papers' pictures, drawn and kept like snapped papers (lib/samplePapers.ts); a tile shows its
+    // picture once its file is there
+    void (async () => {
+      const kept: Record<string, string> = {}
+      for (const doc of get().documents) {
+        const picture = drawSamplePaper(doc, get())
+        const name = `${doc.id}.jpg`
+        if (picture && (await savePaperFile(name, picture))) kept[doc.id] = name
+      }
+      set((s) => ({ documents: s.documents.map((d) => (kept[d.id] && !d.fileName ? { ...d, fileName: kept[d.id] } : d)) }))
+    })()
+  },
 
   startFresh: async () => {
     await clearData()
