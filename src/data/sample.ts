@@ -101,7 +101,7 @@ export function sampleData(): AppData {
       },
     ],
     documents: [
-      { id: 'doc-rocky-1', petId: 'rocky', title: 'Vaccine certificate', clinic: vet.clinic, date: addMonths(overdue, -36) },
+      { id: 'doc-rocky-1', petId: 'rocky', title: 'Vaccine certificate', clinic: vet.clinic, date: addMonths(overdue, -12) },
       { id: 'doc-rocky-3', petId: 'rocky', title: 'Vaccine certificate', clinic: vet.clinic, date: spring },
       { id: 'doc-rocky-2', petId: 'rocky', title: 'Invoice · $148.00', clinic: vet.clinic, date: d(-28) },
       { id: 'doc-cleo-1', petId: 'cleo', title: 'Spay surgery discharge', clinic: vet.clinic, date: addMonths(t, -4) },
