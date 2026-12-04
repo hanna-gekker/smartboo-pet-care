@@ -1,0 +1,6 @@
+# Cloudflare Pages project "smartboo-site": the marketing site for smartboo.app (built into site/dist).
+# It sits here so Cloudflare finds it first and never reads the app's wrangler.toml in the repository root.
+# No functions, bindings or secrets: the site is plain static HTML.
+name = "smartboo-site"
+pages_build_output_dir = "dist"
+compatibility_date = "2026-11-01"
