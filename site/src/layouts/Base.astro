@@ -1,13 +1,23 @@
 ---
-// The page shell of the marketing site: the head and the logo header.
+// The page shell of the marketing site: the head, the header that stays on top, and the footer.
 import { Logo } from '../../../src/components/Logo'
 import '../styles/site.css'
+import '../styles/sections.css'
 
 interface Props {
   title?: string
   description?: string
+  /** The landing page shows links to its sections; text pages only the way back. */
+  nav?: boolean
 }
-const { title = 'SmartBoo — Just hand it to Boo.', description = 'SmartBoo keeps everything about your pets in one place.' } = Astro.props
+const {
+  title = 'SmartBoo — Just hand it to Boo.',
+  description = 'SmartBoo keeps everything about your pets in one place. Hand Boo a vet paper or tell it what happened: it files it in the right pet’s folder and remembers what’s due.',
+  nav = true,
+} = Astro.props
+const home = nav ? '' : '/'
+const url = new URL(Astro.url.pathname, Astro.site)
+const card = new URL('/og.png', Astro.site)
 ---
 
 <!doctype html>
@@ -18,18 +28,59 @@ const { title = 'SmartBoo — Just hand it to Boo.', description = 'SmartBoo kee
     <meta name="color-scheme" content="light dark" />
     <title>{title}</title>
     <meta name="description" content={description} />
+    <link rel="canonical" href={url} />
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content="SmartBoo" />
+    <meta property="og:title" content={title} />
+    <meta property="og:description" content={description} />
+    <meta property="og:url" content={url} />
+    <meta property="og:image" content={card} />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta name="twitter:card" content="summary_large_image" />
     <link rel="icon" type="image/png" href="/favicon.png" />
     <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
+    <script is:inline>
+      document.documentElement.classList.add('js')
+    </script>
   </head>
   <body>
-    <header class="pt-safe relative z-10 mx-auto flex w-full max-w-[1200px] items-center justify-between px-16 pb-8 sm:px-32">
-      <a href="/" aria-label="SmartBoo, home" class="flex min-h-[44px] items-center rounded-8"><Logo /></a>
-      <a href="#waitlist" class="press inline-flex h-[44px] items-center rounded-full bg-surface-card px-24 text-body-s font-medium text-text-primary ring-1 ring-inset ring-border-card">
-        Join the waitlist
-      </a>
+    <header class="top">
+      <div class="pt-safe relative mx-auto flex w-full max-w-[1200px] items-center justify-between px-16 pb-8 sm:px-32">
+        <a href="/" aria-label="SmartBoo, home" class="flex min-h-[44px] items-center rounded-8"><Logo /></a>
+        {
+          nav && (
+            <nav class="top-nav" aria-label="On this page">
+              <a href="#boo">Tell Boo</a>
+              <a href="#app">The app</a>
+              <a href="#share">Share</a>
+              <a href="#rules">Boo’s rules</a>
+              <a href="#faq">Questions</a>
+            </nav>
+          )
+        }
+        <a href={`${home}#waitlist`} class="press inline-flex h-[44px] items-center rounded-full bg-surface-card px-24 text-body-s font-medium text-text-primary ring-1 ring-inset ring-border-card">
+          Join the waitlist
+        </a>
+      </div>
     </header>
 
     <slot />
 
+    <footer class="foot">
+      <p>© 2026 SmartBoo. Boo keeps your pet’s records. It isn’t a vet.</p>
+      <nav aria-label="Footer">
+        <a href="/privacy">Privacy</a>
+        <a href={`${home}#waitlist`}>Waitlist</a>
+      </nav>
+    </footer>
+
+    <script>
+      // The header gets its glass only once the page has moved under it
+      const top = document.querySelector('.top')
+      const stuck = () => top?.classList.toggle('is-stuck', window.scrollY > 8)
+      stuck()
+      window.addEventListener('scroll', stuck, { passive: true })
+    </script>
   </body>
 </html>

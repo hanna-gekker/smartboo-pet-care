@@ -1,11 +1,163 @@
 ---
-// smartboo.app — the landing page. So far: the hero. The headline is the product's own line, and the scene under it
-// does what the line says: you hand Boo a vet paper and watch it become a record.
-// Copy comes from docs/PRODUCT.md and the app's screens.
+// smartboo.app — the landing page. The headline is the product's own line, and each section shows one thing the app
+// does, with the real app UI: the hero scene, Boo's rules on sample phrases, the app's screens, sharing, any species.
+// Copy comes from docs/PRODUCT.md and the app's screens. Nothing on this page calls the real Boo.
+import { Image } from 'astro:assets'
 import { HandItToBoo } from '../components/HandItToBoo'
+import { TellBoo } from '../components/TellBoo'
+import { Waitlist } from '../components/Waitlist'
+import { BooCharacter } from '../../../src/components/BooCharacter'
+import { Icon, type IconName } from '../../../src/components/Icon'
+import { PetPlaceholder } from '../../../src/components/PetPlaceholder'
+import type { PetColor, Species } from '../../../src/data/types'
 import Base from '../layouts/Base.astro'
 import FoundCard from '../components/FoundCard.astro'
 import VetPaper from '../components/VetPaper.astro'
+
+const shots = import.meta.glob<{ default: ImageMetadata }>('../assets/shots/*.png', { eager: true })
+const shot = (name: string, theme: 'light' | 'dark') => shots[`../assets/shots/${name}-${theme}.png`].default
+
+// Scattered → one folder: where each record is before Boo, and how far from its place it starts
+const mess: { icon: IconName; what: string; where: string; x: number; y: number; r: number }[] = [
+  { icon: 'file-text', what: 'Vaccine certificate', where: 'in an email', x: -330, y: -30, r: -11 },
+  { icon: 'bag', what: 'Invoice · $148.00', where: 'a PDF somewhere', x: 310, y: -70, r: 9 },
+  { icon: 'heart-pulse', what: 'Lab results', where: 'on the clinic portal', x: -380, y: 30, r: 7 },
+  { icon: 'pill', what: 'Ear drops, twice a day', where: 'on a sticky note', x: 350, y: 10, r: -8 },
+  { icon: 'weight', what: '24.6 lb', where: 'in your memory', x: -250, y: 80, r: 12 },
+]
+
+const tour: { key: string; glow: string; title: string; text: string; alt: string }[] = [
+  {
+    key: 'today',
+    glow: 'var(--ai-card-lilac)',
+    title: 'What’s due, before it’s late.',
+    text: 'Today opens on the one thing that can’t wait, then what’s coming up for every pet: vaccines, meds, rechecks.',
+    alt: 'The Today screen: an overdue Rabies and DHPP card for Rocky with Done and Book vet, and the Boo card with a field to tell Boo anything.',
+  },
+  {
+    key: 'papers',
+    glow: 'var(--ai-card-blue)',
+    title: 'Every vet paper on one shelf.',
+    text: 'Certificates, invoices, lab results. The paper itself is kept next to what Boo filed from it.',
+    alt: 'The Papers screen: a grid of vet papers for every pet, newest first.',
+  },
+  {
+    key: 'folder',
+    glow: 'var(--ai-card-mint)',
+    title: 'A folder for each pet.',
+    text: 'Vaccines, meds now, weight, allergies, the vet. And one timeline of everything that happened.',
+    alt: 'Rocky’s folder: his photo, an attention card about overdue vaccines, quick-add chips and Share with.',
+  },
+  {
+    key: 'schedule',
+    glow: 'var(--ai-card-pink)',
+    title: '“Did anyone give the pill yesterday?”',
+    text: 'Past days stay as they were: what was done, what was skipped, what was logged.',
+    alt: 'The Schedule screen: a week strip and the selected day’s tasks in time order.',
+  },
+]
+
+type Line = { icon: IconName; text: string; small?: string; boxes?: boolean }
+const sets: { key: string; icon: IconName; label: string; sub: string; text: string; lines: Line[] }[] = [
+  {
+    key: 'boarding',
+    icon: 'home',
+    label: 'Boarding & groomer',
+    sub: 'Records for boarding',
+    text: 'Vaccines, the vet and your contacts, with the vet papers the vaccines came from. The proof they ask for.',
+    lines: [
+      { icon: 'syringe', text: 'Vaccines', small: 'given · due' },
+      { icon: 'stethoscope', text: 'Vet' },
+      { icon: 'phone', text: 'Owner contacts' },
+      { icon: 'file-text', text: 'Vet papers', small: 'the proof' },
+    ],
+  },
+  {
+    key: 'sitter',
+    icon: 'paw',
+    label: 'Pet sitter',
+    sub: 'Care sheet',
+    text: 'A care sheet to print and tick off, with a box for each day you’re away: meals, walks, meds and anything due. Plus your care notes and who to call.',
+    lines: [
+      { icon: 'sun', text: 'Breakfast', boxes: true },
+      { icon: 'pill', text: 'Meds', boxes: true },
+      { icon: 'route', text: 'Evening walk', boxes: true },
+      { icon: 'heart-pulse', text: 'Good to know' },
+      { icon: 'phone', text: 'If something’s wrong' },
+    ],
+  },
+  {
+    key: 'vet',
+    icon: 'stethoscope',
+    label: 'New vet',
+    sub: 'Full records',
+    text: 'The whole story for a vet who has never met your pet: every record and every kept vet paper.',
+    lines: [
+      { icon: 'syringe', text: 'Vaccines' },
+      { icon: 'pill', text: 'Meds' },
+      { icon: 'weight', text: 'Weight' },
+      { icon: 'calendar', text: 'History' },
+      { icon: 'file-text', text: 'Vet papers', small: 'all of them' },
+    ],
+  },
+  {
+    key: 'emergency',
+    icon: 'shield-alert',
+    label: 'Emergency',
+    sub: 'Emergency summary',
+    text: 'Only what an emergency vet needs first: current meds, allergies, symptoms from the last 2 weeks, the vet and weight.',
+    lines: [
+      { icon: 'pill', text: 'Current meds' },
+      { icon: 'alert-circle', text: 'Allergies' },
+      { icon: 'thermometer', text: 'Symptoms', small: 'last 2 weeks' },
+      { icon: 'stethoscope', text: 'Vet' },
+      { icon: 'weight', text: 'Weight' },
+    ],
+  },
+  {
+    key: 'claim',
+    icon: 'bag',
+    label: 'Insurance claim',
+    sub: 'Claim records',
+    text: 'The invoice, the records from that visit and your policy, with a list of what insurers usually ask for.',
+    lines: [
+      { icon: 'bag', text: 'Itemized invoice' },
+      { icon: 'file-text', text: 'Records from this visit' },
+      { icon: 'user', text: 'Insurance and policy number' },
+    ],
+  },
+]
+
+const colors: PetColor[] = ['ocean', 'butter', 'mint', 'pink', 'lavender', 'slate']
+const zoo: [Species, string][] = [
+  ['dog', 'Dog'],
+  ['cat', 'Cat'],
+  ['rabbit', 'Rabbit'],
+  ['hamster', 'Hamster'],
+  ['guinea-pig', 'Guinea pig'],
+  ['rat', 'Rat'],
+  ['chinchilla', 'Chinchilla'],
+  ['ferret', 'Ferret'],
+  ['hedgehog', 'Hedgehog'],
+  ['bird', 'Bird'],
+  ['parrot', 'Parrot'],
+  ['fish', 'Fish'],
+  ['turtle', 'Turtle'],
+  ['lizard', 'Lizard'],
+  ['snake', 'Snake'],
+  ['frog', 'Frog'],
+]
+const rows = [zoo.slice(0, 8), zoo.slice(8)]
+
+const faq: [string, string][] = [
+  ['Is Boo a vet?', 'No. Boo keeps your pet’s records. It isn’t a vet: no diagnoses, no medication or dose advice. When something sounds worrying, it tells you to call your vet.'],
+  ['Does Boo ever make things up?', 'No. Boo files what is on the paper or what you said. Missing data stays empty or becomes a question, unsure fields are highlighted, and anything important waits for your “Looks right”.'],
+  ['Where are my records kept?', 'On your phone. There is no account and no sign-in. To read a paper or a phrase, Boo sends your photo or words to an AI service. Nothing is kept after that.'],
+  ['What if I lose my phone?', 'Settings has Export backup: everything in one file that you keep wherever you like, and Restore from a backup. Deleting the app deletes the data on the phone, so make a backup first.'],
+  ['Which pets does it work for?', 'Any. Dogs and cats, small mammals, birds, reptiles, fish. Small pets are weighed in grams, and no pet gets fields that don’t fit. There is no cap on the number of pets.'],
+  ['Is it on Android?', 'Not now. SmartBoo is an iPhone app.'],
+  ['What will it cost?', 'That isn’t decided yet. Two things are: there will be no cap on the number of pets, and exporting your own data will never be a paid feature.'],
+]
 ---
 
 <Base>
@@ -28,5 +180,378 @@ import VetPaper from '../components/VetPaper.astro'
         <FoundCard slot="card" />
       </HandItToBoo>
     </section>
+
+    <!-- Scattered → one folder -->
+    <section class="sec mess">
+      <div class="wrap">
+        <div class="sec-head" data-reveal>
+          <p class="eyebrow">Sound familiar?</p>
+          <h2 class="h2">Your pet’s records are <em>everywhere.</em></h2>
+          <p class="lede">Emails and PDFs from different clinics, paper, portals, memory. Then boarding asks: “Can you show the shots?”</p>
+        </div>
+        <div class="mess-stage" data-inview="0.75">
+          <div class="mess-folder plate">
+            <div class="mess-folder-head">
+              <span><PetPlaceholder species="dog" color="ocean" /></span>
+              <div>
+                <b>Rocky’s folder</b>
+                <small>Everything in one place</small>
+              </div>
+            </div>
+            <ul class="mess-list">
+              {
+                mess.map((m, i) => (
+                  <li class="mess-item" style={`--sx:${m.x}px;--sy:${m.y}px;--sr:${m.r}deg;--i:${i}`}>
+                    <i>
+                      <Icon name={m.icon} size={22} />
+                    </i>
+                    {m.what}
+                    <small>{m.where}</small>
+                  </li>
+                ))
+              }
+            </ul>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Tell Boo -->
+    <section class="sec" id="boo">
+      <div class="wrap">
+        <TellBoo client:visible />
+      </div>
+    </section>
+
+    <!-- The tour -->
+    <section class="sec" id="app">
+      <div class="wrap">
+        <div class="sec-head" data-reveal>
+          <p class="eyebrow">Inside the app</p>
+          <h2 class="h2">Then it’s all <em>there</em> when you need it.</h2>
+        </div>
+        <div class="tour-grid">
+          <div class="tour-steps">
+            {
+              tour.map((t, i) => (
+                <article class="tour-step" data-tour={i} data-glow={t.glow}>
+                  <div>
+                    <span class="tour-num">{i + 1}</span>
+                    <h3 class="h3">{t.title}</h3>
+                    <p>{t.text}</p>
+                  </div>
+                  <div class="phone">
+                    <div class="phone-screen">
+                      <Image src={shot(t.key, 'light')} alt={t.alt} widths={[390, 780]} sizes="300px" class="only-light" />
+                      <Image src={shot(t.key, 'dark')} alt={t.alt} widths={[390, 780]} sizes="300px" class="only-dark" />
+                    </div>
+                  </div>
+                </article>
+              ))
+            }
+          </div>
+          <div class="tour-sticky" aria-hidden="true">
+            <div class="tour-halo" style={`background:${tour[0].glow}`}></div>
+            <div class="phone">
+              <div class="phone-screen">
+                {
+                  tour.map((t, i) => (
+                    <>
+                      <Image src={shot(t.key, 'light')} alt="" widths={[390, 780]} sizes="320px" class={`only-light ${i === 0 ? 'is-on' : ''}`} data-screen={i} />
+                      <Image src={shot(t.key, 'dark')} alt="" widths={[390, 780]} sizes="320px" class={`only-dark ${i === 0 ? 'is-on' : ''}`} data-screen={i} />
+                    </>
+                  ))
+                }
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Share -->
+    <section class="sec" id="share">
+      <div class="wrap">
+        <div class="sec-head" data-reveal>
+          <p class="eyebrow">Share records</p>
+          <h2 class="h2">“Can you show the shots?” <em>Sent.</em></h2>
+          <p class="lede">Pick who’s asking. SmartBoo puts the right records into a PDF and you send it from the iPhone share sheet.</p>
+        </div>
+        <div class="share-tabs" role="tablist" aria-label="Who is asking" data-reveal>
+          {
+            sets.map((s, i) => (
+              <button type="button" class="share-tab press" role="tab" id={`tab-${s.key}`} aria-selected={i === 0 ? 'true' : 'false'} aria-controls={`set-${s.key}`} tabindex={i === 0 ? 0 : -1}>
+                <Icon name={s.icon} size={20} />
+                {s.label}
+              </button>
+            ))
+          }
+        </div>
+        {
+          sets.map((s, i) => (
+            <div class="share-panel share-stage" role="tabpanel" id={`set-${s.key}`} aria-labelledby={`tab-${s.key}`} hidden={i !== 0}>
+              <div class="share-sheet" aria-hidden="true">
+                <div class="share-sheet-head">
+                  <span>
+                    <PetPlaceholder species="dog" color="ocean" />
+                  </span>
+                  <div>
+                    <b>Rocky</b>
+                    <small>{s.sub} · PDF</small>
+                  </div>
+                </div>
+                <ul class="share-lines">
+                  {s.lines.map((l, n) => (
+                    <li style={`--i:${n}`}>
+                      <Icon name={l.icon} size={20} />
+                      {l.text}
+                      {l.small && <small>{l.small}</small>}
+                      {l.boxes && (
+                        <span class="share-boxes">
+                          <i /><i /><i /><i /><i /><i /><i />
+                        </span>
+                      )}
+                    </li>
+                  ))}
+                </ul>
+              </div>
+              <div class="share-copy">
+                <h3 class="h3">{s.label}</h3>
+                <p>{s.text}</p>
+                <p class="note">A sketch of the PDF, with a made-up pet.</p>
+              </div>
+            </div>
+          ))
+        }
+      </div>
+    </section>
+
+    <!-- Any species + the pack card -->
+    <section class="sec pack" id="pack">
+      <div class="wrap">
+        <div class="sec-head" data-reveal>
+          <p class="eyebrow">Your pack</p>
+          <h2 class="h2">Dogs and cats. And the <em>hedgehog.</em></h2>
+          <p class="lede">Any species, any number of pets. Small pets are weighed in grams, and no pet gets fields that don’t fit.</p>
+        </div>
+      </div>
+      <div class="zoo">
+        {
+          rows.map((row, r) => (
+            <div class="zoo-row">
+              {[0, 1].map((copy) =>
+                row.map(([species, label], i) => (
+                  <div class="zoo-pet" aria-hidden={copy === 1 ? 'true' : undefined}>
+                    <span>
+                      <PetPlaceholder species={species} color={colors[(i + r * 2) % colors.length]} />
+                    </span>
+                    {label}
+                  </div>
+                )),
+              )}
+            </div>
+          ))
+        }
+      </div>
+      <div class="wrap">
+        <div class="pack-grid">
+          <div class="tilt" data-tilt data-reveal>
+            <div class="tilt-card">
+              <Image src={shot('card', 'light')} alt="Rocky’s pack card: his photo, Dog · Beagle, 7 years, 24.6 lb, No. 1 in the pack, with Boo waving from the corner." widths={[400, 800]} sizes="380px" class="only-light" />
+              <Image src={shot('card', 'dark')} alt="Rocky’s pack card: his photo, Dog · Beagle, 7 years, 24.6 lb, No. 1 in the pack, with Boo waving from the corner." widths={[400, 800]} sizes="380px" class="only-dark" />
+            </div>
+          </div>
+          <div data-reveal style="--i:1">
+            <p class="eyebrow">Welcome to the pack</p>
+            <h2 class="h2">Every pet gets a <em>pack card.</em></h2>
+            <p class="lede">Add a pet and it gets its own card, like a collectible one. Keep it, or share it as a picture.</p>
+            <ul class="pack-facts">
+              <li><Icon name="check" size={22} /> One folder for each pet, one Today for all of them.</li>
+              <li><Icon name="check" size={22} /> When it’s unclear which pet you mean, Boo asks.</li>
+              <li><Icon name="check" size={22} /> A paper that covers several pets is filed for each of them.</li>
+            </ul>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Boo's rules -->
+    <section class="sec" id="rules">
+      <div class="wrap">
+        <div class="sec-head" data-reveal>
+          <p class="eyebrow">Boo’s rules</p>
+          <h2 class="h2">Boo knows what it <em>doesn’t</em> know.</h2>
+          <p class="lede">An assistant that keeps records has to be careful with facts. These are the rules Boo works by.</p>
+        </div>
+        <div class="rules-grid">
+          <article class="rule rule-wide plate rule-tint" data-reveal>
+            <h3 class="h3">Never makes things up.</h3>
+            <p>If it isn’t on the paper, the field stays empty or becomes a question. Fields Boo isn’t sure about are highlighted for you to check.</p>
+            <div class="rule-show" aria-hidden="true">
+              <div class="field-mock"><small>Breed</small><b>Golden Retriever</b></div>
+              <div class="field-mock is-check"><small>Born · please check</small><b>Mar 15, 2024</b></div>
+              <div class="field-mock is-empty"><small>Due</small><b>Not on the paper</b></div>
+            </div>
+          </article>
+          <article class="rule rule-slim plate" data-reveal style="--i:1">
+            <h3 class="h3">Never guesses which pet.</h3>
+            <p>Two cats, one “gave the flea drops”? Boo asks.</p>
+            <div class="rule-show" aria-hidden="true">
+              <span class="pill">Milo</span><span class="pill">Cleo</span><span class="pill">Both</span>
+            </div>
+          </article>
+          <article class="rule rule-slim plate rule-honey" data-reveal>
+            <h3 class="h3">It isn’t a vet.</h3>
+            <p>No diagnoses. No medication or dose advice. For worrying signs: “That sounds worth a call to your vet today.”</p>
+            <div class="rule-show" aria-hidden="true">
+              <span class="pill pill-accent"><Icon name="phone" size={18} /> Call the vet</span>
+            </div>
+          </article>
+          <article class="rule rule-wide plate" data-reveal style="--i:1">
+            <h3 class="h3">You have the last word.</h3>
+            <p>Anything read from a paper, a new medication, a symptom or a new pet waits for your “Looks right”. Simple things are saved right away, with Undo.</p>
+            <div class="rule-show" aria-hidden="true">
+              <span class="pill pill-accent">Looks right</span>
+              <span class="pill pill-ink">Saved · Undo</span>
+            </div>
+          </article>
+          <article class="rule plate" data-reveal>
+            <h3 class="h3">Your records live on your phone.</h3>
+            <p>No account and no sign-in. To read a paper or a phrase, Boo sends your photo or words to an AI service. Nothing is kept after that.</p>
+            <div class="rule-show" aria-hidden="true">
+              <span class="pill">No account</span>
+              <span class="pill">Backup in one file</span>
+            </div>
+          </article>
+          <article class="rule plate" data-reveal style="--i:1">
+            <h3 class="h3">Works without Boo, too.</h3>
+            <p>Everything can be added and edited by hand. Say “Not now” to the AI and the app still works.</p>
+            <div class="rule-show" aria-hidden="true">
+              {['Weight', 'Note', 'Vaccine', 'Reminder'].map((c) => <span class="pill"><Icon name="plus" size={16} /> {c}</span>)}
+              <div class="rule-boo"><BooCharacter size={104} pose="sleeping" animated={false} /></div>
+            </div>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <!-- FAQ -->
+    <section class="sec" id="faq">
+      <div class="wrap">
+        <div class="sec-head" data-reveal>
+          <p class="eyebrow">Questions</p>
+          <h2 class="h2">Good to <em>know.</em></h2>
+        </div>
+        <div class="faq-list">
+          {
+            faq.map(([q, a]) => (
+              <details class="faq-item" data-reveal>
+                <summary>{q}</summary>
+                <p>{a}</p>
+              </details>
+            ))
+          }
+        </div>
+      </div>
+    </section>
+
+    <!-- Waitlist -->
+    <section class="sec join" id="waitlist">
+      <div class="wrap">
+        <div class="join-plate" data-reveal>
+          <Waitlist client:visible />
+        </div>
+      </div>
+    </section>
   </main>
 </Base>
+
+<script>
+  // Small page behaviours, none of them needed to read the page: reveal on scroll, the tour's phone,
+  // the share tabs and the pack card's tilt.
+  const calm = window.matchMedia('(prefers-reduced-motion: reduce)').matches
+
+  const reveal = new IntersectionObserver(
+    (entries) => {
+      for (const e of entries) {
+        if (!e.isIntersecting) continue
+        e.target.classList.add('is-in')
+        reveal.unobserve(e.target)
+      }
+    },
+    { rootMargin: '0px 0px -10% 0px', threshold: 0.12 },
+  )
+  document.querySelectorAll('[data-reveal]').forEach((el) => reveal.observe(el))
+
+  document.querySelectorAll<HTMLElement>('[data-inview]').forEach((el) => {
+    const seen = new IntersectionObserver(
+      ([e]) => {
+        if (!e.isIntersecting) return
+        el.classList.add('is-in')
+        seen.disconnect()
+      },
+      { threshold: Math.min(Number(el.dataset.inview), window.innerHeight / (el.offsetHeight + 1) - 0.05) },
+    )
+    seen.observe(el)
+  })
+
+  // The tour: the step in the middle of the window picks the phone's screen
+  const steps = [...document.querySelectorAll<HTMLElement>('[data-tour]')]
+  const screens = [...document.querySelectorAll<HTMLElement>('[data-screen]')]
+  const halo = document.querySelector<HTMLElement>('.tour-halo')
+  const show = (n: number) => {
+    steps.forEach((s, i) => s.classList.toggle('is-on', i === n))
+    screens.forEach((s) => s.classList.toggle('is-on', Number(s.dataset.screen) === n))
+    if (halo) halo.style.background = steps[n].dataset.glow ?? ''
+  }
+  show(0)
+  const mid = new IntersectionObserver(
+    (entries) => {
+      for (const e of entries) if (e.isIntersecting) show(Number((e.target as HTMLElement).dataset.tour))
+    },
+    { rootMargin: '-50% 0px -50% 0px' },
+  )
+  steps.forEach((s) => mid.observe(s))
+
+  // Share: tabs
+  const tabs = [...document.querySelectorAll<HTMLButtonElement>('.share-tab')]
+  const pick = (tab: HTMLButtonElement, focus = false) => {
+    for (const t of tabs) {
+      const on = t === tab
+      t.setAttribute('aria-selected', String(on))
+      t.tabIndex = on ? 0 : -1
+      const panel = document.getElementById(t.getAttribute('aria-controls') ?? '')
+      if (panel) panel.hidden = !on
+    }
+    if (focus) tab.focus()
+  }
+  tabs.forEach((tab, i) => {
+    tab.addEventListener('click', () => pick(tab))
+    tab.addEventListener('keydown', (e) => {
+      if (e.key === 'ArrowRight') pick(tabs[(i + 1) % tabs.length], true)
+      if (e.key === 'ArrowLeft') pick(tabs[(i - 1 + tabs.length) % tabs.length], true)
+    })
+  })
+
+  // The pack card leans towards the pointer (or the finger)
+  document.querySelectorAll<HTMLElement>('[data-tilt]').forEach((el) => {
+    if (calm) return
+    const lean = (e: PointerEvent) => {
+      const r = el.getBoundingClientRect()
+      const x = (e.clientX - r.left) / r.width - 0.5
+      const y = (e.clientY - r.top) / r.height - 0.5
+      el.classList.add('is-live')
+      el.style.setProperty('--ry', `${x * 22}deg`)
+      el.style.setProperty('--rx', `${y * -18}deg`)
+      el.style.setProperty('--gx', `${(x + 0.5) * 100}%`)
+      el.style.setProperty('--gy', `${(y + 0.5) * 100}%`)
+    }
+    const rest = () => {
+      el.classList.remove('is-live')
+      for (const v of ['--ry', '--rx', '--gx', '--gy']) el.style.removeProperty(v)
+    }
+    el.addEventListener('pointermove', lean)
+    el.addEventListener('pointerleave', rest)
+    el.addEventListener('pointercancel', rest)
+  })
+</script>

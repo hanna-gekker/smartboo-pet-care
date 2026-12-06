@@ -1,6 +1,9 @@
 // Takes sharp pictures of the real app for the marketing site: opens the app in headless Chrome at iPhone size (3×),
-// walks through "Try with sample pets" → Boo → the sample vet paper → the review card, and saves that card
-// to site/src/assets/shots/ (review-light.png / review-dark.png). Nothing here calls the AI: the sample paper is read by the stand-in Boo.
+// loads the sample pets, saves the screens the page shows (today, papers, folder, schedule, and Rocky's pack card),
+// then walks Boo → the sample vet paper → the review card and saves that too. Everything lands in
+// site/src/assets/shots/ as <name>-light.png / <name>-dark.png. Nothing here calls the AI: the sample paper is read
+// by the stand-in Boo. After a run, cut the pack card out of its sheet (the page shows card-*.png):
+//   sips -c 1240 1010 --cropOffset 765 62 packcard-light.png --out card-light.png   (and the same for dark)
 //
 //   1. start the app:  npm run dev -- --port 5174
 //   2. run:            node site/scripts/shots.mjs [light|dark]
@@ -51,11 +54,12 @@ const send = (method, params = {}) =>
 const run = async (expression) => (await send('Runtime.evaluate', { expression, awaitPromise: true, returnByValue: true })).result?.result?.value
 
 /** Taps the first visible button or link whose label or text contains `label`. */
-async function tap(label) {
+async function tap(label, how = 'includes') {
   const ok = await run(`(() => {
     const want = ${JSON.stringify(label)}.toLowerCase()
+    const hit = (text) => (${JSON.stringify(how)} === 'exact' ? text === want : ${JSON.stringify(how)} === 'starts' ? text.startsWith(want) : text.includes(want))
     const all = [...document.querySelectorAll('button, a, [role="button"], label')]
-    const el = all.find((b) => b.offsetParent !== null && ((b.getAttribute('aria-label') ?? '').toLowerCase().includes(want) || b.textContent.trim().toLowerCase().includes(want)))
+    const el = all.find((b) => b.offsetParent !== null && (hit((b.getAttribute('aria-label') ?? '').toLowerCase()) || hit(b.textContent.trim().toLowerCase())))
     if (!el) return false
     el.click()
     return true
@@ -82,6 +86,34 @@ try {
 
   await tap('Try with sample pets')
   await sleep(1500)
+
+  // The tour: the screens the page shows inside its phone, with the sample pets
+  const debug = async (name) => process.env.DEBUG && console.log(`[${name}]`, await labels())
+  await shot('today')
+  await debug('today')
+  await tap('Papers', 'exact')
+  await sleep(800)
+  await shot('papers')
+  await debug('papers')
+  await tap('Pets', 'exact')
+  await sleep(800)
+  await shot('pets')
+  await debug('pets')
+  await tap('Rocky', 'starts')
+  await sleep(1200)
+  await shot('folder')
+  await debug('folder')
+  await tap('pack card')
+  await sleep(1500)
+  await shot('packcard')
+  await send('Page.navigate', { url: APP })
+  await sleep(3000)
+  await tap('Schedule', 'exact')
+  await sleep(1000)
+  await shot('schedule')
+  await debug('schedule')
+  await send('Page.navigate', { url: APP })
+  await sleep(3000)
 
   await tap('Boo')
   await tap('Snap')
