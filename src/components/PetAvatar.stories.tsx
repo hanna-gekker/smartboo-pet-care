@@ -11,7 +11,7 @@ const meta = {
   args: { pet: rocky, size: 'md' },
   argTypes: {
     size: { control: 'inline-radio', options: ['tiny', 'sm', 'md', 'lg', 'xl', 'hero'] },
-    color: { control: 'select', options: [undefined, 'ocean', 'lavender', 'butter', 'mint', 'pink', 'slate'] },
+    color: { control: 'select', options: [undefined, 'cream', 'butter', 'ginger', 'cocoa', 'slate', 'charcoal', 'lavender', 'mint', 'pink', 'ocean'] },
   },
 } satisfies Meta<typeof PetAvatar>
 
@@ -62,7 +62,7 @@ export const Sizes: Story = {
 export const Petals: Story = {
   render: (args) => (
     <div className="flex flex-wrap gap-12">
-      {(['ocean', 'lavender', 'butter', 'mint', 'pink', 'slate'] as const).map((c) => (
+      {(['cream', 'butter', 'ginger', 'cocoa', 'slate', 'charcoal', 'lavender', 'mint', 'pink', 'ocean'] as const).map((c) => (
         <PetAvatar key={c} {...args} size="xl" color={c} />
       ))}
     </div>
@@ -71,7 +71,7 @@ export const Petals: Story = {
 export const DueSoon: Story = { args: { size: 'xl', color: 'ocean', dueSoon: true } }
 /** The white ring on Next up. */
 export const Outlined: Story = { args: { size: 'lg', outlined: true } }
-/** Add your pet, step 2: the 128 flower with the add-photo badge; and the 112 flower on the "all set" card. */
+/** Add your pet: the 128 sticker with the add-photo badge; and the 112 one on the "all set" card. */
 export const FlowerHero: Story = {
   render: (args) => (
     <div className="flex items-center gap-24">

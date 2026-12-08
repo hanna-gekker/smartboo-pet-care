@@ -8,7 +8,7 @@ import type { Pet } from '../data/types'
 import { petColorAt, type PetColor } from '../lib/petColors'
 import { isCutout } from '../lib/photo'
 import { BooCharacter } from './BooCharacter'
-import { PetPlaceholder } from './PetPlaceholder'
+import { PetSticker } from './PetSticker'
 
 export type PackStat = { value: string; label: string }
 
@@ -53,11 +53,6 @@ export function PackCard({ pet, subtitle, stats, animated }: PackCardProps) {
       {/* The card itself: colour, shine, sparkles; a plain photo or the drawing fills its top */}
       <div className="pack-card relative h-[400px] overflow-hidden rounded-24" style={{ background: packGradient(color) }}>
         {pet.photo && !cutout && <img src={pet.photo} alt="" draggable={false} className="absolute inset-x-0 top-0 h-[300px] w-full object-cover" />}
-        {!pet.photo && (
-          <span className="absolute top-24 left-1/2 block size-[220px] -translate-x-1/2">
-            <PetPlaceholder species={pet.species} color={color} bare />
-          </span>
-        )}
         <span aria-hidden="true" className={`pack-shine pointer-events-none absolute -inset-x-1/2 top-48 h-[140px] -rotate-[28deg] ${animated ? 'pack-shine-run' : ''}`} />
         {SPARKLES.map((p) => (
           <span key={`${p.x}-${p.y}`} className="absolute" style={{ left: `${p.x}%`, top: `${p.y}%` }}>
@@ -66,7 +61,13 @@ export function PackCard({ pet, subtitle, stats, animated }: PackCardProps) {
         ))}
       </div>
 
-      {/* A cut-out pet pops up over the card's top edge, behind the panel */}
+      {/* A cut-out pet (or the drawn sticker of a pet without a photo) pops up over the card's top edge, behind the panel */}
+      {!pet.photo && (
+        // Smaller than a cut-out photo's 296 box (a photo has air around the pet; the drawing has none): it stands just above the panel
+        <span className={`absolute top-0 left-1/2 block h-[268px] w-[240px] -translate-x-1/2 ${animated ? 'pack-pop' : ''}`}>
+          <PetSticker species={pet.species} color={color} tight />
+        </span>
+      )}
       {cutout && (
         <img
           src={pet.photo}

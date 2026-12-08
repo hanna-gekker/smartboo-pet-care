@@ -3,12 +3,12 @@
 // the card on screen. "Made with SmartBoo" goes under the card.
 
 import wave from '../assets/boo/wave.webp'
-import { animals } from '../components/petAnimals'
 import type { PackStat } from '../components/PackCard'
 import type { Pet } from '../data/types'
 import { ageLong } from './dates'
 import { petColorAt } from './petColors'
 import { isCutout } from './photo'
+import { stickerUrl } from './petSticker'
 import { shareFile } from './shareFile'
 import { speciesLabel } from './species'
 
@@ -109,28 +109,6 @@ export async function drawPackCard(pet: Pet, subtitle: string, stats: PackStat[]
     const s = Math.max(CARD.w / img.naturalWidth, 300 / img.naturalHeight)
     ctx.drawImage(img, CARD.x + (CARD.w - img.naturalWidth * s) / 2, CARD.y + (300 - img.naturalHeight * s) / 2, img.naturalWidth * s, img.naturalHeight * s)
   }
-  if (!pet.photo) {
-    // The species drawing, like PetPlaceholder `bare`
-    ctx.save()
-    ctx.translate(CARD.x + (CARD.w - 220) / 2, CARD.y + 24)
-    ctx.scale(2.2, 2.2)
-    for (const p of animals[pet.species]) {
-      const path = new Path2D(p.d)
-      const fill = p.face ? colour('pet-animal-eye') : white
-      if (p.stroke) {
-        ctx.strokeStyle = fill
-        ctx.lineWidth = p.stroke
-        ctx.lineCap = 'round'
-        ctx.lineJoin = 'round'
-        ctx.stroke(path)
-      }
-      if (!p.line) {
-        ctx.fillStyle = fill
-        ctx.fill(path)
-      }
-    }
-    ctx.restore()
-  }
   ctx.save()
   ctx.translate(CARD.x + CARD.w / 2, CARD.y + 118)
   ctx.rotate((-28 * Math.PI) / 180)
@@ -151,18 +129,19 @@ export async function drawPackCard(pet: Pet, subtitle: string, stats: PackStat[]
   roundRect(ctx, CARD.x + 0.75, CARD.y + 0.75, CARD.w - 1.5, CARD.h - 1.5, 24)
   ctx.stroke()
 
-  // A cut-out pet pops up over the card's top edge
-  if (pet.photo && isCutout(pet.photo)) {
-    const img = await load(pet.photo)
+  // A cut-out pet (or the drawn sticker of a pet without a photo) pops up over the card's top edge
+  if (!pet.photo || isCutout(pet.photo)) {
+    const img = await load(pet.photo ?? stickerUrl(pet.species, c, { size: 240 * SCALE, tight: true }))
     ctx.save()
     ctx.shadowColor = colour('glass-shadow')
     ctx.shadowBlur = 12
     ctx.shadowOffsetY = 8
-    // Fitted into a 296 square, standing on its bottom edge (like object-contain object-bottom on screen)
-    const k = Math.min(296 / img.naturalWidth, 296 / img.naturalHeight)
+    // Fitted into its box, standing on its bottom edge (like on screen): a photo 296 square, a drawn sticker 240 × 268
+    const box = pet.photo ? { w: 296, h: 296 } : { w: 240, h: 268 }
+    const k = Math.min(box.w / img.naturalWidth, box.h / img.naturalHeight)
     const w = img.naturalWidth * k
     const h = img.naturalHeight * k
-    ctx.drawImage(img, CARD.x + (CARD.w - w) / 2, CARD.y - 40 + 296 - h, w, h)
+    ctx.drawImage(img, CARD.x + (CARD.w - w) / 2, CARD.y - 40 + box.h - h, w, h)
     ctx.restore()
   }
 

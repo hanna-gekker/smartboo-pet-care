@@ -4,7 +4,7 @@
 // - a sticker (a cut-out) stands on the card's top edge, whole, in a stage box; the card covers its bottom 10 px and a
 //   soft ground shadow sits on the edge. Nothing behind it. A side cut by the photo's edge fades out (12 px).
 // - a plain photo fills the card's left part (hero: the top), edge to edge;
-// - no photo: the same part in the pet's colour with the species drawing.
+// - no photo: the pet's drawn sticker (PetSticker, COMPONENTS §51), placed like a cut-out sticker.
 // The whole card is one button that opens the pet folder.
 
 import { useEffect, useState, type CSSProperties, type ReactNode } from 'react'
@@ -12,14 +12,15 @@ import type { Pet } from '../data/types'
 import type { PetColor } from '../lib/petColors'
 import { isCutout, stickerInfo, type StickerInfo } from '../lib/photo'
 import { Icon } from './Icon'
-import { PetPlaceholder } from './PetPlaceholder'
+import { PetSticker } from './PetSticker'
+import { STICKERS } from './petStickers'
 import type { ShowState } from './showState'
 
 export type PetCardSize = 'hero' | 'big' | 'compact'
 
 type PetCardProps = {
   pet: Pet
-  /** The pet's colour, for the no-photo part. */
+  /** The pet's colour, for its drawn sticker. */
   color: PetColor
   size: PetCardSize
   /** "Beagle · 7 y · 24 lb" (compact: "Beagle · 7 y"). */
@@ -40,11 +41,6 @@ const STAGE = {
   big: { w: 176, h: 124, overlap: 10 },
   compact: { w: 80, h: 88, overlap: 0 },
 } as const
-
-/** The pet's colour into its deeper shade, top left to bottom right (butter has its own deep pair). */
-const colourFill = (c: PetColor): CSSProperties => ({
-  background: `linear-gradient(135deg, var(--pet-${c}), var(--pet-${c}-deep${c === 'butter' ? '-end' : ''}) 60%)`,
-})
 
 /** A sticker trimmed to the pet (lib/photo), once it is read. */
 function useSticker(photo?: string): StickerInfo | undefined {
@@ -68,29 +64,26 @@ function fadeMask(c: StickerInfo['clipped']): CSSProperties | undefined {
   return { maskImage: image, WebkitMaskImage: image, maskComposite: 'intersect', WebkitMaskComposite: 'source-in' }
 }
 
+/** What stands on the ledge: a cut-out photo, or the drawn sticker of a pet without a photo. */
+type Art = { ratio: number; node: ReactNode; style?: CSSProperties }
+
 /** The sticker fitted whole into its stage box, bottom-aligned (left in big, centred in hero and compact). */
-function Sticker({ info, size }: { info: StickerInfo; size: PetCardSize }) {
+function Sticker({ art, size }: { art: Art; size: PetCardSize }) {
   const s = STAGE[size]
-  const ratio = info.width / info.height
-  const w = Math.min(s.w, s.h * ratio)
-  const h = w / ratio
+  const w = Math.min(s.w, s.h * art.ratio)
+  const h = w / art.ratio
   const left = size === 'big' ? 0 : (s.w - w) / 2
   return (
-    <img
-      src={info.src}
-      alt=""
-      draggable={false}
-      className="absolute block"
-      style={{ left, top: s.h - h, width: w, height: h, ...fadeMask(info.clipped) }}
-    />
+    <span className="absolute block" style={{ left, top: s.h - h, width: w, height: h, ...art.style }}>
+      {art.node}
+    </span>
   )
 }
 
 /** The ground shadow where a sticker meets the card's top edge: an ellipse 70% of its drawn width. */
-function GroundShadow({ info, size }: { info: StickerInfo; size: 'hero' | 'big' }) {
+function GroundShadow({ art, size }: { art: Art; size: 'hero' | 'big' }) {
   const s = STAGE[size]
-  const ratio = info.width / info.height
-  const w = Math.min(s.w, s.h * ratio)
+  const w = Math.min(s.w, s.h * art.ratio)
   const left = size === 'big' ? 0 : (s.w - w) / 2
   return <span aria-hidden="true" className="sticker-ground absolute h-8 rounded-full" style={{ left: left + w * 0.15, width: w * 0.7, top: s.h - s.overlap + 2 }} />
 }
@@ -135,21 +128,19 @@ function Header({ pet, meta, size }: { pet: Pet; meta?: string; size: PetCardSiz
   )
 }
 
-/** The photo or the colour with the species drawing, filling a part of the card. */
-function Picture({ pet, color, drawing }: { pet: Pet; color: PetColor; drawing: string }) {
-  if (pet.photo) return <img src={pet.photo} alt="" draggable={false} className="size-full object-cover" />
-  return (
-    <span className="flex size-full items-center justify-center" style={colourFill(color)}>
-      <span className={`block ${drawing}`}>
-        <PetPlaceholder species={pet.species} color={color} bare />
-      </span>
-    </span>
-  )
+/** A plain photo filling a part of the card. */
+function Picture({ photo }: { photo: string }) {
+  return <img src={photo} alt="" draggable={false} className="size-full object-cover" />
 }
 
 export function PetCard({ pet, color, size, meta, nextUp, last, onClick, isNew, 'data-state': state }: PetCardProps) {
-  const cutout = isCutout(pet.photo)
   const info = useSticker(pet.photo)
+  // A pet without a photo stands on the ledge like a cut-out: its drawn sticker
+  const cutout = isCutout(pet.photo) || !pet.photo
+  const t = STICKERS[pet.species].tight
+  const art: Art | undefined = !pet.photo
+    ? { ratio: t[2] / t[3], node: <PetSticker species={pet.species} color={color} tight /> }
+    : info && { ratio: info.width / info.height, node: <img src={info.src} alt="" draggable={false} className="block size-full" />, style: fadeMask(info.clipped) }
   const s = STAGE[size]
   const label = `${pet.name}, ${nextUp.overdue ? 'overdue: ' : 'next up: '}${nextUp.label}`
 
@@ -166,7 +157,7 @@ export function PetCard({ pet, color, size, meta, nextUp, last, onClick, isNew, 
       <span className="relative block pt-12">
         {face(
           <>
-            <span className="relative block w-[76px] shrink-0">{!cutout && <Picture pet={pet} color={color} drawing="size-[50px]" />}</span>
+            <span className="relative block w-[76px] shrink-0">{!cutout && pet.photo && <Picture photo={pet.photo} />}</span>
             <span className="flex min-w-0 flex-1 items-center gap-8 py-12 pr-16 pl-16">
               <span className="min-w-0 flex-1">
                 <Header pet={pet} meta={meta} size="compact" />
@@ -179,7 +170,7 @@ export function PetCard({ pet, color, size, meta, nextUp, last, onClick, isNew, 
         {cutout && (
           // The sticker rises 12 over the row and is clipped by the row's bottom-left corner
           <span aria-hidden="true" className="absolute bottom-0 -left-2 overflow-hidden rounded-bl-24" style={{ width: s.w, height: s.h }}>
-            {info && <Sticker info={info} size="compact" />}
+            {art && <Sticker art={art} size="compact" />}
           </span>
         )}
       </span>
@@ -190,7 +181,7 @@ export function PetCard({ pet, color, size, meta, nextUp, last, onClick, isNew, 
     body = (
       <span className="relative block" style={{ paddingTop: s.h - s.overlap }}>
         <span aria-hidden="true" className="absolute top-0" style={{ left: stageLeft, width: s.w, height: s.h }}>
-          {info && <Sticker info={info} size={size} />}
+          {art && <Sticker art={art} size={size} />}
         </span>
         {face(
           <span className="flex min-w-0 flex-1 flex-col gap-12 p-16">
@@ -198,9 +189,9 @@ export function PetCard({ pet, color, size, meta, nextUp, last, onClick, isNew, 
             {size === 'hero' ? <HeroTiles nextUp={nextUp} last={last} /> : <NextUpTile nextUp={nextUp} />}
           </span>,
         )}
-        {info && (
+        {art && (
           <span aria-hidden="true" className="absolute top-0" style={{ left: stageLeft, width: s.w, height: s.h }}>
-            <GroundShadow info={info} size={size} />
+            <GroundShadow art={art} size={size} />
           </span>
         )}
       </span>
@@ -209,7 +200,7 @@ export function PetCard({ pet, color, size, meta, nextUp, last, onClick, isNew, 
     body = face(
       <span className="flex min-w-0 flex-1 flex-col">
         <span className="block h-[200px] shrink-0">
-          <Picture pet={pet} color={color} drawing="size-[120px]" />
+          {pet.photo && <Picture photo={pet.photo} />}
         </span>
         <span className="flex flex-col gap-12 p-16">
           <Header pet={pet} meta={meta} size="hero" />
@@ -221,7 +212,7 @@ export function PetCard({ pet, color, size, meta, nextUp, last, onClick, isNew, 
     body = face(
       <>
         <span className="block w-[148px] shrink-0 self-stretch">
-          <Picture pet={pet} color={color} drawing="size-[100px]" />
+          {pet.photo && <Picture photo={pet.photo} />}
         </span>
         <span className="flex min-w-0 flex-1 flex-col justify-center gap-12 p-16">
           <Header pet={pet} meta={meta} size="big" />

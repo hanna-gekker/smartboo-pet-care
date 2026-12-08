@@ -1,20 +1,20 @@
-// Pet frame colours from Figma (pet/*): the petals around a pet's photo, and its placeholder when there is no photo.
-// A new pet gets a colour no other pet of the same species uses (its species' own colour first, as in Figma
-// "Pet avatars · final"). Older pets without a stored colour get one by their place in the list.
+// Pet colours from Figma (pet/*, COMPONENTS §51): the drawn sticker of a pet without a photo, and its Pack card.
+// A new pet gets a colour no other pet of the same species uses (its species' own colour first). Older pets without a
+// stored colour get one by their place in the list.
 
 import type { Pet, PetColor, Species } from '../data/types'
 
 export type { PetColor }
 
-const ORDER: PetColor[] = ['ocean', 'lavender', 'butter', 'mint', 'pink', 'slate']
+const ORDER: PetColor[] = ['butter', 'ginger', 'cream', 'cocoa', 'slate', 'charcoal', 'lavender', 'mint', 'pink', 'ocean']
 
 export const petColorAt = (index: number): PetColor => ORDER[index % ORDER.length]
 
-/** Each species' own colour in Figma. */
+/** Each species' own colour (COMPONENTS §51): the Species tile, and the first pick for a new pet. */
 export const SPECIES_COLOR: Record<Species, PetColor> = {
-  dog: 'ocean', cat: 'pink', rabbit: 'lavender', hamster: 'butter', 'guinea-pig': 'butter', rat: 'lavender',
-  chinchilla: 'ocean', ferret: 'pink', hedgehog: 'butter', bird: 'mint', parrot: 'mint', fish: 'ocean',
-  turtle: 'mint', lizard: 'mint', snake: 'lavender', frog: 'mint', other: 'ocean',
+  dog: 'butter', cat: 'ginger', rabbit: 'cream', hamster: 'butter', 'guinea-pig': 'cocoa', rat: 'slate',
+  chinchilla: 'slate', ferret: 'cream', hedgehog: 'cocoa', bird: 'butter', parrot: 'mint', fish: 'ocean',
+  turtle: 'mint', lizard: 'mint', snake: 'lavender', frog: 'mint', other: 'pink',
 }
 
 /** The pet's frame colour: the one it was given, or one by its place in the list. */
