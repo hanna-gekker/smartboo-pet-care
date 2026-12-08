@@ -31,7 +31,7 @@ export function sampleData(): AppData {
     pets: [
       {
         id: 'rocky',
-        color: 'ocean',
+        color: 'cocoa',
         name: 'Rocky',
         species: 'dog',
         breed: 'Beagle',
@@ -54,7 +54,7 @@ export function sampleData(): AppData {
       },
       {
         id: 'milo',
-        color: 'lavender',
+        color: 'ginger',
         name: 'Milo',
         species: 'cat',
         breed: 'Tabby',
@@ -66,7 +66,7 @@ export function sampleData(): AppData {
       },
       {
         id: 'cleo',
-        color: 'butter',
+        color: 'cream',
         name: 'Cleo',
         species: 'cat',
         breed: 'Bengal',
@@ -78,7 +78,7 @@ export function sampleData(): AppData {
       },
       {
         id: 'tank',
-        color: 'mint',
+        color: 'ocean',
         name: 'Tank',
         species: 'fish',
         breed: 'Clownfish',
@@ -89,7 +89,7 @@ export function sampleData(): AppData {
       },
       {
         id: 'bella',
-        color: 'pink',
+        color: 'butter',
         name: 'Bella',
         species: 'dog',
         breed: 'Golden Retriever',

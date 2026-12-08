@@ -636,6 +636,101 @@
           "$type": "color",
           "$value": "{navy.900}",
           "$description": "Placeholder animal eyes, nose, smile."
+        },
+        "cream": {
+          "$type": "color",
+          "$value": "{sand.150}",
+          "$description": "Pet colour — owner picks one per pet"
+        },
+        "cream-deep": {
+          "$type": "color",
+          "$value": "{sand.400}",
+          "$description": "Deeper shade of pet/cream: the Pet card and Pack card gradient."
+        },
+        "ginger": {
+          "$type": "color",
+          "$value": "{ginger.200}",
+          "$description": "Pet colour — owner picks one per pet"
+        },
+        "ginger-deep": {
+          "$type": "color",
+          "$value": "{ginger.450}",
+          "$description": "Deeper shade of pet/ginger: the Pet card and Pack card gradient."
+        },
+        "cocoa": {
+          "$type": "color",
+          "$value": "{cocoa.300}",
+          "$description": "Pet colour — owner picks one per pet"
+        },
+        "cocoa-deep": {
+          "$type": "color",
+          "$value": "{cocoa.500}",
+          "$description": "Deeper shade of pet/cocoa: the Pet card and Pack card gradient."
+        },
+        "charcoal": {
+          "$type": "color",
+          "$value": "{charcoal.400}",
+          "$description": "Pet colour — owner picks one per pet"
+        },
+        "charcoal-deep": {
+          "$type": "color",
+          "$value": "{charcoal.500}",
+          "$description": "Deeper shade of pet/charcoal: the Pet card and Pack card gradient."
+        },
+        "lavender-fur": {
+          "$type": "color",
+          "$value": "{violet.200}",
+          "$description": "Pet sticker fill for pet/lavender. Same in Light and Dark: the sticker stays light on a dark screen."
+        },
+        "mint-fur": {
+          "$type": "color",
+          "$value": "{green.200}",
+          "$description": "Pet sticker fill for pet/mint. Same in Light and Dark: the sticker stays light on a dark screen."
+        },
+        "pink-fur": {
+          "$type": "color",
+          "$value": "{pink.200}",
+          "$description": "Pet sticker fill for pet/pink. Same in Light and Dark: the sticker stays light on a dark screen."
+        },
+        "butter-fur": {
+          "$type": "color",
+          "$value": "{yellow.200}",
+          "$description": "Pet sticker fill for pet/butter. Same in Light and Dark: the sticker stays light on a dark screen."
+        },
+        "ocean-fur": {
+          "$type": "color",
+          "$value": "{blue.300}",
+          "$description": "Pet sticker fill for pet/ocean. Same in Light and Dark: the sticker stays light on a dark screen."
+        },
+        "slate-fur": {
+          "$type": "color",
+          "$value": "{gray.200}",
+          "$description": "Pet sticker fill for pet/slate. Same in Light and Dark: the sticker stays light on a dark screen."
+        },
+        "cream-fur": {
+          "$type": "color",
+          "$value": "{sand.150}",
+          "$description": "Pet sticker fill for pet/cream. Same in Light and Dark: the sticker stays light on a dark screen."
+        },
+        "ginger-fur": {
+          "$type": "color",
+          "$value": "{ginger.200}",
+          "$description": "Pet sticker fill for pet/ginger. Same in Light and Dark: the sticker stays light on a dark screen."
+        },
+        "cocoa-fur": {
+          "$type": "color",
+          "$value": "{cocoa.300}",
+          "$description": "Pet sticker fill for pet/cocoa. Same in Light and Dark: the sticker stays light on a dark screen."
+        },
+        "charcoal-fur": {
+          "$type": "color",
+          "$value": "{charcoal.400}",
+          "$description": "Pet sticker fill for pet/charcoal. Same in Light and Dark: the sticker stays light on a dark screen."
+        },
+        "patch": {
+          "$type": "color",
+          "$value": "{sand.50}",
+          "$description": "Pet sticker cream patches (face, belly, inner ears, paws). Same in Light and Dark."
         }
       },
       "overlay": {
@@ -1316,6 +1411,101 @@
           "$type": "color",
           "$value": "{navy.900}",
           "$description": "Placeholder animal eyes, nose, smile."
+        },
+        "cream": {
+          "$type": "color",
+          "$value": "{sand.800}",
+          "$description": "Pet colour — owner picks one per pet"
+        },
+        "cream-deep": {
+          "$type": "color",
+          "$value": "{sand.600}",
+          "$description": "Deeper shade of pet/cream: the Pet card and Pack card gradient."
+        },
+        "ginger": {
+          "$type": "color",
+          "$value": "{ginger.800}",
+          "$description": "Pet colour — owner picks one per pet"
+        },
+        "ginger-deep": {
+          "$type": "color",
+          "$value": "{ginger.600}",
+          "$description": "Deeper shade of pet/ginger: the Pet card and Pack card gradient."
+        },
+        "cocoa": {
+          "$type": "color",
+          "$value": "{cocoa.800}",
+          "$description": "Pet colour — owner picks one per pet"
+        },
+        "cocoa-deep": {
+          "$type": "color",
+          "$value": "{cocoa.650}",
+          "$description": "Deeper shade of pet/cocoa: the Pet card and Pack card gradient."
+        },
+        "charcoal": {
+          "$type": "color",
+          "$value": "{charcoal.850}",
+          "$description": "Pet colour — owner picks one per pet"
+        },
+        "charcoal-deep": {
+          "$type": "color",
+          "$value": "{charcoal.600}",
+          "$description": "Deeper shade of pet/charcoal: the Pet card and Pack card gradient."
+        },
+        "lavender-fur": {
+          "$type": "color",
+          "$value": "{violet.200}",
+          "$description": "Pet sticker fill for pet/lavender. Same in Light and Dark: the sticker stays light on a dark screen."
+        },
+        "mint-fur": {
+          "$type": "color",
+          "$value": "{green.200}",
+          "$description": "Pet sticker fill for pet/mint. Same in Light and Dark: the sticker stays light on a dark screen."
+        },
+        "pink-fur": {
+          "$type": "color",
+          "$value": "{pink.200}",
+          "$description": "Pet sticker fill for pet/pink. Same in Light and Dark: the sticker stays light on a dark screen."
+        },
+        "butter-fur": {
+          "$type": "color",
+          "$value": "{yellow.200}",
+          "$description": "Pet sticker fill for pet/butter. Same in Light and Dark: the sticker stays light on a dark screen."
+        },
+        "ocean-fur": {
+          "$type": "color",
+          "$value": "{blue.300}",
+          "$description": "Pet sticker fill for pet/ocean. Same in Light and Dark: the sticker stays light on a dark screen."
+        },
+        "slate-fur": {
+          "$type": "color",
+          "$value": "{gray.200}",
+          "$description": "Pet sticker fill for pet/slate. Same in Light and Dark: the sticker stays light on a dark screen."
+        },
+        "cream-fur": {
+          "$type": "color",
+          "$value": "{sand.150}",
+          "$description": "Pet sticker fill for pet/cream. Same in Light and Dark: the sticker stays light on a dark screen."
+        },
+        "ginger-fur": {
+          "$type": "color",
+          "$value": "{ginger.200}",
+          "$description": "Pet sticker fill for pet/ginger. Same in Light and Dark: the sticker stays light on a dark screen."
+        },
+        "cocoa-fur": {
+          "$type": "color",
+          "$value": "{cocoa.300}",
+          "$description": "Pet sticker fill for pet/cocoa. Same in Light and Dark: the sticker stays light on a dark screen."
+        },
+        "charcoal-fur": {
+          "$type": "color",
+          "$value": "{charcoal.400}",
+          "$description": "Pet sticker fill for pet/charcoal. Same in Light and Dark: the sticker stays light on a dark screen."
+        },
+        "patch": {
+          "$type": "color",
+          "$value": "{sand.50}",
+          "$description": "Pet sticker cream patches (face, belly, inner ears, paws). Same in Light and Dark."
         }
       },
       "overlay": {
@@ -2682,6 +2872,82 @@
         "241b33": {
           "$type": "color",
           "$value": "#241B33"
+        }
+      },
+      "sand": {
+        "50": {
+          "$type": "color",
+          "$value": "#FFF8F0"
+        },
+        "150": {
+          "$type": "color",
+          "$value": "#F6E9D2"
+        },
+        "400": {
+          "$type": "color",
+          "$value": "#E2C99B"
+        },
+        "600": {
+          "$type": "color",
+          "$value": "#8C7A58"
+        },
+        "800": {
+          "$type": "color",
+          "$value": "#4A4235"
+        }
+      },
+      "ginger": {
+        "200": {
+          "$type": "color",
+          "$value": "#F4B183"
+        },
+        "450": {
+          "$type": "color",
+          "$value": "#E58A55"
+        },
+        "600": {
+          "$type": "color",
+          "$value": "#A65A35"
+        },
+        "800": {
+          "$type": "color",
+          "$value": "#6B4030"
+        }
+      },
+      "cocoa": {
+        "300": {
+          "$type": "color",
+          "$value": "#C9A387"
+        },
+        "500": {
+          "$type": "color",
+          "$value": "#A57C5E"
+        },
+        "650": {
+          "$type": "color",
+          "$value": "#7A5A45"
+        },
+        "800": {
+          "$type": "color",
+          "$value": "#4D3A2F"
+        }
+      },
+      "charcoal": {
+        "400": {
+          "$type": "color",
+          "$value": "#8E8C99"
+        },
+        "500": {
+          "$type": "color",
+          "$value": "#6E6C7B"
+        },
+        "600": {
+          "$type": "color",
+          "$value": "#55535F"
+        },
+        "850": {
+          "$type": "color",
+          "$value": "#2E2D36"
         }
       }
     }

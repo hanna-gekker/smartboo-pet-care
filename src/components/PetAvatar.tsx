@@ -1,5 +1,5 @@
-// Pet avatar — the pet's photo or, without one, a drawing of its species (PetPlaceholder) in a circle of the pet's
-// colour. Sizes come from the Figma size/avatar-* tokens; `tiny` (20) is for calendar day tiles: no face on the drawing.
+// Pet avatar — the pet's photo or, without one, its drawn sticker (PetSticker, COMPONENTS §51) in the pet's colour.
+// Sizes come from the Figma size/avatar-* tokens; `tiny` (20) is for calendar day tiles: the sticker without its edge.
 // A sticker (a cut-out photo, the pet without its background) stands on its own: no circle, a thin white outline.
 // The flower frame is gone (Dec 1). The hero can carry an "add photo" badge (onAddPhoto); `initial` puts the first
 // letter in a small badge, to tell apart two pets of one species that share a colour. The picture is decorative: the
@@ -9,7 +9,7 @@ import type { Pet } from '../data/types'
 import { petColorAt, type PetColor } from '../lib/petColors'
 import { isCutout } from '../lib/photo'
 import { Icon } from './Icon'
-import { PetPlaceholder } from './PetPlaceholder'
+import { PetSticker } from './PetSticker'
 
 export type AvatarSize = 'tiny' | 'sm' | 'md' | 'lg' | 'xl' | 'hero' | 'card' | 'photo'
 
@@ -32,7 +32,7 @@ type PetAvatarProps = {
   dueSoon?: boolean
   /** A white ring around the photo (Next up). */
   outlined?: boolean
-  /** The pet's colour, for the placeholder circle (defaults to the pet's own). */
+  /** The pet's colour, for its drawn sticker (defaults to the pet's own). */
   color?: PetColor
   /** Hero only: an "add photo" badge at the bottom right. */
   onAddPhoto?: () => void
@@ -78,7 +78,7 @@ export function PetAvatar({ pet, size, dueSoon, outlined, color, onAddPhoto, ini
   const a11y = label && pet ? { role: 'img', 'aria-label': pet.photo ? pet.name : `${pet.name}, no photo` } : onAddPhoto ? {} : { 'aria-hidden': true as const }
   return (
     <span
-      className={`relative inline-block shrink-0 rounded-full ${s.box} ${outlined && !sticker ? 'ring-2 ring-surface-card' : ''} ${small && !pet?.photo ? 'ring-[1.5px] ring-surface-card' : ''}`}
+      className={`relative inline-block shrink-0 rounded-full ${s.box} ${outlined && pet?.photo && !sticker ? 'ring-2 ring-surface-card' : ''}`}
       {...a11y}
     >
       {pet?.photo ? (
@@ -88,9 +88,7 @@ export function PetAvatar({ pet, size, dueSoon, outlined, color, onAddPhoto, ini
           <img src={pet.photo} alt="" className="size-full rounded-full object-cover" draggable={false} />
         )
       ) : (
-        <span className="block size-full overflow-hidden rounded-full">
-          <PetPlaceholder species={pet?.species ?? 'other'} color={c} face={!small} />
-        </span>
+        <PetSticker species={pet?.species ?? 'other'} color={c} edge={!small} />
       )}
       {dueSoon && <span className="absolute top-0 right-0 size-12 rounded-full border-2 border-surface-card bg-status-waiting-dot" />}
       {initial && <Initial pet={pet} />}

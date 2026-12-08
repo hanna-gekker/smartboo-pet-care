@@ -216,6 +216,23 @@
   --jelly-7086e0: #7086E0;
   --jelly-ff8fb0: #FF8FB0;
   --jelly-241b33: #241B33;
+  --sand-50: #FFF8F0;
+  --sand-150: #F6E9D2;
+  --sand-400: #E2C99B;
+  --sand-600: #8C7A58;
+  --sand-800: #4A4235;
+  --ginger-200: #F4B183;
+  --ginger-450: #E58A55;
+  --ginger-600: #A65A35;
+  --ginger-800: #6B4030;
+  --cocoa-300: #C9A387;
+  --cocoa-500: #A57C5E;
+  --cocoa-650: #7A5A45;
+  --cocoa-800: #4D3A2F;
+  --charcoal-400: #8E8C99;
+  --charcoal-500: #6E6C7B;
+  --charcoal-600: #55535F;
+  --charcoal-850: #2E2D36;
 
   /* Layout */
   --space-0: 0px; /* Spacing 0px — padding & gaps (8pt grid, 4/12 as half-steps, 2 for hairline groups) */
@@ -358,6 +375,25 @@
   --pet-butter-deep-end: var(--yellow-450); /* Placeholder inner circle (deeper shade of pet/butter). Same in Light and Dark, like pet/*. */
   --pet-animal: var(--base-white); /* Placeholder animal silhouette. Off-white in Dark so it does not glare. */
   --pet-animal-eye: var(--navy-900); /* Placeholder animal eyes, nose, smile. */
+  --pet-cream: var(--sand-150); /* Pet colour — owner picks one per pet */
+  --pet-cream-deep: var(--sand-400); /* Deeper shade of pet/cream: the Pet card and Pack card gradient. */
+  --pet-ginger: var(--ginger-200); /* Pet colour — owner picks one per pet */
+  --pet-ginger-deep: var(--ginger-450); /* Deeper shade of pet/ginger: the Pet card and Pack card gradient. */
+  --pet-cocoa: var(--cocoa-300); /* Pet colour — owner picks one per pet */
+  --pet-cocoa-deep: var(--cocoa-500); /* Deeper shade of pet/cocoa: the Pet card and Pack card gradient. */
+  --pet-charcoal: var(--charcoal-400); /* Pet colour — owner picks one per pet */
+  --pet-charcoal-deep: var(--charcoal-500); /* Deeper shade of pet/charcoal: the Pet card and Pack card gradient. */
+  --pet-lavender-fur: var(--violet-200); /* Pet sticker fill for pet/lavender. Same in Light and Dark: the sticker stays light on a dark screen. */
+  --pet-mint-fur: var(--green-200); /* Pet sticker fill for pet/mint. Same in Light and Dark: the sticker stays light on a dark screen. */
+  --pet-pink-fur: var(--pink-200); /* Pet sticker fill for pet/pink. Same in Light and Dark: the sticker stays light on a dark screen. */
+  --pet-butter-fur: var(--yellow-200); /* Pet sticker fill for pet/butter. Same in Light and Dark: the sticker stays light on a dark screen. */
+  --pet-ocean-fur: var(--blue-300); /* Pet sticker fill for pet/ocean. Same in Light and Dark: the sticker stays light on a dark screen. */
+  --pet-slate-fur: var(--gray-200); /* Pet sticker fill for pet/slate. Same in Light and Dark: the sticker stays light on a dark screen. */
+  --pet-cream-fur: var(--sand-150); /* Pet sticker fill for pet/cream. Same in Light and Dark: the sticker stays light on a dark screen. */
+  --pet-ginger-fur: var(--ginger-200); /* Pet sticker fill for pet/ginger. Same in Light and Dark: the sticker stays light on a dark screen. */
+  --pet-cocoa-fur: var(--cocoa-300); /* Pet sticker fill for pet/cocoa. Same in Light and Dark: the sticker stays light on a dark screen. */
+  --pet-charcoal-fur: var(--charcoal-400); /* Pet sticker fill for pet/charcoal. Same in Light and Dark: the sticker stays light on a dark screen. */
+  --pet-patch: var(--sand-50); /* Pet sticker cream patches (face, belly, inner ears, paws). Same in Light and Dark. */
   --overlay-photo-clear: var(--alpha-ink-0); /* Top of the photo gradient */
   --overlay-photo-dark: var(--alpha-ink-55); /* Bottom of the photo gradient — keeps white text readable on photos */
   --brand-logo-core: var(--blue-700); /* Core of the SmartBoo logo mark */
@@ -497,6 +533,25 @@
     --pet-butter-deep-end: var(--yellow-800); /* Placeholder inner circle (deeper shade of pet/butter). Same in Light and Dark, like pet/*. */
     --pet-animal: var(--gray-150); /* Placeholder animal silhouette. Off-white in Dark so it does not glare. */
     --pet-animal-eye: var(--navy-900); /* Placeholder animal eyes, nose, smile. */
+    --pet-cream: var(--sand-800); /* Pet colour — owner picks one per pet */
+    --pet-cream-deep: var(--sand-600); /* Deeper shade of pet/cream: the Pet card and Pack card gradient. */
+    --pet-ginger: var(--ginger-800); /* Pet colour — owner picks one per pet */
+    --pet-ginger-deep: var(--ginger-600); /* Deeper shade of pet/ginger: the Pet card and Pack card gradient. */
+    --pet-cocoa: var(--cocoa-800); /* Pet colour — owner picks one per pet */
+    --pet-cocoa-deep: var(--cocoa-650); /* Deeper shade of pet/cocoa: the Pet card and Pack card gradient. */
+    --pet-charcoal: var(--charcoal-850); /* Pet colour — owner picks one per pet */
+    --pet-charcoal-deep: var(--charcoal-600); /* Deeper shade of pet/charcoal: the Pet card and Pack card gradient. */
+    --pet-lavender-fur: var(--violet-200); /* Pet sticker fill for pet/lavender. Same in Light and Dark: the sticker stays light on a dark screen. */
+    --pet-mint-fur: var(--green-200); /* Pet sticker fill for pet/mint. Same in Light and Dark: the sticker stays light on a dark screen. */
+    --pet-pink-fur: var(--pink-200); /* Pet sticker fill for pet/pink. Same in Light and Dark: the sticker stays light on a dark screen. */
+    --pet-butter-fur: var(--yellow-200); /* Pet sticker fill for pet/butter. Same in Light and Dark: the sticker stays light on a dark screen. */
+    --pet-ocean-fur: var(--blue-300); /* Pet sticker fill for pet/ocean. Same in Light and Dark: the sticker stays light on a dark screen. */
+    --pet-slate-fur: var(--gray-200); /* Pet sticker fill for pet/slate. Same in Light and Dark: the sticker stays light on a dark screen. */
+    --pet-cream-fur: var(--sand-150); /* Pet sticker fill for pet/cream. Same in Light and Dark: the sticker stays light on a dark screen. */
+    --pet-ginger-fur: var(--ginger-200); /* Pet sticker fill for pet/ginger. Same in Light and Dark: the sticker stays light on a dark screen. */
+    --pet-cocoa-fur: var(--cocoa-300); /* Pet sticker fill for pet/cocoa. Same in Light and Dark: the sticker stays light on a dark screen. */
+    --pet-charcoal-fur: var(--charcoal-400); /* Pet sticker fill for pet/charcoal. Same in Light and Dark: the sticker stays light on a dark screen. */
+    --pet-patch: var(--sand-50); /* Pet sticker cream patches (face, belly, inner ears, paws). Same in Light and Dark. */
     --overlay-photo-clear: var(--alpha-ink-0); /* Top of the photo gradient */
     --overlay-photo-dark: var(--alpha-ink-55); /* Bottom of the photo gradient — keeps white text readable on photos */
     --brand-logo-core: var(--blue-700); /* Core of the SmartBoo logo mark */
@@ -636,6 +691,25 @@
   --pet-butter-deep-end: var(--yellow-800); /* Placeholder inner circle (deeper shade of pet/butter). Same in Light and Dark, like pet/*. */
   --pet-animal: var(--gray-150); /* Placeholder animal silhouette. Off-white in Dark so it does not glare. */
   --pet-animal-eye: var(--navy-900); /* Placeholder animal eyes, nose, smile. */
+  --pet-cream: var(--sand-800); /* Pet colour — owner picks one per pet */
+  --pet-cream-deep: var(--sand-600); /* Deeper shade of pet/cream: the Pet card and Pack card gradient. */
+  --pet-ginger: var(--ginger-800); /* Pet colour — owner picks one per pet */
+  --pet-ginger-deep: var(--ginger-600); /* Deeper shade of pet/ginger: the Pet card and Pack card gradient. */
+  --pet-cocoa: var(--cocoa-800); /* Pet colour — owner picks one per pet */
+  --pet-cocoa-deep: var(--cocoa-650); /* Deeper shade of pet/cocoa: the Pet card and Pack card gradient. */
+  --pet-charcoal: var(--charcoal-850); /* Pet colour — owner picks one per pet */
+  --pet-charcoal-deep: var(--charcoal-600); /* Deeper shade of pet/charcoal: the Pet card and Pack card gradient. */
+  --pet-lavender-fur: var(--violet-200); /* Pet sticker fill for pet/lavender. Same in Light and Dark: the sticker stays light on a dark screen. */
+  --pet-mint-fur: var(--green-200); /* Pet sticker fill for pet/mint. Same in Light and Dark: the sticker stays light on a dark screen. */
+  --pet-pink-fur: var(--pink-200); /* Pet sticker fill for pet/pink. Same in Light and Dark: the sticker stays light on a dark screen. */
+  --pet-butter-fur: var(--yellow-200); /* Pet sticker fill for pet/butter. Same in Light and Dark: the sticker stays light on a dark screen. */
+  --pet-ocean-fur: var(--blue-300); /* Pet sticker fill for pet/ocean. Same in Light and Dark: the sticker stays light on a dark screen. */
+  --pet-slate-fur: var(--gray-200); /* Pet sticker fill for pet/slate. Same in Light and Dark: the sticker stays light on a dark screen. */
+  --pet-cream-fur: var(--sand-150); /* Pet sticker fill for pet/cream. Same in Light and Dark: the sticker stays light on a dark screen. */
+  --pet-ginger-fur: var(--ginger-200); /* Pet sticker fill for pet/ginger. Same in Light and Dark: the sticker stays light on a dark screen. */
+  --pet-cocoa-fur: var(--cocoa-300); /* Pet sticker fill for pet/cocoa. Same in Light and Dark: the sticker stays light on a dark screen. */
+  --pet-charcoal-fur: var(--charcoal-400); /* Pet sticker fill for pet/charcoal. Same in Light and Dark: the sticker stays light on a dark screen. */
+  --pet-patch: var(--sand-50); /* Pet sticker cream patches (face, belly, inner ears, paws). Same in Light and Dark. */
   --overlay-photo-clear: var(--alpha-ink-0); /* Top of the photo gradient */
   --overlay-photo-dark: var(--alpha-ink-55); /* Bottom of the photo gradient — keeps white text readable on photos */
   --brand-logo-core: var(--blue-700); /* Core of the SmartBoo logo mark */
