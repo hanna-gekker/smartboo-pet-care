@@ -673,7 +673,7 @@ Figma: page "✏️ Drafts" → section "Pets · stickers v2 · Anna's style · 
 | **Pack card** | `PackCard.tsx`, `lib/packCard.ts` | — | No photo → the Pet sticker pops over the card's top edge like a cut-out. The card keeps its `pet/<c>` → `pet/<c>-deep` gradient. The shared picture draws the same |
 | **Care pet header** | `CarePetHeader.tsx` | — | No photo → the Pet sticker fitted in 80 × 80 (also in the care sheet PDF) |
 | **Species tile** | `SpeciesTile.tsx` | — | The Pet sticker, 48, in the species' own colour (below) instead of the drawing in a circle |
-| **Colour swatches** | `ColorSwatches.tsx` | — | Ten circles in two rows of five (Natural, then Fun), each 32 in a 44 tap area, the same chosen ring. Labels above. The group label "Frame colour" still needs new copy from Anna (there is no frame) |
+| **Colour swatches** | `ColorSwatches.tsx` | — | Ten circles in two rows of five (Natural, then Fun), each 32 in a 44 tap area, the same chosen ring. Labels above. The group label is "Color" (Dec 9; American spelling, there is no frame) |
 
 **Species' own colours** (the Species tile, and the first pick for a new pet): dog Honey, cat Ginger, rabbit Cream, hamster Honey, guinea pig Cocoa, rat Smoke, chinchilla Smoke, ferret Cream, hedgehog Cocoa, bird Honey, parrot Mint, fish Sky, turtle Mint, lizard Mint, snake Lavender, frog Mint, other Pink. A new pet gets its species' colour if no pet of that species has it, else the next free one of the ten. Boo never picks a colour from a photo.
 
