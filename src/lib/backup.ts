@@ -64,7 +64,7 @@ const pet = z.looseObject({
   birthApprox: opt(z.boolean()),
   // A photo is kept in the data as a data URL
   photo: opt(z.string().max(20_000_000)),
-  color: opt(z.enum(['ocean', 'lavender', 'butter', 'mint', 'pink', 'slate'])),
+  color: opt(z.enum(['ocean', 'lavender', 'butter', 'mint', 'pink', 'slate', 'cream', 'ginger', 'cocoa', 'charcoal'])),
   noFrame: opt(z.boolean()),
   weightUnit: z.enum(['kg', 'lb', 'g', 'oz']),
   allergies: z.array(str),

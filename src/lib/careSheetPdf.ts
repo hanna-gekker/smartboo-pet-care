@@ -9,6 +9,8 @@ import { ACCENT, INK, MUTED, WARN, wordmarkPng } from './pdf'
 import { AWAY, stayLabel, type CareGroup, type CarePet, type CareSheet } from './careSheet'
 import { formatDay } from './dates'
 import { isCutout } from './photo'
+import { petColorAt } from './petColors'
+import { stickerUrl } from './petSticker'
 import { shareFile } from './shareFile'
 
 const LINE = '#DFE3EE' // border/card on paper: row lines
@@ -23,8 +25,9 @@ const H = 792
 const M = 32
 const WEEK = 7
 
-/** A photo drawn into a square PNG for jsPDF: a sticker whole, a plain photo cropped to fill, corners rounded. */
-async function squarePhoto(src: string, size: number, radius: number): Promise<string | undefined> {
+/** A photo drawn into a square PNG for jsPDF: a sticker whole, a plain photo cropped to fill, corners rounded.
+ *  `whole`: the source is a sticker that isn't a cut-out photo (a pet's drawn sticker). */
+async function squarePhoto(src: string, size: number, radius: number, whole = false): Promise<string | undefined> {
   const img = new Image()
   img.src = src
   try {
@@ -36,7 +39,7 @@ async function squarePhoto(src: string, size: number, radius: number): Promise<s
   const canvas = document.createElement('canvas')
   canvas.width = canvas.height = s
   const ctx = canvas.getContext('2d')!
-  const sticker = isCutout(src)
+  const sticker = whole || isCutout(src)
   if (!sticker) {
     ctx.beginPath()
     ctx.roundRect(0, 0, s, s, radius * 3)
@@ -76,7 +79,8 @@ export async function makeCareSheetPdf(sheet: CareSheet): Promise<Blob> {
   }
 
   for (const p of sheet.pets) {
-    const photo = p.pet.photo ? await squarePhoto(p.pet.photo, 64, 16) : undefined
+    // No photo: the pet's drawn sticker (COMPONENTS §51)
+    const photo = p.pet.photo ? await squarePhoto(p.pet.photo, 64, 16) : await squarePhoto(stickerUrl(p.pet.species, p.pet.color ?? petColorAt(0), { size: 192 }), 64, 16, true)
     const table = tableOf(p)
     // The rows' own photos, once
     const thumbs = new Map<string, string | undefined>()

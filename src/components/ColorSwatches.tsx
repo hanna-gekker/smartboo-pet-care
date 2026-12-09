@@ -1,17 +1,23 @@
-// Colour swatch — Figma "Frame colour" (Add your pet, step 2): the six pet/* frame colours as 32 circles.
-// The chosen one has a 2px accent/primary ring with a gap. A radio group; each circle has a 44 tap area.
+// Colour swatch — the ten pet/* colours (COMPONENTS §51) as 32 circles in two rows of five: Natural (like real
+// coats), then Fun. The token names stay as in Figma (butter = Honey, slate = Smoke, ocean = Sky); only the labels
+// say otherwise. The chosen one has a 2px accent/primary ring with a gap. A radio group; each circle has a 44 tap area.
 // With `allowNone`, a 7th circle "No frame" (Figma 14): an empty surface/card circle with a border/control edge
 // and a diagonal line; chosen, it gets the same accent ring as a colour.
 
 import type { PetColor } from '../data/types'
 
+// The sticker's fill (pet/<colour>-fur), so the circle is the colour the pet will be, in both themes
 const COLORS: { value: PetColor; label: string; fill: string }[] = [
-  { value: 'ocean', label: 'Ocean', fill: 'bg-pet-ocean' },
-  { value: 'slate', label: 'Slate', fill: 'bg-pet-slate' },
-  { value: 'mint', label: 'Mint', fill: 'bg-pet-mint' },
-  { value: 'butter', label: 'Butter', fill: 'bg-pet-butter' },
-  { value: 'pink', label: 'Pink', fill: 'bg-pet-pink' },
-  { value: 'lavender', label: 'Lavender', fill: 'bg-pet-lavender' },
+  { value: 'cream', label: 'Cream', fill: 'bg-pet-cream-fur' },
+  { value: 'butter', label: 'Honey', fill: 'bg-pet-butter-fur' },
+  { value: 'ginger', label: 'Ginger', fill: 'bg-pet-ginger-fur' },
+  { value: 'cocoa', label: 'Cocoa', fill: 'bg-pet-cocoa-fur' },
+  { value: 'slate', label: 'Smoke', fill: 'bg-pet-slate-fur' },
+  { value: 'charcoal', label: 'Charcoal', fill: 'bg-pet-charcoal-fur' },
+  { value: 'lavender', label: 'Lavender', fill: 'bg-pet-lavender-fur' },
+  { value: 'mint', label: 'Mint', fill: 'bg-pet-mint-fur' },
+  { value: 'pink', label: 'Pink', fill: 'bg-pet-pink-fur' },
+  { value: 'ocean', label: 'Sky', fill: 'bg-pet-ocean-fur' },
 ]
 
 type ColorSwatchesProps = {
@@ -28,7 +34,7 @@ type ColorSwatchesProps = {
 
 export function ColorSwatches({ label, value, onChange, allowNone, disabled, 'data-state': state }: ColorSwatchesProps) {
   return (
-    <div role="radiogroup" aria-label={label} className="flex flex-wrap">
+    <div role="radiogroup" aria-label={label} className="grid w-fit grid-cols-5">
       {COLORS.map((c) => (
         <button
           key={c.value}
@@ -41,7 +47,7 @@ export function ColorSwatches({ label, value, onChange, allowNone, disabled, 'da
           data-state={c.value === value ? state : undefined}
           className="press flex size-control-44 items-center justify-center rounded-full disabled:opacity-40"
         >
-          <span className={`size-control-32 rounded-full ${c.fill} ${c.value === value ? 'ring-2 ring-accent-primary ring-offset-2 ring-offset-surface-card' : ''}`} />
+          <span className={`size-control-32 rounded-full border border-border-card ${c.fill} ${c.value === value ? 'ring-2 ring-accent-primary ring-offset-2 ring-offset-surface-card' : ''}`} />
         </button>
       ))}
       {allowNone && (

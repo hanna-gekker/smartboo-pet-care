@@ -26,6 +26,7 @@ import { NextUpCard } from '../components/NextUpCard'
 import { PackCard } from '../components/PackCard'
 import { PetAvatar } from '../components/PetAvatar'
 import { PetCard } from '../components/PetCard'
+import { PetSticker } from '../components/PetSticker'
 import { ActionTile } from '../components/ActionTile'
 import { CarePetHeader } from '../components/CarePetHeader'
 import { ContactRow } from '../components/ContactRow'
@@ -44,7 +45,7 @@ import { AskBooInput } from '../components/AskBooInput'
 import { TabBar, type Tab } from '../components/TabBar'
 import { TaskRow } from '../components/TaskRow'
 import { TextField } from '../components/TextField'
-import type { Pet } from '../data/types'
+import { SPECIES, type Pet } from '../data/types'
 
 const rocky: Pet = { id: 'rocky', name: 'Rocky', species: 'dog', weightUnit: 'kg', allergies: [] }
 const cleo: Pet = { id: 'cleo', name: 'Cleo', species: 'cat', weightUnit: 'kg', allergies: [] }
@@ -326,6 +327,30 @@ function Board({ theme }: { theme: 'light' | 'dark' }) {
         </div>
       </Section>
 
+      <Section title="Pet sticker" note="A pet without a photo (§51): all 17 species, 64 · the ten colours, 80 · 24 without the edge">
+        <Row label="">
+          {SPECIES.map((sp, i) => (
+            <span key={sp} className="block size-[64px]">
+              <PetSticker species={sp} color={(['cream', 'butter', 'ginger', 'cocoa', 'slate', 'charcoal', 'lavender', 'mint', 'pink', 'ocean'] as const)[i % 10]} />
+            </span>
+          ))}
+        </Row>
+        <Row label="">
+          {(['cream', 'butter', 'ginger', 'cocoa', 'slate', 'charcoal', 'lavender', 'mint', 'pink', 'ocean'] as const).map((c) => (
+            <span key={c} className="block size-avatar-80">
+              <PetSticker species="cat" color={c} />
+            </span>
+          ))}
+        </Row>
+        <Row label="">
+          {SPECIES.map((sp) => (
+            <span key={sp} className="block size-icon-24">
+              <PetSticker species={sp} color="butter" edge={false} />
+            </span>
+          ))}
+        </Row>
+      </Section>
+
       <Section title="Pet avatar" note="Round 40 · 48 · 72 outlined · 80 in each pet color, with the due dot · a sticker">
         <Row label="">
           <PetAvatar pet={rocky} size="sm" />
@@ -333,7 +358,7 @@ function Board({ theme }: { theme: 'light' | 'dark' }) {
           <PetAvatar pet={rocky} size="lg" outlined />
         </Row>
         <Row label="">
-          {(['ocean', 'lavender', 'butter', 'mint', 'pink', 'slate'] as const).map((c, i) => (
+          {(['cream', 'butter', 'ginger', 'cocoa', 'slate', 'charcoal', 'lavender', 'mint', 'pink', 'ocean'] as const).map((c, i) => (
             <PetAvatar key={c} pet={i % 2 ? cleo : rocky} size="xl" color={c} dueSoon={i === 1} />
           ))}
         </Row>

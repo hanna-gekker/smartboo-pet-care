@@ -6,8 +6,8 @@ export const SPECIES = [
 ] as const
 export type Species = (typeof SPECIES)[number]
 
-/** Frame colour of a pet (Figma pet/*): the petals around its photo, and its placeholder. */
-export type PetColor = 'ocean' | 'lavender' | 'butter' | 'mint' | 'pink' | 'slate'
+/** A pet's colour (Figma pet/*): its drawn sticker and its Pack card. Token names from Figma (pet/*); the labels are Sky, Lavender, Honey, Mint, Pink, Smoke, Cream, Ginger, Cocoa, Charcoal. */
+export type PetColor = 'ocean' | 'lavender' | 'butter' | 'mint' | 'pink' | 'slate' | 'cream' | 'ginger' | 'cocoa' | 'charcoal'
 
 export type WeightUnit = 'kg' | 'lb' | 'g' | 'oz'
 
