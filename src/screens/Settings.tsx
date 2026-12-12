@@ -60,6 +60,8 @@ export function Settings() {
     setBusy(true)
     try {
       await shareFile(await makeBackup(), `SmartBoo backup ${today()}.json`, 'SmartBoo backup')
+      // Boo's reminder on Today counts from here (COMPONENTS §58)
+      useApp.getState().updateSettings({ lastBackupAt: today() })
     } catch {
       showToast('Couldn’t make the backup. Try again.')
     } finally {

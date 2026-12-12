@@ -177,6 +177,9 @@ export type Settings = {
   /** The days away set on the care sheet (COMPONENTS §56): kept until the trip is over, then cleared together
    *  with the packing lists' ticks. */
   away?: { from: string; to: string }
+  /** The day of the last Export backup (YYYY-MM-DD), and until when Boo's reminder about it is put off (§58). */
+  lastBackupAt?: string
+  backupHintHiddenUntil?: string
 }
 
 export type AppData = {

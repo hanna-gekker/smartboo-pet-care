@@ -137,6 +137,8 @@ const settings = z.looseObject({
   theme: opt(z.enum(['system', 'light', 'dark'])),
   deviceId: opt(str),
   away: opt(z.object({ from: day, to: day })),
+  lastBackupAt: opt(day),
+  backupHintHiddenUntil: opt(day),
 })
 
 const appData = z.looseObject({

@@ -787,3 +787,9 @@ Closing holes found in the Dec 11 review. No new components.
 - **Short memory.** While the Boo sheet stays open, the phrase before the new one is sent along (`before`), so a follow-up is understood: "What meds is Milo on?" → "And Cleo?"; "What's due this week for Milo?" → "What about tomorrow?"; "… up to date on his shots?" → "same for Milo". A phrase that stands on its own ignores the earlier one: no pet, number or date is carried over. Nothing is stored: closing Boo forgets it. Checked by 6 phrases with `before` in `evals/boo/phrases.mjs`.
 - **Examples in Boo's menu.** With pets in the app the line under the three tiles is about them: "Try: “What’s due this week?” · “What meds is {first pet} on?”". Before the first pet it stays "Try: “Cleo weighs 950 grams” · “When is Rocky’s rabies due?”".
 
+## 58. Boo reminds about a backup (Dec 11, 2026; copy to be checked by Anna)
+
+Closing a hole from the Dec 11 review: the records live only on the phone, a backup file is the only copy, and nothing ever reminded of it. No new components: the Boo hint on Today.
+
+On a calm Today (nothing up next and no "I don't know Milo's shots yet" hint), in place of the Boo card: **"Everything lives on this phone. Save a backup file, just in case?"** with **Export backup** (Primary, share icon: makes the file and opens the share sheet, as in Settings) and **Not now** (Ghost: 30 days of quiet). Shown once there are at least five records and no backup was made in the last 30 days. Export backup, here or in Settings, sets `settings.lastBackupAt`; Not now sets `settings.backupHintHiddenUntil`. On failure: "Couldn't make the backup. Try again."
+
