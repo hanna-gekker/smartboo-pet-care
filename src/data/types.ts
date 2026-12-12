@@ -32,9 +32,23 @@ export type Pet = {
   careNotes?: string
   /** What someone looking after the pet does (Edit → Care → Routine, or the care sheet): a box on each day it is due. */
   routine?: RoutineItem[]
+  /** What goes with the pet to the sitter, ticked off while packing (the care sheet, COMPONENTS §52). */
+  packing?: PackItem[]
   microchip?: string
   insurance?: string
   vet?: Vet
+}
+
+/** One thing on a pet's packing list. The owner's own things have no `key`. A thing the app put in (food from the
+ *  routine, a med, the vaccine papers) is stored only once it is ticked or deleted, under its `key`. */
+export type PackItem = {
+  id: string
+  title: string
+  packed?: boolean
+  /** `food`, `med:<id>`, `papers`: a thing the app put in. */
+  key?: string
+  /** Deleted by the owner: it does not come back. */
+  off?: boolean
 }
 
 /** How often a routine item comes up: every day, every other day, once a week, or on some days of the week. */

@@ -678,3 +678,27 @@ Figma: page "✏️ Drafts" → section "Pets · stickers v2 · Anna's style · 
 **Species' own colours** (the Species tile, and the first pick for a new pet): dog Honey, cat Ginger, rabbit Cream, hamster Honey, guinea pig Cocoa, rat Smoke, chinchilla Smoke, ferret Cream, hedgehog Cocoa, bird Honey, parrot Mint, fish Sky, turtle Mint, lizard Mint, snake Lavender, frog Mint, other Pink. A new pet gets its species' colour if no pet of that species has it, else the next free one of the ten. Boo never picks a colour from a photo.
 
 **Data.** `PetColor` gains `cream`, `ginger`, `cocoa`, `charcoal`; the backup accepts them. Nothing to migrate. Sample pets: Rocky Cocoa, Milo Ginger, Cleo Cream, Tank Sky, Bella Honey.
+
+## 52. Packing list on the care sheet (Dec 11, 2026; approved by Anna)
+
+Figma: page "✏️ Drafts" → section "Pet sitter · packing list · draft · 2026-12-11" (`878:132505`): the care sheet with the new block in Light and Dark, and the PDF page "Rocky’s things". The care sheet told the sitter what to do; the packing list is for the owner: what to hand over with the pet, ticked off while packing.
+
+| Component | File | Props | Notes |
+|---|---|---|---|
+| **Packing list** *(new)* | `PackingList.tsx` | `kind` · `rows` (`{ id, title, from, packed }[]`) · `ideas` · `onToggle` · `onOpen` · `onAdd` · `data-state` | A Card (`surface/panel`, radius 24, padding 16) with a row per thing: a round Checkbox (24 in a 44 tap area) and the title (SB/Body Strong) over where it came from (SB/Caption, `text/secondary`: "From routine", "From meds", "From papers"). A packed row: the solid check, the title struck through in `text/secondary`. The text is its own button (opens the item sheet), so the row has two tap targets, each at least 44 high. Under the card the species ideas ("Often in a dog’s bag", up to three compact Chips; ideas already in the list are hidden) and **Add an item** (Secondary, full width). Nothing in the list: no card, all the ideas and the button |
+| **Packing item form** *(new)* | `PackingItemForm.tsx` | `title` · `from` · `isNew` · `onSave` · `onDelete` | Inside a Bottom sheet: **What** (Form field) with Save; an existing item also has Delete. A thing the app put in (`from`) can't be renamed: its title and source as text, and Delete |
+
+**On the care sheet** (per pet): Care pet header → Dates away → **Packing list** (section title, with "2 of 7 packed" SB/Caption `text/secondary` on the right) → Routine → …
+
+**What the app puts in by itself** (no AI; only what the pet's folder has):
+- **Food** when the routine has a feeding item (breakfast, dinner, feed, food, meal, hay, pellets, greens…); with dates away "Food · 8 days". From routine.
+- Each med in **Meds now**, name and dose. From meds.
+- **Vaccine papers** when a vaccine has its vet paper kept. From papers.
+
+The owner can delete any of them; a deleted one does not come back.
+
+**Data.** `Pet.packing`: `{ id, title, packed?, key?, off? }[]`. The owner's things have no `key`. One the app put in is stored only once it is ticked or deleted, under its `key` (`food`, `med:<id>`, `papers`), with `off` when deleted. The backup carries it.
+
+**Species ideas** (to be checked by Anna): dog — Leash and harness, Bowls, Bed, Favorite toy, Treats, Poop bags, Crate · cat — Carrier, Litter box, Litter, Bowls, Bed, Favorite toy, Treats · rabbit, guinea pig, chinchilla — Cage, Hay, Bedding, Water bottle, Hideout, Treats · hamster, rat, ferret, hedgehog — Cage, Bedding, Water bottle, Hideout, Treats · bird, parrot — Cage, Cage cover, Perch, Toys, Treats · fish — Fish food, Water conditioner, Net · turtle, lizard, snake, frog — Tank, Heat lamp, Thermometer, Water dish, Spray bottle · other — Bowls, Bed, Treats.
+
+**Next** (own changes): the PDF page "Rocky’s things" (Got it / Back); Boo fills the sheet from what the owner says.

@@ -10,6 +10,7 @@ import type { AppData, Med, Pet, RoutineItem, Task } from '../data/types'
 import { isDoseOf } from '../data/useApp'
 import { addDays, addMonths, ageShort, daysBetween, formatDay, formatTime, today } from './dates'
 import { formatPhone } from './phone'
+import { packingRows, type PackRow } from './packing'
 import { byTime, dueOn, groupRoutine, oftenLabel, weekdaysLabel, whenLabel } from './routine'
 import { speciesLabel } from './species'
 
@@ -38,6 +39,8 @@ export type CarePet = {
   groups: CareGroup[]
   /** Meds now: courses and daily meds. */
   meds: CareRow[]
+  /** What goes with the pet (COMPONENTS §52). */
+  packing: PackRow[]
 }
 export type CareContact = { name: string; phone?: string }
 export type CareSheet = { from?: string; to?: string; days: string[]; pets: CarePet[]; contacts: CareContact[] }
@@ -140,6 +143,7 @@ export function buildCareSheet(petIds: string[], from: string | undefined, to: s
       notes: (p.careNotes ?? '').split('\n').map((l) => l.trim()).filter(Boolean),
       groups,
       meds: medRows,
+      packing: packingRows(p, data, days.length, meds.map((m, i) => ({ id: m.id, title: medRows[i].title }))),
     }
   })
 

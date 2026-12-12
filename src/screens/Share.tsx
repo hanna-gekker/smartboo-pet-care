@@ -15,6 +15,8 @@ import { BottomSheet } from '../components/BottomSheet'
 import { CarePetHeader } from '../components/CarePetHeader'
 import { ContactRow } from '../components/ContactRow'
 import { DatesAway } from '../components/DatesAway'
+import { PackingItemForm } from '../components/PackingItemForm'
+import { PackingList } from '../components/PackingList'
 import { RoutineCard } from '../components/RoutineCard'
 import { RoutineItemForm } from '../components/RoutineItemForm'
 import { RoutineList } from '../components/RoutineList'
@@ -23,6 +25,7 @@ import { SectionTitle, StackScreen, TextLink } from '../components/ui'
 import { newId, useApp } from '../data/useApp'
 import type { RoutineItem } from '../data/types'
 import { petColor } from '../lib/petColors'
+import { FROM_LABEL, packingIdeas, removePack, savePack, togglePack, type PackRow } from '../lib/packing'
 import { ideasKind, routineIdeas } from '../lib/routine'
 import { useUi } from '../data/useUi'
 import { sharePdf } from '../lib/pdf'
@@ -85,6 +88,13 @@ export function Share() {
   const sheet = onSheet ? buildCareSheet(picked, stay?.from, stay?.to, app) : undefined
   // A routine item being added or changed, right on the sheet
   const [editing, setEditing] = useState<{ petId: string; item: RoutineItem; isNew: boolean }>()
+  // A thing on the packing list being added or looked at (COMPONENTS §52)
+  const [packing, setPacking] = useState<{ petId: string; row: PackRow; isNew: boolean }>()
+  const setPack = (petId: string, change: (pet: (typeof app.pets)[number]) => NonNullable<(typeof app.pets)[number]['packing']>) => {
+    const pet = app.pets.find((p) => p.id === petId)
+    if (pet) app.updatePet(petId, { packing: change(pet) })
+    setPacking(undefined)
+  }
   const record = step === 3 && !pickingVisit && set !== 'sitter' ? buildRecord(set, picked, app, visit) : undefined
   const checklist = visit && claimChecklist(visit, app)
   const openBoo = useUi((s) => s.openBoo)
@@ -267,6 +277,16 @@ export function Share() {
                 </div>
               )}
 
+              <SectionTitle action={p.packing.length > 0 ? <span className="text-caption text-text-secondary">{`${p.packing.filter((r) => r.packed).length} of ${p.packing.length} packed`}</span> : undefined}>Packing list</SectionTitle>
+              <PackingList
+                kind={ideasKind(p.pet)}
+                rows={p.packing.map((r) => ({ id: r.id, title: r.title, from: r.from && FROM_LABEL[r.from], packed: r.packed }))}
+                ideas={packingIdeas(p.pet.species, p.packing)}
+                onToggle={(id) => setPack(p.pet.id, (pet) => togglePack(pet, p.packing.find((r) => r.id === id)!))}
+                onOpen={(id) => setPacking({ petId: p.pet.id, row: p.packing.find((r) => r.id === id)!, isNew: false })}
+                onAdd={(title) => (title ? setPack(p.pet.id, (pet) => savePack(pet, newId('pk'), title)) : setPacking({ petId: p.pet.id, row: { id: newId('pk'), title: '', packed: false }, isNew: true }))}
+              />
+
               <SectionTitle>Routine</SectionTitle>
               <RoutineList
                 petName={p.pet.name}
@@ -341,6 +361,18 @@ export function Share() {
 
           <BottomSheet open={!!editing} onClose={() => setEditing(undefined)} label="Routine item">
             {editing && <RoutineItemForm key={editing.item.id} item={editing.item} isNew={editing.isNew} onSave={(item) => saveItem(editing.petId, item)} onDelete={() => removeItem(editing.petId, editing.item)} />}
+          </BottomSheet>
+          <BottomSheet open={!!packing} onClose={() => setPacking(undefined)} label="Packing list item">
+            {packing && (
+              <PackingItemForm
+                key={packing.row.id}
+                title={packing.row.title}
+                from={packing.row.from && FROM_LABEL[packing.row.from]}
+                isNew={packing.isNew}
+                onSave={(title) => setPack(packing.petId, (pet) => savePack(pet, packing.row.id, title))}
+                onDelete={() => setPack(packing.petId, (pet) => removePack(pet, packing.row))}
+              />
+            )}
           </BottomSheet>
           <BottomSheet open={datesOpen} onClose={() => setDatesOpen(false)} label="When are you away?">
             {datesOpen && (

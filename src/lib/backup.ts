@@ -83,6 +83,7 @@ const pet = z.looseObject({
       }),
     ),
   ),
+  packing: opt(z.array(z.looseObject({ id, title: str, packed: opt(z.boolean()), key: opt(str), off: opt(z.boolean()) }))),
   microchip: opt(str),
   insurance: opt(str),
   vet: opt(vet),
