@@ -298,3 +298,14 @@ export function routineFake(notes: string): { time?: string; title: string; deta
   }
   return items.sort((a, b) => a.time!.localeCompare(b.time!))
 }
+
+/** The stand-in for "Tell Boo about the trip": lines with a clock time become the routine, and what follows
+ *  "bring", "pack" or "take" becomes the packing list. No dates. */
+export function tripFake(text: string): { routine: { time?: string; title: string; detail?: string }[]; things: string[] } {
+  const things = [...text.matchAll(/\b(?:bring|pack|take)\s+([^.\n]+)/gi)]
+    .flatMap((m) => m[1].split(/,|\band\b/))
+    .map((x) => x.replace(/\b(his|her|their|the|my)\b/gi, '').trim())
+    .filter(Boolean)
+    .map((x) => x[0].toUpperCase() + x.slice(1))
+  return { routine: routineFake(text.replace(/\. /g, '\n')), things }
+}

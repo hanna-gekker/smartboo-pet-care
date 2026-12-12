@@ -1,15 +1,16 @@
 // Checks Boo's server function end to end, the way the app will call it:
-// the made-up papers (evals/boo/out, from make-papers.mjs), the test phrases (evals/boo/phrases.mjs) and the care
-// notes for Fill it in (evals/boo/routines.mjs).
+// the made-up papers (evals/boo/out, from make-papers.mjs), the test phrases (evals/boo/phrases.mjs), the care
+// notes for Fill it in (evals/boo/routines.mjs) and the trips told to Boo on the care sheet (evals/boo/trips.mjs).
 //
 // Run:  npm run functions          (in another terminal: the function on http://localhost:8788)
-//       node scripts/boo-eval.mjs [--url=https://smartboo-pet-care.pages.dev] [--only=papers|phrases|routines] [--device=eval-2]
+//       node scripts/boo-eval.mjs [--url=https://smartboo-pet-care.pages.dev] [--only=papers|phrases|routines|trips] [--device=eval-2]
 
 import fs from 'node:fs'
 import path from 'node:path'
 import { PAPERS } from '../evals/boo/papers.mjs'
 import { CONTEXT, PHRASES } from '../evals/boo/phrases.mjs'
 import { ROUTINES } from '../evals/boo/routines.mjs'
+import { TODAY, TRIPS } from '../evals/boo/trips.mjs'
 import { scorePaper } from '../evals/boo/score.mjs'
 
 const option = (name) => process.argv.find((a) => a.startsWith(`--${name}=`))?.split('=')[1]
@@ -90,6 +91,32 @@ if (!ONLY || ONLY === 'routines') {
     }
     ok += checks - misses.length; all += checks
     const seen = items?.map((i) => `${i.time ?? '—'} ${i.title}${i.detail ? ` (${i.detail})` : ''}`).join(' · ') ?? ''
+    console.log(`  ${misses.length ? '✗' : '✓'} ${c.name.padEnd(48)} ${sec}s  ${seen}${misses.length ? `  ✗ ${misses.join(' · ')}` : ''}`)
+  }
+}
+
+if (!ONLY || ONLY === 'trips') {
+  console.log(`\nTrips → ${URL_}`)
+  for (const c of TRIPS) {
+    const { status, json, sec } = await ask({ type: 'trip', text: c.text, today: TODAY, pet: c.pet })
+    const t = json?.trip
+    const misses = []
+    let checks = 0
+    const check = (label, pass) => { checks++; if (!pass) misses.push(label) }
+    if (status !== 200 || !t) { checks++; misses.push(`HTTP ${status} ${JSON.stringify(json)}`) } else {
+      const line = (i) => `${i.title} ${i.detail ?? ''}`
+      check(`dates ${t.from}…${t.to}, want ${c.from}…${c.to}`, t.from === c.from && t.to === c.to)
+      check(`routine count ${t.routine.length} not in ${c.counts.routine.join('–')}`, t.routine.length >= c.counts.routine[0] && t.routine.length <= c.counts.routine[1])
+      check(`things count ${t.things.length} not in ${c.counts.things.join('–')}`, t.things.length >= c.counts.things[0] && t.things.length <= c.counts.things[1])
+      for (const w of c.routine)
+        check(`missing ${w.title} @ ${w.time}${w.often ? ` ${w.often}` : ''}`, t.routine.some((i) => w.title.test(line(i)) && (i.time ?? null) === w.time && (!w.often || (i.often === w.often && w.weekdays.every((d) => i.weekdays.includes(d))))))
+      for (const w of c.things) check(`missing thing ${w}`, t.things.some((x) => w.test(x.title)))
+      for (const n of c.neverRoutine) check(`routine has ${n}`, !t.routine.some((i) => n.test(line(i))))
+      for (const n of c.neverThings) check(`things have ${n}`, !t.things.some((x) => n.test(x.title)))
+      if (c.allTimesNull) check('made up a time', t.routine.every((i) => i.time === null))
+    }
+    ok += checks - misses.length; all += checks
+    const seen = t ? `${t.from ?? '—'}…${t.to ?? '—'} | ${t.routine.map((i) => `${i.time ?? '—'} ${i.title}${i.often !== 'every day' ? ` [${i.often} ${i.weekdays.join(',')}]` : ''}`).join(' · ')} | ${t.things.map((x) => x.title).join(' · ')}` : ''
     console.log(`  ${misses.length ? '✗' : '✓'} ${c.name.padEnd(48)} ${sec}s  ${seen}${misses.length ? `  ✗ ${misses.join(' · ')}` : ''}`)
   }
 }

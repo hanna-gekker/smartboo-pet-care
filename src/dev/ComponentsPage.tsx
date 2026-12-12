@@ -34,6 +34,8 @@ import { DatesAway } from '../components/DatesAway'
 import { RoutineCard } from '../components/RoutineCard'
 import { PackingItemForm } from '../components/PackingItemForm'
 import { PackingList } from '../components/PackingList'
+import { TripAskField, TripAskForm } from '../components/TripAsk'
+import { TripReview } from '../components/TripReview'
 import { WeekdayPicker } from '../components/WeekdayPicker'
 import tankCut from '../stories/tank-cut.png?inline'
 import { PhotoStyleChoice } from '../components/PhotoStyleChoice'
@@ -432,6 +434,27 @@ function Board({ theme }: { theme: 'light' | 'dark' }) {
           <PackingList kind="cat" rows={[]} ideas={['Carrier', 'Litter box', 'Litter', 'Bowls', 'Bed']} onToggle={() => {}} onOpen={() => {}} onAdd={() => {}} />
           <PackingItemForm title="" isNew onSave={() => {}} onDelete={() => {}} />
           <PackingItemForm title="Food · 8 days" from="From routine" isNew={false} onSave={() => {}} onDelete={() => {}} />
+        </div>
+      </Section>
+      <Section title="Tell Boo about the trip" note="§52: the field on the care sheet (plain · pressed · focus) · the form (empty · listening · reading) · the review">
+        <div className="flex w-full max-w-[358px] flex-col gap-24">
+          <TripAskField placeholder="Tell Boo about the trip…" onClick={() => {}} />
+          <TripAskField placeholder="Tell Boo about the trip…" onClick={() => {}} data-state="pressed" />
+          <TripAskField placeholder="Tell Boo about the trip…" onClick={() => {}} data-state="focus" />
+          <TripAskForm label="Tell Boo about the trip" placeholder="We’re away Dec 14 to 21. Breakfast at 7:30, one cup of kibble. Bring his bed and leash." value="" onChange={() => {}} onSend={() => {}} onTalk={() => {}} />
+          <TripAskForm label="Tell Boo about the trip" placeholder="" value="We leave Dec 14" onChange={() => {}} onSend={() => {}} onTalk={() => {}} listening />
+          <TripAskForm label="Tell Boo about the trip" placeholder="" value="We leave Dec 14 and are back Dec 21." onChange={() => {}} onSend={() => {}} onTalk={() => {}} busy />
+          <TripReview
+            petName="Milo"
+            groups={[
+              { title: 'Dates away', rows: [{ key: 'stay', title: 'Mon, Dec 14 – Mon, Dec 21, 2026', keep: true }] },
+              { title: 'Routine', rows: [{ key: 'r1', when: '6 PM', title: 'Dinner', detail: 'half a can', keep: true }] },
+              { title: 'Packing list', rows: [{ key: 't1', title: 'Carrier', keep: true }, { key: 't2', title: 'Two toys', keep: false }] },
+            ]}
+            onToggle={() => {}}
+            onAccept={() => {}}
+            onCancel={() => {}}
+          />
         </div>
       </Section>
       <Section title="Care sheet 2.0" note="§50: Routine card (plain · photo · day strip · Meds now · pressed · focus) · Dates away off · on · Weekday picker · Contact row · Care pet header">
