@@ -701,4 +701,6 @@ The owner can delete any of them; a deleted one does not come back.
 
 **Species ideas** (to be checked by Anna): dog — Leash and harness, Bowls, Bed, Favorite toy, Treats, Poop bags, Crate · cat — Carrier, Litter box, Litter, Bowls, Bed, Favorite toy, Treats · rabbit, guinea pig, chinchilla — Cage, Hay, Bedding, Water bottle, Hideout, Treats · hamster, rat, ferret, hedgehog — Cage, Bedding, Water bottle, Hideout, Treats · bird, parrot — Cage, Cage cover, Perch, Toys, Treats · fish — Fish food, Water conditioner, Net · turtle, lizard, snake, frog — Tank, Heat lamp, Thermometer, Water dish, Spray bottle · other — Bowls, Bed, Treats.
 
-**Next** (own changes): the PDF page "Rocky’s things" (Got it / Back); Boo fills the sheet from what the owner says.
+**PDF** (`lib/careSheetPdf.ts`): a pet with a packing list gets one more page after its care sheet pages, under the same header and pet: **"Rocky’s things"** with two columns of boxes, **Got it** (the sitter ticks what they were handed) and **Back** (ticked when it comes home). Food and meds get used up, so they have a dash under Back. A long title is cut with "…"; a long list goes on to the next page. The owner's own ticks are not printed: the boxes are the sitter's.
+
+**Next** (own change): Boo fills the sheet from what the owner says.
