@@ -772,3 +772,11 @@ Said to Boo anywhere (Today, the Boo button): "I'm away Dec 14 to 21. Dinner at 
 - Which pet: named, or the only one; otherwise Boo asks [Milo] [Cleo] as for anything else. Several pets named: the care sheet opens for all of them and Boo fills in the first one's.
 - A trip is one thing: it is never split into several (§54). "Remind me to pack Rocky's bed on Friday" is a reminder, not a trip.
 - How: a `trip` kind in `server/boo/phrase.ts`; the Boo sheet navigates to `/share?set=sitter&pet=…` with the words in the navigation state, and `CareSheetBoo` reads them once (`start`). Checked by 5 new phrases in `evals/boo/phrases.mjs`.
+
+## 56. A trip is kept (Dec 11, 2026)
+
+Closing holes found in the Dec 11 review. No new components, no new copy.
+
+- **The days away are kept.** They were only the care sheet's own state and were gone on leaving it. Now they are `settings.away` (`{ from, to }`, in the backup too): set on the care sheet (Dates away, or Boo's review), still there on coming back, for every pet's sheet.
+- **After the trip the list is fresh.** When the last day away has passed, at the next start of the app the dates are cleared and every packing list loses its ticks (`afterTrip` in `lib/packing.ts`). The things stay on the list for the next trip; a thing the owner deleted stays deleted.
+

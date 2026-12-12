@@ -83,7 +83,9 @@ export function Share() {
 
   // Pet sitter: the care sheet (COMPONENTS §50). The days away are optional: without them it is a plain instruction,
   // with them every row gets a box per day.
-  const [stay, setStay] = useState<{ from: string; to: string } | undefined>(kept?.stay)
+  // The dates are kept with the app's data until the trip is over, so they are still here on coming back (§56)
+  const stay = app.settings.away
+  const setStay = (away: { from: string; to: string } | undefined) => app.updateSettings({ away })
   const [datesOpen, setDatesOpen] = useState(false)
   // Told to Boo on another screen ("I'm away Dec 14 to 21…"): read once here, and not again on coming back
   const [trip] = useState(kept?.trip)

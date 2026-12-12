@@ -136,6 +136,7 @@ const settings = z.looseObject({
   dailyTime: opt(time),
   theme: opt(z.enum(['system', 'light', 'dark'])),
   deviceId: opt(str),
+  away: opt(z.object({ from: day, to: day })),
 })
 
 const appData = z.looseObject({
