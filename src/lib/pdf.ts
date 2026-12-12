@@ -6,6 +6,7 @@
 // A PDF is printed paper, always light, whatever the app's theme: its colours are the Light values of our tokens
 // (jsPDF can't read CSS variables). Keep them in step with tokens.css.
 
+import { anyLetters } from './pdfText'
 import { Directory, Filesystem } from '@capacitor/filesystem'
 import { Share } from '@capacitor/share'
 import wordmark from '../assets/logo/wordmark-light.webp'
@@ -35,6 +36,7 @@ const isPdf = (name: string) => name.endsWith('.pdf')
 export async function makePdf(record: ShareRecord): Promise<Blob> {
   const { jsPDF } = await import('jspdf')
   const doc = new jsPDF({ unit: 'pt', format: 'letter' })
+  anyLetters(doc)
   const W = doc.internal.pageSize.getWidth()
   const H = doc.internal.pageSize.getHeight()
   const M = 56

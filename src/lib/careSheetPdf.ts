@@ -7,6 +7,7 @@
 // Without dates the table has a "when" column; with dates a box on each day a row is due and a dash on the others.
 // Colours are the light theme's (paper is white), as in lib/pdf.ts. Meaning never rides on colour alone.
 
+import { anyLetters } from './pdfText'
 import { ACCENT, INK, MUTED, WARN, wordmarkPng } from './pdf'
 import { AWAY, stayLabel, type CareGroup, type CarePet, type CareSheet } from './careSheet'
 import { formatDay } from './dates'
@@ -62,6 +63,7 @@ function tableOf(p: CarePet): CareGroup[] {
 export async function makeCareSheetPdf(sheet: CareSheet): Promise<Blob> {
   const { jsPDF } = await import('jspdf')
   const doc = new jsPDF({ unit: 'pt', format: 'letter' })
+  anyLetters(doc)
   const logo = await wordmarkPng()
   const dates = sheet.from && sheet.to ? stayLabel(sheet.from, sheet.to) : ''
   const withDates = sheet.days.length > 0
