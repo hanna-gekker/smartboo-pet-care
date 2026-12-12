@@ -188,7 +188,7 @@ function StepView({ step, setStep, text, setText, sendNow }: { step: Step; setSt
         queue.current = undefined
         setText('')
         closeBoo()
-        navigate(`/share?set=sitter&pet=${result.petId}`, { state: { set: 'sitter', step: 3, chosen: result.petIds, trip: { petId: result.petId, text: phrase } } })
+        navigate(`/share?set=sitter&pet=${result.petId}`, { state: { set: 'sitter', step: 3, chosen: result.petIds, trip: { petIds: result.petIds.length ? result.petIds : [result.petId], text: phrase } } })
       } else if (result.kind === 'new-pet') setStep({ name: 'new-pet', found: result })
       else setStep({ name: 'result', result, phrase })
     })
