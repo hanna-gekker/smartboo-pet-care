@@ -266,7 +266,7 @@ export async function understandFake(
 
   // Symptoms
   if (/threw up|vomit|diarrh|limp|cough|sneez|scratch|not eating|lethargic|itch/.test(lower)) {
-    return { kind: 'symptom', petId: p.id, title: text.replace(/\.$/, ''), question: `Just once? Is ${p.name} eating normally?` }
+    return { kind: 'symptom', petId: p.id, title: text.replace(/\.$/, ''), question: SYMPTOM_QUESTION }
   }
 
   // Simple records: fed, walked, note
@@ -279,11 +279,13 @@ export async function understandFake(
 
 export const RED_FLAG_NOTE = 'Boo keeps your pet’s records. It isn’t a vet.'
 
-/** A symptom's follow-up answers (Boo sheet review card and the record sheet): one choice per row. */
-export const SYMPTOM_CHOICES: string[][] = [
-  ['Once', 'More than once'],
-  ['Eating fine', 'Not eating'],
-]
+/** A symptom is a line in the pet's diary, not something Boo judges (COMPONENTS §62): one neutral question that
+ *  fits any animal, for the record. Until Dec 11 Boo also asked whether the pet was eating; a snake that eats every
+ *  two weeks made that meaningless, and a question about one sign reads as "the others don't matter". */
+export const SYMPTOM_QUESTION = 'Just once?'
+export const SYMPTOM_CHOICES: string[][] = [['Once', 'More than once']]
+/** Records made before Dec 11 may carry an eating answer: their sheet still shows it. */
+export const SYMPTOM_CHOICES_BEFORE: string[][] = [...SYMPTOM_CHOICES, ['Eating fine', 'Not eating']]
 
 /** The picked answers as a record's detail line: "once, eating fine". */
 export const answersLine = (answers: string[]) => answers.map((a) => a.toLowerCase()).join(', ')

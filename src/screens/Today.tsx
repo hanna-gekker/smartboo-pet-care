@@ -17,9 +17,9 @@ import { useUi } from '../data/useUi'
 import type { Task } from '../data/types'
 import { addDays, birthdaySoon, formatDay, greeting, relative, toDay, today } from '../lib/dates'
 import { petColor } from '../lib/petColors'
-import { getsVaccines } from '../lib/species'
+import { asksAboutShots } from '../lib/species'
 import { lastEvent } from '../lib/records'
-import { isOpen, nextUpMeta, petStatus, rowDetail, taskMeta, taskPill, taskState } from '../lib/tasks'
+import { collapseDoses, isOpen, nextUpMeta, petStatus, rowDetail, taskMeta, taskPill, taskState } from '../lib/tasks'
 import { joinNames, shortVaccine } from '../lib/vaccines'
 import { makeBackup } from '../lib/backup'
 import { shareFile } from '../lib/shareFile'
@@ -50,7 +50,9 @@ export function Today() {
   // Figma 1: vaccines of one pet due the same day are one Next up — "Rabies & DHPP"
   const nextGroup = !nextUp ? [] : nextUp.kind === 'vaccine' ? open.filter((x) => x.kind === 'vaccine' && x.petId === nextUp.petId && x.date === nextUp.date) : [nextUp]
   const nextTitle = nextGroup.length > 1 ? joinNames(nextGroup.map((x) => shortVaccine(x.vaccine ?? x.title))) : nextUp?.title
-  const upcoming = [...overdue, ...open.filter((x) => !overdue.includes(x))].filter((x) => !nextGroup.includes(x) && (x.date <= addDays(t, 1) || (x.kind !== 'chore' && x.date <= addDays(t, 60)))).slice(0, 4)
+  // (the doses of one med on one day are one row, so two pills a day don't take half the list)
+  const doses = collapseDoses([...overdue, ...open.filter((x) => !overdue.includes(x))].filter((x) => !nextGroup.includes(x) && (x.date <= addDays(t, 1) || (x.kind !== 'chore' && x.date <= addDays(t, 60)))), t)
+  const upcoming = doses.tasks.slice(0, 4)
   // The list is what is still to do: at most four, overdue first. What was done today folds into one line under
   // it ("2 done today"), which opens the checked rows — so finished chores don't push the rest off the screen.
   // Everything ticked off today, whatever day it was due (an overdue one done today too, Nov 30)
@@ -69,7 +71,7 @@ export function Today() {
   // Figma 6m: on an empty Today (nothing up next), a pet whose shots Boo doesn't know yet → Boo asks for the last
   // vet paper in place of the Boo card (Not now: a week of quiet). A busy Today keeps the Boo card (Figma 1).
   const hintHidden = !!settings.gapHintHiddenUntil && settings.gapHintHiddenUntil > t
-  const noShots = hintHidden || nextUp ? undefined : pets.find((p) => getsVaccines(p.species) && !vaccines.some((v) => v.petId === p.id))
+  const noShots = hintHidden || nextUp ? undefined : pets.find((p) => asksAboutShots(p.species) && !vaccines.some((v) => v.petId === p.id))
 
   // COMPONENTS §58: the records live only on this phone, so on a calm Today (nothing up next, no other hint) Boo
   // offers a backup file once there is something to lose and none was made in the last 30 days (Not now: 30 days).
@@ -118,7 +120,7 @@ export function Today() {
         key={x.id}
         title={x.title}
         detail={rowDetail(x)}
-        meta={taskMeta(x, pet?.name, { showDate })}
+        meta={taskMeta(x, pet?.name, { showDate, alsoAt: doses.alsoAt[x.id] })}
         state={taskState(x)}
         pet={pet}
         onToggle={() => (x.doneAt ? toggleTask(x.id) : onTick ? onTick() : markDone([x], x.title))}
@@ -190,6 +192,42 @@ export function Today() {
           </Card>
         )}
 
+        {/* Coming up sits right under Next up (Dec 11): what is due is in sight when the app opens; Boo's card follows */}
+        {(comingUp.length > 0 || folded.length > 0) && (
+          <section aria-label="Coming up" className="panel-card overflow-hidden rounded-24">
+            <div className="flex items-center justify-between gap-16 px-24 pt-24 pb-16">
+              <h2 className="font-display text-title font-medium">Coming up</h2>
+              <button type="button" onClick={() => navigate('/schedule')} className="press -my-12 -mr-8 min-h-control-44 rounded-full px-8 text-caption text-accent-primary">
+                See schedule
+              </button>
+            </div>
+            {comingUp.map((x, i) => (
+              <div key={x.id} className="task-fold" data-leaving={leaving.includes(x.id) || undefined}>
+                <div>{row(x, x.date !== t, () => tickInList(x, i))}</div>
+              </div>
+            ))}
+            {folded.length > 0 && (
+              <>
+                <button
+                  type="button"
+                  aria-expanded={showDone}
+                  onClick={() => setShowDone((v) => !v)}
+                  className="focus-inset flex min-h-control-44 w-full items-center justify-between gap-16 px-24 py-12 text-left text-body-s text-text-secondary active:bg-surface-subtle"
+                >
+                  <span>
+                    <span key={folded.length} className="count-bump">
+                      {folded.length}
+                    </span>{' '}
+                    done today
+                  </span>
+                  <Icon name="chevron-right" size={20} className={`shrink-0 transition-transform ${showDone ? 'rotate-90' : ''}`} />
+                </button>
+                {showDone && folded.map((x) => row(x))}
+              </>
+            )}
+          </section>
+        )}
+
         {/* Boo card — or, while a pet's shots are unknown, Boo asking for the last vet paper (Figma 6m) */}
         {noShots ? (
           <BooHint
@@ -245,42 +283,7 @@ export function Today() {
         )}
 
         {/* With Boo's hint in place of the Boo card, the quick-add chips stand on their own */}
-        {noShots && <QuickAdd onAdd={(what) => openBoo('hand', '', { what })} />}
-
-        {(comingUp.length > 0 || folded.length > 0) && (
-          <section aria-label="Coming up" className="panel-card overflow-hidden rounded-24">
-            <div className="flex items-center justify-between gap-16 px-24 pt-24 pb-16">
-              <h2 className="font-display text-title font-medium">Coming up</h2>
-              <button type="button" onClick={() => navigate('/schedule')} className="press -my-12 -mr-8 min-h-control-44 rounded-full px-8 text-caption text-accent-primary">
-                See schedule
-              </button>
-            </div>
-            {comingUp.map((x, i) => (
-              <div key={x.id} className="task-fold" data-leaving={leaving.includes(x.id) || undefined}>
-                <div>{row(x, x.date !== t, () => tickInList(x, i))}</div>
-              </div>
-            ))}
-            {folded.length > 0 && (
-              <>
-                <button
-                  type="button"
-                  aria-expanded={showDone}
-                  onClick={() => setShowDone((v) => !v)}
-                  className="focus-inset flex min-h-control-44 w-full items-center justify-between gap-16 px-24 py-12 text-left text-body-s text-text-secondary active:bg-surface-subtle"
-                >
-                  <span>
-                    <span key={folded.length} className="count-bump">
-                      {folded.length}
-                    </span>{' '}
-                    done today
-                  </span>
-                  <Icon name="chevron-right" size={20} className={`shrink-0 transition-transform ${showDone ? 'rotate-90' : ''}`} />
-                </button>
-                {showDone && folded.map((x) => row(x))}
-              </>
-            )}
-          </section>
-        )}
+        {(noShots || backupDue) && <QuickAdd onAdd={(what) => openBoo('hand', '', { what })} />}
 
         <section aria-label="Your pack" className="panel-card flex flex-col gap-8 overflow-hidden rounded-24 pt-24 pb-8">
           <div className="flex items-center justify-between gap-16 px-24">

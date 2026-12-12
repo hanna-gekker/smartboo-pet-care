@@ -48,6 +48,7 @@ export function AddPet() {
   const [birthDate, setBirthDate] = useState('')
   const [noDate, setNoDate] = useState(false)
   const [years, setYears] = useState('')
+  const [months, setMonths] = useState('')
   const [weight, setWeight] = useState('')
   const [unit, setUnit] = useState<WeightUnit>('lb')
   const [saved, setSaved] = useState<Pet>()
@@ -76,7 +77,8 @@ export function AddPet() {
   const last = index === flow.length - 1
   const pet: Pet = { id: saved?.id ?? 'new-pet', name: name.trim() || 'Your pet', species: species ?? 'other', color, photo, weightUnit: unit, allergies: [] }
   const petName = name.trim()
-  const ageYears = parseFloat(years.replace(',', '.'))
+  // The age in months, from both fields ("1" year and "6" months, or just "0.5" years)
+  const ageMonths = Math.round((parseFloat(years.replace(',', '.')) || 0) * 12) + (parseInt(months, 10) || 0)
 
   const pickSpecies = (s: Species) => {
     setSpecies(s)
@@ -93,8 +95,8 @@ export function AddPet() {
       name: petName,
       breed: notSure ? undefined : breed.trim() || undefined,
       // Without the exact date, an approximate age gives an approximate birthday (so the age keeps counting)
-      birthDate: noDate ? (ageYears > 0 ? addMonths(today(), -Math.round(ageYears * 12)) : undefined) : birthDate || undefined,
-      birthApprox: noDate && ageYears > 0 ? true : undefined,
+      birthDate: noDate ? (ageMonths > 0 ? addMonths(today(), -ageMonths) : undefined) : birthDate || undefined,
+      birthApprox: noDate && ageMonths > 0 ? true : undefined,
     }
     addPet(final)
     const value = skipWeight || step !== 'weight' ? 0 : parseFloat(weight.replace(',', '.'))
@@ -311,7 +313,13 @@ export function AddPet() {
                   <span aria-hidden="true">I don't know the exact date</span>
                 </label>
                 <p className="text-caption text-text-secondary">If unsure, Boo asks for an approximate age instead.</p>
-                {noDate && <TextField label="Age in years" inputMode="decimal" value={years} onChange={(e) => setYears(e.target.value)} autoComplete="off" />}
+                {noDate && (
+                  // Years and months: a young or short-lived pet's age is in months (§61)
+                  <div className="grid grid-cols-2 gap-12">
+                    <TextField label="Age in years" inputMode="decimal" value={years} onChange={(e) => setYears(e.target.value)} autoComplete="off" />
+                    <TextField label="Months" inputMode="numeric" value={months} onChange={(e) => setMonths(e.target.value)} autoComplete="off" />
+                  </div>
+                )}
               </div>
             </div>
           </>

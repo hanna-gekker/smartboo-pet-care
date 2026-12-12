@@ -13,8 +13,10 @@ export function convertWeight(value: number, from: WeightUnit, to: WeightUnit): 
 
 const LARGER: Species[] = ['dog', 'cat', 'rabbit', 'ferret', 'other']
 
-/** The two units offered for a species, the usual US one first. */
-export const weightUnits = (s: Species): [WeightUnit, WeightUnit] => (LARGER.includes(s) ? ['lb', 'kg'] : ['g', 'oz'])
+/** The units offered for a species, the usual US one first. A turtle can be 50 g or 40 kg, and "other" can be a
+ *  chick or a horse, so they are offered all four (COMPONENTS §61). */
+export const weightUnits = (s: Species): WeightUnit[] =>
+  s === 'turtle' ? ['g', 'oz', 'lb', 'kg'] : s === 'other' ? ['lb', 'kg', 'g', 'oz'] : LARGER.includes(s) ? ['lb', 'kg'] : ['g', 'oz']
 
 /** Fish have no weight step. */
 export const getsWeighed = (s: Species) => s !== 'fish'

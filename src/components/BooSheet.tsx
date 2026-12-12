@@ -1293,6 +1293,7 @@ function SymptomReview({ pet, result, phrase, said }: { pet: Pet; result: Extrac
   const [title, setTitle] = useState(result.title)
   const [answers, setAnswers] = useState<(string | undefined)[]>([])
   const picked = answers.filter(Boolean) as string[]
+  const vet = pet.vet ?? app.pets.find((p) => p.vet)?.vet
   return (
     <div className="flex flex-col gap-16 pt-8">
       {said}
@@ -1322,6 +1323,19 @@ function SymptomReview({ pet, result, phrase, said }: { pet: Pet; result: Extrac
         <p className="mt-12 text-body">{result.question}</p>
         <AnswerChips answers={answers} onAnswer={setAnswers} />
       </ReviewShell>
+      {/* Boo files it and never weighs it: the same quiet line for every animal and every symptom, with the vet one
+          tap away (COMPONENTS §62) */}
+      <div className="flex items-center justify-between gap-12">
+        <p className="min-w-0 flex-1 text-body-s text-text-secondary">Worried? Your vet is one tap away.</p>
+        {vet && (
+          <Button variant="secondary" icon="phone" onClick={() => {
+              window.location.href = `tel:${vet.phone}`
+            }}
+          >
+            Call
+          </Button>
+        )}
+      </div>
     </div>
   )
 }

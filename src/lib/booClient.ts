@@ -10,7 +10,7 @@ import type { Routine } from '../../server/boo/routine.ts'
 import type { Trip } from '../../server/boo/trip.ts'
 import { useApp } from '../data/useApp'
 import type { Pet, RoutineOften, Species } from '../data/types'
-import { RED_FLAGS, routineFake, tripFake, understandFake, vaccineAnswer, type BooResult, type PaperPet, type ParsedPaper } from './boo'
+import { RED_FLAGS, SYMPTOM_QUESTION, routineFake, tripFake, understandFake, vaccineAnswer, type BooResult, type PaperPet, type ParsedPaper } from './boo'
 import { ageAnswer, allergiesAnswer, dueAnswer, givenAnswer, insuranceAnswer, medsAnswer, microchipAnswer, shotsAnswer, spentAnswer, taskAnswer, vetAnswer, weightAnswer, type Answer } from './booAnswers'
 import { BooPaperError } from './booErrors'
 import { currentVaccines } from './vaccines'
@@ -201,7 +201,7 @@ function toResult(p: Phrase, text: string, ctx: Ctx): BooResult {
     case 'record':
       return { kind: 'record', petId: pet!.id, type: 'note', title: p.record?.title ?? text.replace(/\.$/, ''), text }
     case 'symptom':
-      return { kind: 'symptom', petId: pet!.id, title: p.symptom?.title ?? text.replace(/\.$/, ''), question: p.symptom?.question ?? `Just once? Is ${pet!.name} eating normally?` }
+      return { kind: 'symptom', petId: pet!.id, title: p.symptom?.title ?? text.replace(/\.$/, ''), question: SYMPTOM_QUESTION }
     case 'meds': {
       // A course needs how often and how long; what the phrase doesn't say, Boo asks in the review card (never guesses)
       if (!p.meds?.name) return { kind: 'unclear', text }

@@ -31,10 +31,28 @@ export function taskState(task: Task): TaskState {
 
 /** "Rocky · 8 AM", "Rocky · Thu, Nov 19 · 8 AM", "Rocky · Dec 15 · Every month". An overdue task says how late, in rose: "Milo · 5 days late", or
  *  with `weekday` (Schedule, on its own day) "Cleo · 12 PM · 2 days late". */
-export function taskMeta(task: Task, petName: string | undefined, { showDate = false, weekday = false } = {}): string {
+/** Doses of one med for one pet on one day are one row in a list (Today → Coming up, the pet folder; §61): the
+ *  soonest stays, and the times of the others go into its line ("8 AM, 8 PM"). Ticking it brings up the next one.
+ *  Everything overdue of that med is one row too. The list keeps its order. */
+export function collapseDoses(list: Task[], now = today()): { tasks: Task[]; alsoAt: Record<string, string[]> } {
+  const first = new Map<string, Task>()
+  const alsoAt: Record<string, string[]> = {}
+  const tasks = list.filter((x) => {
+    if (x.kind !== 'med' || x.doneAt || x.skippedAt) return true
+    const key = `${x.petId}|${x.title}|${x.date < now ? 'late' : x.date}`
+    const kept = first.get(key)
+    if (!kept) return first.set(key, x), true
+    if (x.time && x.date >= now) alsoAt[kept.id] = [...(alsoAt[kept.id] ?? []), x.time].sort()
+    return false
+  })
+  return { tasks, alsoAt }
+}
+
+export function taskMeta(task: Task, petName: string | undefined, { showDate = false, weekday = false, alsoAt = [] as string[] } = {}): string {
   if (task.skippedAt) return [petName, 'Skipped'].filter(Boolean).join(' · ')
   let when = showDate ? formatDay(task.date, { weekday: 'short', month: 'short', day: 'numeric' }) : ''
-  if (task.time) when = [when, formatTime(task.time)].filter(Boolean).join(' · ')
+  // (with the other doses of the day folded into this row: "8 AM, 8 PM")
+  if (task.time) when = [when, [task.time, ...alsoAt].map(formatTime).join(', ')].filter(Boolean).join(' · ')
   // Overdue says how late in words, not only in colour (Nov 30): "Milo · 5 days late"; Schedule, on that day's
   // list, keeps the time: "Cleo · 12 PM · 2 days late"
   if (taskState(task) === 'waiting') {
