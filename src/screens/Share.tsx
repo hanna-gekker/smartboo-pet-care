@@ -13,6 +13,7 @@ import { ListRow } from '../components/ListRow'
 import { Logo } from '../components/Logo'
 import { BottomSheet } from '../components/BottomSheet'
 import { CarePetHeader } from '../components/CarePetHeader'
+import { CareSheetBoo } from './CareSheetBoo'
 import { ContactRow } from '../components/ContactRow'
 import { DatesAway } from '../components/DatesAway'
 import { PackingItemForm } from '../components/PackingItemForm'
@@ -276,6 +277,10 @@ export function Share() {
                   <DatesAway range={stay && stayLabel(stay.from, stay.to, false)} days={sheet.days.length || undefined} onOpen={() => setDatesOpen(true)} onClear={() => setStay(undefined)} />
                 </div>
               )}
+
+              <div className="mt-16">
+                <CareSheetBoo pet={p.pet} onStay={setStay} />
+              </div>
 
               <SectionTitle action={p.packing.length > 0 ? <span className="text-caption text-text-secondary">{`${p.packing.filter((r) => r.packed).length} of ${p.packing.length} packed`}</span> : undefined}>Packing list</SectionTitle>
               <PackingList

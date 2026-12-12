@@ -4,8 +4,9 @@
 //   { "type": "paper",  "mediaType": "image/jpeg" | … | "application/pdf", "data": "<base64>" }
 //   { "type": "phrase", "text": "Rocky weighs 25 lb", "context": { today, pets, vaccines, records } }
 //   { "type": "routine", "notes": "<care notes>", "pet": { name, species } }
+//   { "type": "trip", "text": "<what the owner said about a trip>", "today": "YYYY-MM-DD", "pet": { name, species } }
 // Header: X-Boo-Device — an anonymous id the app makes once (no personal data); used only for the daily limit.
-// Answer: { "paper": … }, { "phrase": … } or { "routine": … } (forms in server/boo), or { "error": "…" } with a 4xx/5xx status.
+// Answer: { "paper": … }, { "phrase": … }, { "routine": … } or { "trip": … } (forms in server/boo), or { "error": "…" } with a 4xx/5xx status.
 //
 // The AI key is the Cloudflare secret ANTHROPIC_API_KEY and never reaches the app.
 // Papers and phrases are not stored or logged: only daily counters per device (KV, kept 2 days).
@@ -16,6 +17,7 @@ import { z } from 'zod'
 import { PAPER_MEDIA, PAPER_SYSTEM, Paper, paperBlock } from '../../server/boo/paper.ts'
 import { PHRASE_SYSTEM, Phrase, PhraseContext, phraseMessage } from '../../server/boo/phrase.ts'
 import { ROUTINE_SYSTEM, Routine, RoutineRequest, routineMessage } from '../../server/boo/routine.ts'
+import { TRIP_SYSTEM, Trip, TripRequest, tripMessage } from '../../server/boo/trip.ts'
 
 type Env = { ANTHROPIC_API_KEY: string; BOO_LIMITS?: KVNamespace }
 
@@ -31,6 +33,7 @@ const Body = z.discriminatedUnion('type', [
   z.object({ type: z.literal('paper'), mediaType: z.enum(PAPER_MEDIA), data: z.string().min(1) }),
   z.object({ type: z.literal('phrase'), text: z.string().min(1).max(1000), context: PhraseContext }),
   RoutineRequest.extend({ type: z.literal('routine') }),
+  TripRequest.extend({ type: z.literal('trip') }),
 ])
 
 const cors = (origin: string | null): Record<string, string> =>
@@ -93,6 +96,20 @@ export const onRequestPost: PagesFunction<Env> = async ({ request, env }) => {
       return reply({ routine: { items } })
     }
 
+    if (body.type === 'trip') {
+      const response = await client.beta.messages.parse({
+        model: MODEL,
+        max_tokens: 4000,
+        betas: ['server-side-fallback-2026-07-01'],
+        fallbacks: 'default',
+        output_config: { effort: 'low', format: betaZodOutputFormat(Trip) },
+        system: [{ type: 'text', text: TRIP_SYSTEM, cache_control: { type: 'ephemeral' } }],
+        messages: [{ role: 'user', content: tripMessage(body) }],
+      })
+      if (!response.parsed_output) return reply({ error: response.stop_reason === 'refusal' ? 'refused' : 'unclear' }, 422)
+      return reply({ trip: tidyTrip(response.parsed_output, body.today) })
+    }
+
     const response = await client.beta.messages.parse({
       model: MODEL,
       max_tokens: 4000,
@@ -121,6 +138,27 @@ async function withinLimits(kv: KVNamespace | undefined, device: string) {
   if (mine >= PER_DEVICE_PER_DAY || all >= ALL_DEVICES_PER_DAY) return false
   await Promise.all([kv.put(keys[0], String(mine + 1), { expirationTtl: 172800 }), kv.put(keys[1], String(all + 1), { expirationTtl: 172800 })])
   return true
+}
+
+/** Only real days (not before today, in order) and real clock times are kept; anything else is left for the owner. */
+function tidyTrip(t: Trip, today: string): Trip {
+  const day = (d: string | null) => (d && /^\d{4}-\d{2}-\d{2}$/.test(d) && !Number.isNaN(Date.parse(d)) && d >= today ? d : null)
+  let from = day(t.from)
+  let to = day(t.to)
+  if (from && to && to < from) from = to = null
+  const seen = new Set<string>()
+  return {
+    from,
+    to,
+    routine: t.routine
+      .filter((i) => i.title.trim())
+      .slice(0, 20)
+      .map((i) => ({ ...i, title: i.title.trim(), time: i.time && /^([01]\d|2[0-3]):[0-5]\d$/.test(i.time) ? i.time : null })),
+    things: t.things
+      .map((x) => ({ title: x.title.trim() }))
+      .filter((x) => x.title && !seen.has(x.title.toLowerCase()) && seen.add(x.title.toLowerCase()))
+      .slice(0, 30),
+  }
 }
 
 function onlyKnownIds(p: Phrase, ctx: PhraseContext): Phrase {

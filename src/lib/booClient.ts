@@ -7,9 +7,10 @@ import { Capacitor } from '@capacitor/core'
 import type { Paper } from '../../server/boo/paper.ts'
 import type { Phrase, PhraseContext } from '../../server/boo/phrase.ts'
 import type { Routine } from '../../server/boo/routine.ts'
+import type { Trip } from '../../server/boo/trip.ts'
 import { useApp } from '../data/useApp'
 import type { Pet, RoutineOften, Species } from '../data/types'
-import { RED_FLAGS, routineFake, understandFake, vaccineAnswer, type BooResult, type PaperPet, type ParsedPaper } from './boo'
+import { RED_FLAGS, routineFake, tripFake, understandFake, vaccineAnswer, type BooResult, type PaperPet, type ParsedPaper } from './boo'
 import { BooPaperError } from './booErrors'
 import { currentVaccines } from './vaccines'
 import { addDays, addMonths, formatDay, relative, today } from './dates'
@@ -252,4 +253,31 @@ export async function routineFromNotes(notes: string, pet: Pick<Pet, 'name' | 's
   if (FAKE) return routineFake(notes)
   const { routine } = await ask<{ routine: Routine }>({ type: 'routine', notes: notes.slice(0, 2000), pet: { name: pet.name, species: pet.species } })
   return routine.items.map((i) => ({ title: i.title, ...(i.time && { time: i.time }), ...(i.detail && { detail: i.detail }) }))
+}
+
+// --- A care sheet from what the owner says about a trip ---
+
+export type TripFind = {
+  /** The days away, when both were said. */
+  stay?: { from: string; to: string }
+  routine: (RoutineSuggestion & { often?: RoutineOften; weekdays?: number[] })[]
+  things: string[]
+}
+
+/** Boo sorts what the owner said about a trip into the days away, the routine and the packing list (the care sheet →
+ *  "Tell Boo about the trip…", COMPONENTS §52). Only what was said; the owner checks every line before it is saved.
+ *  Throws BooPaperError when Boo can't be asked. */
+export async function tripFromWords(text: string, pet: Pick<Pet, 'name' | 'species'>): Promise<TripFind> {
+  if (FAKE) return tripFake(text)
+  const { trip } = await ask<{ trip: Trip }>({ type: 'trip', text: text.slice(0, 2000), today: today(), pet: { name: pet.name, species: pet.species } })
+  return {
+    ...(trip.from && trip.to && { stay: { from: trip.from, to: trip.to } }),
+    routine: trip.routine.map((i) => {
+      const o = oftenFrom(i.often, i.weekdays)
+      // Every week and Some days need their days: without them the item stays Every day, for the owner to set
+      const needsDays = (o.often === 'week' || o.often === 'days') && !o.weekdays?.length
+      return { title: i.title, ...(i.time && { time: i.time }), ...(i.detail && { detail: i.detail }), ...(!needsDays && o.often && o.often !== 'day' && o) }
+    }),
+    things: trip.things.map((x) => x.title),
+  }
 }
