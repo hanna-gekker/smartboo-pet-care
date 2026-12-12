@@ -2,7 +2,7 @@
 //
 // Body (JSON), one of:
 //   { "type": "paper",  "mediaType": "image/jpeg" | … | "application/pdf", "data": "<base64>" }
-//   { "type": "phrase", "text": "Rocky weighs 25 lb", "context": { today, pets, vaccines, records } }
+//   { "type": "phrase", "text": "Rocky weighs 25 lb", "context": { today, pets, vaccines, records, tasks, meds }, "before": "<the phrase before, in the same sitting>" }
 //   { "type": "routine", "notes": "<care notes>", "pet": { name, species } }
 //   { "type": "trip", "text": "<what the owner said about a trip>", "today": "YYYY-MM-DD", "pet": { name, species } }
 // Header: X-Boo-Device — an anonymous id the app makes once (no personal data); used only for the daily limit.
@@ -31,7 +31,7 @@ const ALLOWED_ORIGIN = /^(https:\/\/([a-z0-9-]+\.)?smartboo-pet-care\.pages\.dev
 
 const Body = z.discriminatedUnion('type', [
   z.object({ type: z.literal('paper'), mediaType: z.enum(PAPER_MEDIA), data: z.string().min(1) }),
-  z.object({ type: z.literal('phrase'), text: z.string().min(1).max(1000), context: PhraseContext }),
+  z.object({ type: z.literal('phrase'), text: z.string().min(1).max(1000), context: PhraseContext, before: z.string().max(1000).optional() }),
   RoutineRequest.extend({ type: z.literal('routine') }),
   TripRequest.extend({ type: z.literal('trip') }),
 ])
@@ -117,7 +117,7 @@ export const onRequestPost: PagesFunction<Env> = async ({ request, env }) => {
       fallbacks: 'default',
       output_config: { effort: 'low', format: betaZodOutputFormat(Phrase) },
       system: [{ type: 'text', text: PHRASE_SYSTEM, cache_control: { type: 'ephemeral' } }],
-      messages: [{ role: 'user', content: phraseMessage(body.text, body.context) }],
+      messages: [{ role: 'user', content: phraseMessage(body.text, body.context, body.before) }],
     })
     if (!response.parsed_output) return reply({ error: response.stop_reason === 'refusal' ? 'refused' : 'unclear' }, 422)
     // Never point at a pet, vaccine or record the app didn't send

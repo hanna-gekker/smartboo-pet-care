@@ -780,3 +780,10 @@ Closing holes found in the Dec 11 review. No new components, no new copy.
 - **The days away are kept.** They were only the care sheet's own state and were gone on leaving it. Now they are `settings.away` (`{ from, to }`, in the backup too): set on the care sheet (Dates away, or Boo's review), still there on coming back, for every pet's sheet.
 - **After the trip the list is fresh.** When the last day away has passed, at the next start of the app the dates are cleared and every packing list loses its ticks (`afterTrip` in `lib/packing.ts`). The things stay on the list for the next trip; a thing the owner deleted stays deleted.
 
+## 57. Boo's short memory; examples from your pets (Dec 11, 2026)
+
+Closing holes found in the Dec 11 review. No new components.
+
+- **Short memory.** While the Boo sheet stays open, the phrase before the new one is sent along (`before`), so a follow-up is understood: "What meds is Milo on?" → "And Cleo?"; "What's due this week for Milo?" → "What about tomorrow?"; "… up to date on his shots?" → "same for Milo". A phrase that stands on its own ignores the earlier one: no pet, number or date is carried over. Nothing is stored: closing Boo forgets it. Checked by 6 phrases with `before` in `evals/boo/phrases.mjs`.
+- **Examples in Boo's menu.** With pets in the app the line under the three tiles is about them: "Try: “What’s due this week?” · “What meds is {first pet} on?”". Before the first pet it stays "Try: “Cleo weighs 950 grams” · “When is Rocky’s rabies due?”".
+

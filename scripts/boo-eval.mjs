@@ -46,7 +46,7 @@ if (!ONLY || ONLY === 'papers') {
 if (!ONLY || ONLY === 'phrases') {
   console.log(`\nPhrases → ${URL_}`)
   for (const c of PHRASES) {
-    const { status, json, sec } = await ask({ type: 'phrase', text: c.text, context: CONTEXT })
+    const { status, json, sec } = await ask({ type: 'phrase', text: c.text, context: CONTEXT, ...(c.before && { before: c.before }) })
     const got = json?.phrase
     const misses = []
     let checks = 0
