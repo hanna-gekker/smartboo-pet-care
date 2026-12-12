@@ -1,7 +1,7 @@
 // Boo: a bottom sheet over the current screen (not a chat). Talk · Snap a paper · Type → toast, review card or answer.
 // Boo itself is lib/booClient.ts (the server function); lib/boo.ts holds the sample paper and the stand-in Boo.
 
-import { useEffect, useRef, useState, type ChangeEvent, type ReactNode } from 'react'
+import { createContext, useContext, useEffect, useRef, useState, type ChangeEvent, type ReactNode } from 'react'
 import { useNavigate } from 'react-router'
 import { Capacitor } from '@capacitor/core'
 import { newId, petById, useApp } from '../data/useApp'
@@ -10,7 +10,7 @@ import { SPECIES, type Pet, type PetRecord, type Repeat, type RoutineOften, type
 import { PhotoStyleChoice, type PhotoStyle } from './PhotoStyleChoice'
 import { openLibrary } from '../lib/library'
 import { answersLine, howOften, samplePaper, type BooResult, type PaperMed, type ParsedPaper } from '../lib/boo'
-import { readPaper, understand } from '../lib/booClient'
+import { readPaper, understand, understandAll } from '../lib/booClient'
 import { canListen, listen } from '../lib/speech'
 import { BOO_ERRORS, BooPaperError, type BooErrorCase } from '../lib/booErrors'
 import { askPermission, openAppSettings, spanLabel, syncReminders } from '../lib/reminders'
@@ -56,6 +56,15 @@ type Step =
   | { name: 'hand' }
   | { name: 'hand-form'; what: HandKind }
   | { name: 'error'; kind: BooErrorCase; input?: 'paper' | 'voice'; retry?: () => void }
+
+/** Several things said at once (COMPONENTS §54): the review cards come one after another. `done` moves on to the
+ *  next thing (or closes Boo after the last), `label` is "1 of 2", `more` says whether anything is left. */
+const BooQueue = createContext<{ done: () => void; label: string; more: boolean } | null>(null)
+/** What a card calls when it is finished: the next thing in the queue, or closing Boo. */
+function useDone() {
+  const close = useUi((s) => s.closeBoo)
+  return useContext(BooQueue)?.done ?? close
+}
 
 export function BooSheet() {
   const { booOpen, booSession, closeBoo, openBoo, paperWaiting, setPaperWaiting } = useUi()
@@ -133,15 +142,41 @@ function StepView({ step, setStep, text, setText, sendNow }: { step: Step; setSt
     navigate('/pets/new')
   }
 
-  const send = (phrase: string) => {
+  // Several things said at once: the first is handled now, the others wait here as phrases of their own
+  const queue = useRef<{ parts: string[]; at: number }>(undefined)
+  /** A card is finished: on to the next thing, or close Boo after the last. */
+  const done = () => {
+    const q = queue.current
+    if (q && q.at < q.parts.length) send(q.parts[q.at++], true)
+    else {
+      queue.current = undefined
+      closeBoo()
+    }
+  }
+  const queued = () => {
+    const q = queue.current
+    return q ? { done, label: `${q.at + 1} of ${q.parts.length + 1}`, more: q.at < q.parts.length } : null
+  }
+
+  /** `next`: a thing from the queue, or the same thing again with its pet picked (the queue stays as it is). */
+  const send = (phrase: string, next = false) => {
     if (!phrase.trim()) return
+    if (!next) queue.current = undefined
     withConsent(async () => {
       setStep({ name: 'thinking' })
       let result: BooResult
       try {
-        result = await understand(phrase, app)
+        // The records as they are now: what the thing before this one saved is already there
+        if (next) result = await understand(phrase, useApp.getState())
+        else {
+          const all = await understandAll(phrase, useApp.getState())
+          result = all.result
+          if (all.more.length) queue.current = { parts: all.more, at: 0 }
+          // Each card shows the part of the phrase it is about
+          phrase = all.said
+        }
       } catch (e) {
-        return setStep({ name: 'error', kind: e instanceof BooPaperError ? e.kind : 'failed', input: 'voice', retry: () => send(phrase) })
+        return setStep({ name: 'error', kind: e instanceof BooPaperError ? e.kind : 'failed', input: 'voice', retry: () => send(phrase, next) })
       }
       if (result.kind === 'weight' || result.kind === 'record') saveSimple(result, phrase)
       else if (result.kind === 'new-pet') setStep({ name: 'new-pet', found: result })
@@ -201,7 +236,7 @@ function StepView({ step, setStep, text, setText, sendNow }: { step: Step; setSt
     }
     navigator.vibrate?.(10)
     setText('')
-    closeBoo()
+    done()
   }
 
   switch (step.name) {
@@ -512,16 +547,18 @@ function StepView({ step, setStep, text, setText, sendNow }: { step: Step; setSt
 
     case 'result':
       return (
-        <ResultView
-          result={step.result}
-          phrase={step.phrase}
-          onBack={() => setStep({ name: 'menu' })}
-          onPick={(petIds) => {
-            if (step.result.kind !== 'which-pet') return
-            if (petIds.length === 1) send(`${petById(app.pets, petIds[0])?.name} ${step.result.text}`)
-            else void sendFor(petIds, step.result.text, step.phrase)
-          }}
-        />
+        <BooQueue.Provider value={queued()}>
+          <ResultView
+            result={step.result}
+            phrase={step.phrase}
+            onBack={() => setStep({ name: 'menu' })}
+            onPick={(petIds) => {
+              if (step.result.kind !== 'which-pet') return
+              if (petIds.length === 1) send(`${petById(app.pets, petIds[0])?.name} ${step.result.text}`, true)
+              else void sendFor(petIds, step.result.text, step.phrase)
+            }}
+          />
+        </BooQueue.Provider>
       )
   }
 }
@@ -901,9 +938,17 @@ function BooSays({ children }: { children: ReactNode }) {
 
 function ResultView({ result, phrase, onBack, onPick }: { result: BooResult; phrase: string; onBack: () => void; onPick: (petIds: string[]) => void }) {
   const app = useApp()
-  const { closeBoo, showToast } = useUi()
+  const { showToast } = useUi()
+  // Finished: the next thing said in the same phrase, or close Boo
+  const closeBoo = useDone()
   const navigate = useNavigate()
-  const said = phrase && <YouSaid>{phrase}</YouSaid>
+  const queue = useContext(BooQueue)
+  const said = (
+    <>
+      {queue && <p className="text-center text-caption text-text-secondary">{queue.label}</p>}
+      {phrase && <YouSaid>{phrase}</YouSaid>}
+    </>
+  )
   const call = (phone: string) => {
     window.location.href = `tel:${phone}`
   }
@@ -972,7 +1017,8 @@ function ResultView({ result, phrase, onBack, onPick }: { result: BooResult; phr
               subtitle={result.source.detail}
               trailing="chevron"
               onClick={() => {
-                closeBoo()
+                // Leaving for another screen: Boo closes, whatever was still waiting
+                useUi.getState().closeBoo()
                 navigate(result.source!.to)
               }}
             />
@@ -1016,9 +1062,15 @@ function ResultView({ result, phrase, onBack, onPick }: { result: BooResult; phr
                 Done
               </Button>
             )}
-            <Button variant="ghost" onClick={onBack} className="-ml-16 self-start">
-              Ask something else
-            </Button>
+            {queue?.more ? (
+              <Button full variant="secondary" onClick={queue.done}>
+                Next
+              </Button>
+            ) : (
+              <Button variant="ghost" onClick={onBack} className="-ml-16 self-start">
+                Ask something else
+              </Button>
+            )}
           </>
         )}
       </div>
@@ -1081,7 +1133,9 @@ const PER_DAY: { value: number; label: string }[] = [
  *  med has no end, and each dose is a reminder that comes back. */
 function MedsReview({ pets, result, phrase, said }: { pets: Pet[]; result: Extract<BooResult, { kind: 'meds' }>; phrase: string; said: ReactNode }) {
   const app = useApp()
-  const { closeBoo, showToast } = useUi()
+  const { showToast } = useUi()
+  // Finished: the next thing said in the same phrase, or close Boo
+  const closeBoo = useDone()
   const [perDayPick, setPerDayPick] = useState<number | 'other' | undefined>(result.perDay)
   const [perDayText, setPerDayText] = useState('')
   const [often, setOften] = useState<RoutineOften | undefined>(result.often)
@@ -1208,7 +1262,9 @@ function MedsReview({ pets, result, phrase, said }: { pets: Pet[]; result: Extra
 /** A symptom (Figma 9 · Review card): Boo's follow-up question with answers to tap, and a title that can be corrected. */
 function SymptomReview({ pet, result, phrase, said }: { pet: Pet; result: Extract<BooResult, { kind: 'symptom' }>; phrase: string; said: ReactNode }) {
   const app = useApp()
-  const { closeBoo, showToast } = useUi()
+  const { showToast } = useUi()
+  // Finished: the next thing said in the same phrase, or close Boo
+  const closeBoo = useDone()
   const [title, setTitle] = useState(result.title)
   const [answers, setAnswers] = useState<(string | undefined)[]>([])
   const picked = answers.filter(Boolean) as string[]
@@ -1249,7 +1305,9 @@ function SymptomReview({ pet, result, phrase, said }: { pet: Pet; result: Extrac
  *  nothing to save yet (Boo doesn't pick one). */
 function ReminderReview({ pet, result, said }: { pet: Pet; result: Extract<BooResult, { kind: 'reminder' }>; said: ReactNode }) {
   const app = useApp()
-  const { closeBoo, showToast } = useUi()
+  const { showToast } = useUi()
+  // Finished: the next thing said in the same phrase, or close Boo
+  const closeBoo = useDone()
   const [title, setTitle] = useState(result.title)
   const [date, setDate] = useState(result.date ?? '')
   const [time, setTime] = useState(result.time ?? '')
