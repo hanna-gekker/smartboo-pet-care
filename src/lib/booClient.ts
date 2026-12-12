@@ -140,8 +140,9 @@ export async function understand(text: string, ctx: Ctx): Promise<BooResult> {
 }
 
 /** The same, for a phrase that may say several things at once ("Rocky weighs 25 lb and remind me to book grooming"):
- *  the first thing as a result, and the others as phrases of their own, to be read one after another (COMPONENTS §54). */
-export async function understandAll(text: string, ctx: Ctx): Promise<{ result: BooResult; /** The owner's words for this first thing */ said: string; more: string[] }> {
+ *  the first thing as a result, and the others as phrases of their own, to be read one after another (COMPONENTS §54).
+ *  `before`: what the owner said just before, while Boo was open, so "and Cleo?" can be understood (§57). */
+export async function understandAll(text: string, ctx: Ctx, before?: string): Promise<{ result: BooResult; /** The owner's words for this first thing */ said: string; more: string[] }> {
   // Answers come from the vaccines as they stand now (an older entry of the same vaccine is history)
   ctx = { ...ctx, vaccines: ctx.pets.flatMap((p) => currentVaccines(ctx.vaccines, p.id)) }
   if (FAKE) return { result: await understandFake(text, ctx), said: text, more: [] }
@@ -167,7 +168,7 @@ export async function understandAll(text: string, ctx: Ctx): Promise<{ result: B
     ].map((t) => ({ id: t.id, petId: t.petId, date: t.date, ...(t.time && { time: t.time }), title: t.title, ...(t.doneAt && { done: true }) })),
     meds: (ctx.meds ?? []).filter((m) => !m.until || m.until >= today()).slice(0, 60).map((m) => ({ id: m.id, petId: m.petId, name: m.name })),
   }
-  const { phrase } = await ask<{ phrase: Phrase }>({ type: 'phrase', text, context })
+  const { phrase } = await ask<{ phrase: Phrase }>({ type: 'phrase', text, context, ...(before && { before: before.slice(0, 1000) }) })
   // Several things: the fields are about the first one, and so are the owner's words kept with it
   const parts = phrase.parts ?? []
   return { result: toResult(phrase, parts[0] ?? text, ctx), said: parts[0] ?? text, more: parts.slice(1, 3) }

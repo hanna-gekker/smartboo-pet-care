@@ -95,4 +95,11 @@ export const PHRASES = [
   { text: 'Going away for the weekend, Rocky and Milo are staying with my mom, bring their food', note: 'two pets', kinds: ['trip'], petIds: ['rocky', 'milo'], parts: 0 },
   { text: 'I’m leaving on Friday for a week, the sitter needs to know about the feeding', note: 'four pets, none named: ask which', kinds: ['which-pet', 'trip'], petIds: [], petIdsAny: true, parts: 0 },
   { text: 'Remind me to pack Rocky’s bed on Friday', note: 'a reminder, not a trip', kinds: ['reminder'], petIds: ['rocky'], parts: 0 },
+  // Short memory (Dec 11): `before` is the phrase said just before, while Boo was open
+  { before: 'What meds is Rocky on?', text: 'And Cleo?', kinds: ['question'], petIds: ['cleo'], topics: ['meds'] },
+  { before: 'What’s due this week for Milo?', text: 'What about tomorrow?', kinds: ['question'], petIds: ['milo'], topics: ['due'], period: 'tomorrow' },
+  { before: 'How much does Cleo weigh?', text: 'and her vet?', kinds: ['question'], petIds: ['cleo'], topics: ['vet'] },
+  { before: 'Is Rocky up to date on his shots?', text: 'same for Milo', kinds: ['question'], petIds: ['milo'], topics: ['shots'] },
+  { before: 'What meds is Rocky on?', text: 'Cleo weighs 4 kilos', note: 'stands on its own: the earlier phrase is ignored', kinds: ['weight'], petIds: ['cleo'], weight: { value: 4, unit: 'kg' } },
+  { before: 'Rocky weighs 25 lb', text: 'Remind me to buy cat litter on Friday', note: 'no pet taken from the earlier phrase', kinds: ['which-pet', 'reminder'], petIds: [], petIdsAny: true },
 ]

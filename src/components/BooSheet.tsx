@@ -142,6 +142,8 @@ function StepView({ step, setStep, text, setText, sendNow }: { step: Step; setSt
     navigate('/pets/new')
   }
 
+  // Short memory: the phrase before this one, only while this sheet is open (nothing is stored)
+  const lastSaid = useRef<string>(undefined)
   // Several things said at once: the first is handled now, the others wait here as phrases of their own
   const queue = useRef<{ parts: string[]; at: number }>(undefined)
   /** A card is finished: on to the next thing, or close Boo after the last. */
@@ -169,7 +171,9 @@ function StepView({ step, setStep, text, setText, sendNow }: { step: Step; setSt
         // The records as they are now: what the thing before this one saved is already there
         if (next) result = await understand(phrase, useApp.getState())
         else {
-          const all = await understandAll(phrase, useApp.getState())
+          // What was said just before, while Boo stays open: "and Cleo?" follows "what meds is Milo on?" (§57)
+          const all = await understandAll(phrase, useApp.getState(), lastSaid.current)
+          lastSaid.current = phrase
           result = all.result
           if (all.more.length) queue.current = { parts: all.more, at: 0 }
           // Each card shows the part of the phrase it is about
@@ -256,7 +260,8 @@ function StepView({ step, setStep, text, setText, sendNow }: { step: Step; setSt
             <BigAction icon="camera" label="Snap" onClick={() => setStep({ name: 'snap' })} />
             <BigAction icon="keyboard" label="Type" onClick={() => setStep({ name: 'type' })} />
           </div>
-          <p className="text-caption text-text-secondary">Try: “Cleo weighs 950 grams” · “When is Rocky’s rabies due?”</p>
+          {/* With pets: things to ask about them (§57); before the first pet, the general examples */}
+          <p className="text-caption text-text-secondary">{app.pets.length ? `Try: “What’s due this week?” · “What meds is ${app.pets[0].name} on?”` : 'Try: “Cleo weighs 950 grams” · “When is Rocky’s rabies due?”'}</p>
           {app.pets.length > 0 && (
             <Button variant="ghost" onClick={() => setStep({ name: 'hand' })} className="-my-8 self-center !text-accent-on-subtle">
               Add by hand
