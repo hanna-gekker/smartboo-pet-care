@@ -103,6 +103,9 @@ export type BooResult =
     }
   /** Figma 8c: something that needs a vet today. No diagnosis, just a call and an option to save it. */
   | { kind: 'red-flag'; petId?: string; text: string }
+  /** The owner is going away and says what the sitter needs: the pet's care sheet opens and reads the words there
+   *  (COMPONENTS §55). Several pets: the sheet is for all of them, Boo fills in the first one's. */
+  | { kind: 'trip'; petId: string; petIds: string[]; text: string }
   | { kind: 'which-pet'; candidates: string[]; text: string }
   | { kind: 'unclear'; text: string }
   /** Figma 6k: Boo heard about a new pet ("Rocky, my beagle, he's 7"). Saved only after "Looks right". */

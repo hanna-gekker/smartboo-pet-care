@@ -1,7 +1,7 @@
 // Share records — Figma 15 "Who is it for?" → 16 "Which pets?" → 17 PDF preview → 17a the iOS share sheet.
 // The preview and the PDF come from one builder (lib/shareRecord.ts), so what you see is what they get.
 
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import { useLocation, useNavigate, useSearchParams } from 'react-router'
 import { AttentionCard } from '../components/AttentionCard'
 import { BooHint } from '../components/BooHint'
@@ -43,7 +43,7 @@ export function Share() {
   const app = useApp()
   const showToast = useUi((s) => s.showToast)
   // Back from Edit (adding care notes): the same record and step are still here
-  const kept = useLocation().state as { set?: SetKey; step?: 1 | 2 | 3; chosen?: string[]; stay?: { from: string; to: string } } | null
+  const kept = useLocation().state as { set?: SetKey; step?: 1 | 2 | 3; chosen?: string[]; stay?: { from: string; to: string }; /** From Boo: the words about a trip, to read on this pet's sheet */ trip?: { petId: string; text: string } } | null
   // Opened from a pet's folder: that pet is already picked, so "Which pets?" is skipped (Back from the preview
   // still opens it, to add another pet)
   const fromPet = params.get('pet')
@@ -85,6 +85,13 @@ export function Share() {
   // with them every row gets a box per day.
   const [stay, setStay] = useState<{ from: string; to: string } | undefined>(kept?.stay)
   const [datesOpen, setDatesOpen] = useState(false)
+  // Told to Boo on another screen ("I'm away Dec 14 to 21…"): read once here, and not again on coming back
+  const [trip] = useState(kept?.trip)
+  useEffect(() => {
+    // (the address keeps its ?set=…&pet=…, so Back still leaves Share from here)
+    if (kept?.trip) navigate({ search: window.location.search }, { replace: true, state: { set, step, chosen, stay } })
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- once, on arriving
+  }, [])
   const onSheet = step === 3 && set === 'sitter'
   const sheet = onSheet ? buildCareSheet(picked, stay?.from, stay?.to, app) : undefined
   // A routine item being added or changed, right on the sheet
@@ -279,7 +286,7 @@ export function Share() {
               )}
 
               <div className="mt-16">
-                <CareSheetBoo pet={p.pet} onStay={setStay} />
+                <CareSheetBoo pet={p.pet} onStay={setStay} start={trip?.petId === p.pet.id ? trip.text : undefined} />
               </div>
 
               <SectionTitle action={p.packing.length > 0 ? <span className="text-caption text-text-secondary">{`${p.packing.filter((r) => r.packed).length} of ${p.packing.length} packed`}</span> : undefined}>Packing list</SectionTitle>
