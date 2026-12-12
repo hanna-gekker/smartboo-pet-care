@@ -42,11 +42,16 @@ const card = new URL('/og.png', Astro.site)
     <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
     <script is:inline>
       document.documentElement.classList.add('js')
+      // A theme picked with the switch in the header wins over the phone's; set before the page paints
+      try {
+        const theme = localStorage.getItem('theme')
+        if (theme === 'light' || theme === 'dark') document.documentElement.dataset.theme = theme
+      } catch {}
     </script>
   </head>
   <body>
     <header class="top">
-      <div class="pt-safe relative mx-auto flex w-full max-w-[1200px] items-center justify-between px-16 pb-8 sm:px-32">
+      <div class="pt-safe relative mx-auto flex w-full max-w-[1264px] items-center justify-between px-16 pb-8 sm:px-32">
         <a href="/" aria-label="SmartBoo, home" class="flex min-h-[44px] items-center rounded-8"><Logo /></a>
         {
           nav && (
@@ -59,9 +64,20 @@ const card = new URL('/og.png', Astro.site)
             </nav>
           )
         }
-        <a href={`${home}#waitlist`} class="press inline-flex h-[44px] items-center rounded-full bg-surface-card px-24 text-body-s font-medium text-text-primary ring-1 ring-inset ring-border-card">
-          Join the waitlist
-        </a>
+        <div class="top-end">
+          <button type="button" class="theme-switch press" aria-label="Switch to dark theme">
+            <svg class="only-light" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M20.5 14.5A8.5 8.5 0 0 1 9.5 3.5a8.5 8.5 0 1 0 11 11Z" />
+            </svg>
+            <svg class="only-dark" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <circle cx="12" cy="12" r="4" />
+              <path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41" />
+            </svg>
+          </button>
+          <a href={`${home}#waitlist`} class="press inline-flex h-[44px] items-center rounded-full bg-surface-card px-24 text-body-s font-medium text-text-primary ring-1 ring-inset ring-border-card">
+            Join the waitlist
+          </a>
+        </div>
       </div>
     </header>
 
@@ -81,6 +97,42 @@ const card = new URL('/og.png', Astro.site)
       const stuck = () => top?.classList.toggle('is-stuck', window.scrollY > 8)
       stuck()
       window.addEventListener('scroll', stuck, { passive: true })
+
+      // The section in the middle of the window is lit in the header's capsule
+      const links = [...document.querySelectorAll<HTMLAnchorElement>('.top-nav a')]
+      const spy = new IntersectionObserver(
+        (entries) => {
+          for (const e of entries) {
+            const link = links.find((a) => a.hash === `#${e.target.id}`)
+            if (e.isIntersecting) links.forEach((a) => (a === link ? a.setAttribute('aria-current', 'true') : a.removeAttribute('aria-current')))
+            else link?.removeAttribute('aria-current')
+          }
+        },
+        { rootMargin: '-45% 0px -50% 0px' },
+      )
+      links.forEach((a) => {
+        const section = document.getElementById(a.hash.slice(1))
+        if (section) spy.observe(section)
+      })
+
+      // Light / dark switch: flips whatever the page shows now and remembers it in this browser
+      const root = document.documentElement
+      const phoneDark = window.matchMedia('(prefers-color-scheme: dark)')
+      const isDark = () => (root.dataset.theme ? root.dataset.theme === 'dark' : phoneDark.matches)
+      const button = document.querySelector<HTMLButtonElement>('.theme-switch')
+      const label = () => button?.setAttribute('aria-label', isDark() ? 'Switch to light theme' : 'Switch to dark theme')
+      label()
+      phoneDark.addEventListener('change', label)
+      button?.addEventListener('click', () => {
+        const next = isDark() ? 'light' : 'dark'
+        root.classList.add('theme-fade')
+        root.dataset.theme = next
+        try {
+          localStorage.setItem('theme', next)
+        } catch {}
+        label()
+        window.setTimeout(() => root.classList.remove('theme-fade'), 400)
+      })
     </script>
   </body>
 </html>

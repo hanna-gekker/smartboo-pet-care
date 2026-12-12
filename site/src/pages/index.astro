@@ -8,8 +8,9 @@ import { TellBoo } from '../components/TellBoo'
 import { Waitlist } from '../components/Waitlist'
 import { BooCharacter } from '../../../src/components/BooCharacter'
 import { Icon, type IconName } from '../../../src/components/Icon'
-import { PetPlaceholder } from '../../../src/components/PetPlaceholder'
-import type { PetColor, Species } from '../../../src/data/types'
+import { PetSticker } from '../../../src/components/PetSticker'
+import type { Species } from '../../../src/data/types'
+import { SPECIES_COLOR } from '../../../src/lib/petColors'
 import Base from '../layouts/Base.astro'
 import FoundCard from '../components/FoundCard.astro'
 import VetPaper from '../components/VetPaper.astro'
@@ -19,11 +20,11 @@ const shot = (name: string, theme: 'light' | 'dark') => shots[`../assets/shots/$
 
 // Scattered → one folder: where each record is before Boo, and how far from its place it starts
 const mess: { icon: IconName; what: string; where: string; x: number; y: number; r: number }[] = [
-  { icon: 'file-text', what: 'Vaccine certificate', where: 'in an email', x: -330, y: -30, r: -11 },
-  { icon: 'bag', what: 'Invoice · $148.00', where: 'a PDF somewhere', x: 310, y: -70, r: 9 },
-  { icon: 'heart-pulse', what: 'Lab results', where: 'on the clinic portal', x: -380, y: 30, r: 7 },
-  { icon: 'pill', what: 'Ear drops, twice a day', where: 'on a sticky note', x: 350, y: 10, r: -8 },
-  { icon: 'weight', what: '24.6 lb', where: 'in your memory', x: -250, y: 80, r: 12 },
+  { icon: 'file-text', what: 'Vaccine certificate', where: 'in an email', x: -400, y: -24, r: -9 },
+  { icon: 'bag', what: 'Invoice · $148.00', where: 'a PDF somewhere', x: 390, y: -96, r: 7 },
+  { icon: 'heart-pulse', what: 'Lab results', where: 'on the clinic portal', x: -440, y: 30, r: 6 },
+  { icon: 'pill', what: 'Ear drops, twice a day', where: 'on a sticky note', x: 420, y: -20, r: -7 },
+  { icon: 'weight', what: '24.6 lb', where: 'in your memory', x: -300, y: 84, r: 10 },
 ]
 
 const tour: { key: string; glow: string; title: string; text: string; alt: string }[] = [
@@ -128,7 +129,11 @@ const sets: { key: string; icon: IconName; label: string; sub: string; text: str
   },
 ]
 
-const colors: PetColor[] = ['ocean', 'butter', 'mint', 'pink', 'lavender', 'slate']
+// A sheet's place in the fan of PDFs, counted from the one on top: two to the left, two to the right
+const ring = (i: number) => ((i + 2) % sets.length) - 2
+
+// Every species the app knows, each in its own colour from the app. Stuck on a little askew, like stickers are.
+const tilt = [-6, 4, -3, 7, -5, 3, 6, -4]
 const zoo: [Species, string][] = [
   ['dog', 'Dog'],
   ['cat', 'Cat'],
@@ -147,14 +152,10 @@ const zoo: [Species, string][] = [
   ['snake', 'Snake'],
   ['frog', 'Frog'],
 ]
-const rows = [zoo.slice(0, 8), zoo.slice(8)]
 
 const faq: [string, string][] = [
-  ['Is Boo a vet?', 'No. Boo keeps your pet’s records. It isn’t a vet: no diagnoses, no medication or dose advice. When something sounds worrying, it tells you to call your vet.'],
-  ['Does Boo ever make things up?', 'No. Boo files what is on the paper or what you said. Missing data stays empty or becomes a question, unsure fields are highlighted, and anything important waits for your “Looks right”.'],
   ['Where are my records kept?', 'On your phone. There is no account and no sign-in. To read a paper or a phrase, Boo sends your photo or words to an AI service. Nothing is kept after that.'],
   ['What if I lose my phone?', 'Settings has Export backup: everything in one file that you keep wherever you like, and Restore from a backup. Deleting the app deletes the data on the phone, so make a backup first.'],
-  ['Which pets does it work for?', 'Any. Dogs and cats, small mammals, birds, reptiles, fish. Small pets are weighed in grams, and no pet gets fields that don’t fit. There is no cap on the number of pets.'],
   ['Is it on Android?', 'Not now. SmartBoo is an iPhone app.'],
   ['What will it cost?', 'That isn’t decided yet. Two things are: there will be no cap on the number of pets, and exporting your own data will never be a paid feature.'],
 ]
@@ -189,10 +190,11 @@ const faq: [string, string][] = [
           <h2 class="h2">Your pet’s records are <em>everywhere.</em></h2>
           <p class="lede">Emails and PDFs from different clinics, paper, portals, memory. Then boarding asks: “Can you show the shots?”</p>
         </div>
-        <div class="mess-stage" data-inview="0.75">
+        <div class="mess-stage">
           <div class="mess-folder plate">
+            <div class="mess-boo" aria-hidden="true"><BooCharacter size={132} pose="happy" animated={false} /></div>
             <div class="mess-folder-head">
-              <span><PetPlaceholder species="dog" color="ocean" /></span>
+              <span><PetSticker species="dog" color="butter" /></span>
               <div>
                 <b>Rocky’s folder</b>
                 <small>Everything in one place</small>
@@ -223,42 +225,50 @@ const faq: [string, string][] = [
       </div>
     </section>
 
-    <!-- The tour -->
-    <section class="sec" id="app">
+    <!-- The tour: one stage, one phone, four screens -->
+    <section class="sec sec-stage" id="app">
       <div class="wrap">
-        <div class="sec-head" data-reveal>
-          <p class="eyebrow">Inside the app</p>
-          <h2 class="h2">Then it’s all <em>there</em> when you need it.</h2>
-        </div>
-        <div class="tour-grid">
-          <div class="tour-steps">
-            {
-              tour.map((t, i) => (
-                <article class="tour-step" data-tour={i} data-glow={t.glow}>
-                  <div>
-                    <span class="tour-num">{i + 1}</span>
-                    <h3 class="h3">{t.title}</h3>
-                    <p>{t.text}</p>
-                  </div>
-                  <div class="phone">
-                    <div class="phone-screen">
-                      <Image src={shot(t.key, 'light')} alt={t.alt} widths={[390, 780]} sizes="300px" class="only-light" />
-                      <Image src={shot(t.key, 'dark')} alt={t.alt} widths={[390, 780]} sizes="300px" class="only-dark" />
-                    </div>
-                  </div>
-                </article>
-              ))
-            }
+        <div class="stage tour">
+          <div class="tour-tints" aria-hidden="true">
+            {tour.map((t, i) => <i class={i === 0 ? 'is-on' : ''} style={`--tint:${t.glow}`} />)}
           </div>
-          <div class="tour-sticky" aria-hidden="true">
-            <div class="tour-halo" style={`background:${tour[0].glow}`}></div>
+          <div class="tour-copy">
+            <div class="tour-head" data-reveal>
+              <p class="eyebrow">Inside the app</p>
+              <h2 class="h2 h2-stage">Then it’s all <em>there</em> when you need it.</h2>
+            </div>
+            <div class="tour-steps">
+              {
+                tour.map((t, i) => (
+                  <article class={`tour-step ${i === 0 ? 'is-on' : ''}`} data-tour={i}>
+                    <span class="tour-bar" aria-hidden="true"><i /></span>
+                    <button type="button" class="tour-pick" aria-pressed={i === 0 ? 'true' : 'false'}>
+                      <h3 class="h3">{t.title}</h3>
+                    </button>
+                    <p>{t.text}</p>
+                    <div class="phone">
+                      <div class="phone-screen">
+                        <Image src={shot(t.key, 'light')} alt={t.alt} widths={[390, 780]} sizes="300px" class="only-light" />
+                        <Image src={shot(t.key, 'dark')} alt={t.alt} widths={[390, 780]} sizes="300px" class="only-dark" />
+                      </div>
+                    </div>
+                  </article>
+                ))
+              }
+            </div>
+            <div class="tour-dots" aria-hidden="true">
+              {tour.map((_, i) => <i class={i === 0 ? 'is-on' : ''} />)}
+            </div>
+          </div>
+          <div class="tour-device" aria-hidden="true">
+            <div class="tour-halo"></div>
             <div class="phone">
               <div class="phone-screen">
                 {
                   tour.map((t, i) => (
                     <>
-                      <Image src={shot(t.key, 'light')} alt="" widths={[390, 780]} sizes="320px" class={`only-light ${i === 0 ? 'is-on' : ''}`} data-screen={i} />
-                      <Image src={shot(t.key, 'dark')} alt="" widths={[390, 780]} sizes="320px" class={`only-dark ${i === 0 ? 'is-on' : ''}`} data-screen={i} />
+                      <Image src={shot(t.key, 'light')} alt="" widths={[390, 780, 1170]} sizes="380px" class={`only-light ${i === 0 ? 'is-on' : ''}`} data-screen={i} />
+                      <Image src={shot(t.key, 'dark')} alt="" widths={[390, 780, 1170]} sizes="380px" class={`only-dark ${i === 0 ? 'is-on' : ''}`} data-screen={i} />
                     </>
                   ))
                 }
@@ -269,8 +279,8 @@ const faq: [string, string][] = [
       </div>
     </section>
 
-    <!-- Share -->
-    <section class="sec" id="share">
+    <!-- Share: five PDFs, fanned out; the one that was asked for is on top -->
+    <section class="sec share" id="share">
       <div class="wrap">
         <div class="sec-head" data-reveal>
           <p class="eyebrow">Share records</p>
@@ -287,90 +297,79 @@ const faq: [string, string][] = [
             ))
           }
         </div>
-        {
-          sets.map((s, i) => (
-            <div class="share-panel share-stage" role="tabpanel" id={`set-${s.key}`} aria-labelledby={`tab-${s.key}`} hidden={i !== 0}>
-              <div class="share-sheet" aria-hidden="true">
+        <div class="share-fan" aria-hidden="true" data-inview="0.3">
+          {
+            sets.map((s, i) => (
+              <div class={`share-sheet ${i === 0 ? 'is-on' : ''}`} data-sheet={i} style={`--d:${ring(i)};--a:${Math.abs(ring(i))}`}>
                 <div class="share-sheet-head">
                   <span>
-                    <PetPlaceholder species="dog" color="ocean" />
+                    <PetSticker species="dog" color="butter" />
                   </span>
                   <div>
                     <b>Rocky</b>
                     <small>{s.sub} · PDF</small>
                   </div>
                 </div>
-                <ul class="share-lines">
-                  {s.lines.map((l, n) => (
-                    <li style={`--i:${n}`}>
-                      <Icon name={l.icon} size={20} />
-                      {l.text}
-                      {l.small && <small>{l.small}</small>}
-                      {l.boxes && (
+                <ul class="share-lines" data-count={s.lines.length}>
+                  {s.lines.map((l) => (
+                    <li>
+                      <span class="share-line">
+                        <Icon name={l.icon} size={20} />
+                        {l.text}
+                        {l.small && <small>{l.small}</small>}
+                      </span>
+                      {l.boxes ? (
                         <span class="share-boxes">
                           <i /><i /><i /><i /><i /><i /><i />
+                        </span>
+                      ) : (
+                        <span class="share-bars">
+                          <i /><i /><i /><i />
                         </span>
                       )}
                     </li>
                   ))}
                 </ul>
               </div>
-              <div class="share-copy">
-                <h3 class="h3">{s.label}</h3>
+            ))
+          }
+        </div>
+        <div class="share-copies">
+          {
+            sets.map((s, i) => (
+              <div class="share-copy" role="tabpanel" id={`set-${s.key}`} aria-labelledby={`tab-${s.key}`} hidden={i !== 0}>
                 <p>{s.text}</p>
-                <p class="note">A sketch of the PDF, with a made-up pet.</p>
               </div>
-            </div>
-          ))
-        }
+            ))
+          }
+        </div>
+        <p class="note share-note">A sketch of the PDF, with a made-up pet.</p>
       </div>
     </section>
 
-    <!-- Any species + the pack card -->
-    <section class="sec pack" id="pack">
+    <!-- Any species -->
+    <section class="sec sec-stage" id="pets">
       <div class="wrap">
-        <div class="sec-head" data-reveal>
-          <p class="eyebrow">Your pack</p>
-          <h2 class="h2">Dogs and cats. And the <em>hedgehog.</em></h2>
-          <p class="lede">Any species, any number of pets. Small pets are weighed in grams, and no pet gets fields that don’t fit.</p>
-        </div>
-      </div>
-      <div class="zoo">
-        {
-          rows.map((row, r) => (
-            <div class="zoo-row">
-              {[0, 1].map((copy) =>
-                row.map(([species, label], i) => (
-                  <div class="zoo-pet" aria-hidden={copy === 1 ? 'true' : undefined}>
-                    <span>
-                      <PetPlaceholder species={species} color={colors[(i + r * 2) % colors.length]} />
-                    </span>
-                    {label}
-                  </div>
-                )),
-              )}
-            </div>
-          ))
-        }
-      </div>
-      <div class="wrap">
-        <div class="pack-grid">
-          <div class="tilt" data-tilt data-reveal>
-            <div class="tilt-card">
-              <Image src={shot('card', 'light')} alt="Rocky’s pack card: his photo, Dog · Beagle, 7 years, 24.6 lb, No. 1 in the pack, with Boo waving from the corner." widths={[400, 800]} sizes="380px" class="only-light" />
-              <Image src={shot('card', 'dark')} alt="Rocky’s pack card: his photo, Dog · Beagle, 7 years, 24.6 lb, No. 1 in the pack, with Boo waving from the corner." widths={[400, 800]} sizes="380px" class="only-dark" />
-            </div>
+        <div class="stage pets">
+          <div class="sec-head" data-reveal>
+            <p class="eyebrow">Your pack</p>
+            <h2 class="h2">
+              Dogs and cats. And the <em>hedgehog.</em><span class="h2-sticker" aria-hidden="true"><PetSticker species="hedgehog" color={SPECIES_COLOR.hedgehog} /></span>
+            </h2>
+            <p class="lede">Any species, any number of pets. Small pets are weighed in grams, and no pet gets fields that don’t fit.</p>
           </div>
-          <div data-reveal style="--i:1">
-            <p class="eyebrow">Welcome to the pack</p>
-            <h2 class="h2">Every pet gets a <em>pack card.</em></h2>
-            <p class="lede">Add a pet and it gets its own card, like a collectible one. Keep it, or share it as a picture.</p>
-            <ul class="pack-facts">
-              <li><Icon name="check" size={22} /> One folder for each pet, one Today for all of them.</li>
-              <li><Icon name="check" size={22} /> When it’s unclear which pet you mean, Boo asks.</li>
-              <li><Icon name="check" size={22} /> A paper that covers several pets is filed for each of them.</li>
-            </ul>
-          </div>
+          <ul class="pets-pack" data-inview="0.3">
+            {
+              zoo.map(([species, label], i) => (
+                <li style={`--i:${i};--r:${tilt[i % tilt.length]}deg`}>
+                  <span>
+                    <PetSticker species={species} color={SPECIES_COLOR[species]} />
+                  </span>
+                  {label}
+                </li>
+              ))
+            }
+          </ul>
         </div>
       </div>
     </section>
@@ -378,57 +377,54 @@ const faq: [string, string][] = [
     <!-- Boo's rules -->
     <section class="sec" id="rules">
       <div class="wrap">
-        <div class="sec-head" data-reveal>
-          <p class="eyebrow">Boo’s rules</p>
-          <h2 class="h2">Boo knows what it <em>doesn’t</em> know.</h2>
+        <div class="sec-head is-split" data-reveal>
+          <div>
+            <p class="eyebrow">Boo’s rules</p>
+            <h2 class="h2">Boo knows what it <em>doesn’t</em> know.</h2>
+          </div>
           <p class="lede">An assistant that keeps records has to be careful with facts. These are the rules Boo works by.</p>
         </div>
         <div class="rules-grid">
-          <article class="rule rule-wide plate rule-tint" data-reveal>
-            <h3 class="h3">Never makes things up.</h3>
-            <p>If it isn’t on the paper, the field stays empty or becomes a question. Fields Boo isn’t sure about are highlighted for you to check.</p>
-            <div class="rule-show" aria-hidden="true">
+          <article class="rule rule-wide plate" data-reveal>
+            <div class="rule-show rule-show-tint" aria-hidden="true">
               <div class="field-mock"><small>Breed</small><b>Golden Retriever</b></div>
               <div class="field-mock is-check"><small>Born · please check</small><b>Mar 15, 2024</b></div>
               <div class="field-mock is-empty"><small>Due</small><b>Not on the paper</b></div>
             </div>
+            <div class="rule-text">
+              <h3 class="h3">Never makes things up.</h3>
+              <p>If it isn’t on the paper, the field stays empty or becomes a question. Fields Boo isn’t sure about are highlighted for you to check.</p>
+            </div>
           </article>
           <article class="rule rule-slim plate" data-reveal style="--i:1">
-            <h3 class="h3">Never guesses which pet.</h3>
-            <p>Two cats, one “gave the flea drops”? Boo asks.</p>
-            <div class="rule-show" aria-hidden="true">
-              <span class="pill">Milo</span><span class="pill">Cleo</span><span class="pill">Both</span>
-            </div>
-          </article>
-          <article class="rule rule-slim plate rule-honey" data-reveal>
-            <h3 class="h3">It isn’t a vet.</h3>
-            <p>No diagnoses. No medication or dose advice. For worrying signs: “That sounds worth a call to your vet today.”</p>
-            <div class="rule-show" aria-hidden="true">
+            <div class="rule-show rule-show-honey" aria-hidden="true">
               <span class="pill pill-accent"><Icon name="phone" size={18} /> Call the vet</span>
             </div>
+            <div class="rule-text">
+              <h3 class="h3">It isn’t a vet.</h3>
+              <p>No diagnoses. No medication or dose advice. For worrying signs: “That sounds worth a call to your vet today.”</p>
+            </div>
           </article>
-          <article class="rule rule-wide plate" data-reveal style="--i:1">
-            <h3 class="h3">You have the last word.</h3>
-            <p>Anything read from a paper, a new medication, a symptom or a new pet waits for your “Looks right”. Simple things are saved right away, with Undo.</p>
+          <article class="rule rule-slim plate" data-reveal>
             <div class="rule-show" aria-hidden="true">
               <span class="pill pill-accent">Looks right</span>
               <span class="pill pill-ink">Saved · Undo</span>
             </div>
-          </article>
-          <article class="rule plate" data-reveal>
-            <h3 class="h3">Your records live on your phone.</h3>
-            <p>No account and no sign-in. To read a paper or a phrase, Boo sends your photo or words to an AI service. Nothing is kept after that.</p>
-            <div class="rule-show" aria-hidden="true">
-              <span class="pill">No account</span>
-              <span class="pill">Backup in one file</span>
+            <div class="rule-text">
+              <h3 class="h3">You have the last word.</h3>
+              <p>Anything read from a paper, a new medication, a symptom or a new pet waits for your “Looks right”. Simple things are saved right away, with Undo.</p>
             </div>
           </article>
-          <article class="rule plate" data-reveal style="--i:1">
-            <h3 class="h3">Works without Boo, too.</h3>
-            <p>Everything can be added and edited by hand. Say “Not now” to the AI and the app still works.</p>
-            <div class="rule-show" aria-hidden="true">
-              {['Weight', 'Note', 'Vaccine', 'Reminder'].map((c) => <span class="pill"><Icon name="plus" size={16} /> {c}</span>)}
-              <div class="rule-boo"><BooCharacter size={104} pose="sleeping" animated={false} /></div>
+          <article class="rule rule-wide plate" data-reveal style="--i:1">
+            <div class="rule-show rule-show-boo" aria-hidden="true">
+              <div class="rule-chips">
+                {['Weight', 'Note', 'Vaccine', 'Reminder'].map((c) => <span class="pill"><Icon name="plus" size={16} /> {c}</span>)}
+              </div>
+              <div class="rule-boo"><BooCharacter size={120} pose="sleeping" animated={false} /></div>
+            </div>
+            <div class="rule-text">
+              <h3 class="h3">Works without Boo, too.</h3>
+              <p>Everything can be added and edited by hand. Say “Not now” to the AI and the app still works.</p>
             </div>
           </article>
         </div>
@@ -437,15 +433,15 @@ const faq: [string, string][] = [
 
     <!-- FAQ -->
     <section class="sec" id="faq">
-      <div class="wrap">
-        <div class="sec-head" data-reveal>
+      <div class="wrap faq-grid">
+        <div class="sec-head is-left faq-head" data-reveal>
           <p class="eyebrow">Questions</p>
           <h2 class="h2">Good to <em>know.</em></h2>
         </div>
         <div class="faq-list">
           {
-            faq.map(([q, a]) => (
-              <details class="faq-item" data-reveal>
+            faq.map(([q, a], i) => (
+              <details class="faq-item" data-reveal style={`--i:${i}`} open={i === 0}>
                 <summary>{q}</summary>
                 <p>{a}</p>
               </details>
@@ -456,9 +452,9 @@ const faq: [string, string][] = [
     </section>
 
     <!-- Waitlist -->
-    <section class="sec join" id="waitlist">
+    <section class="sec sec-stage join" id="waitlist">
       <div class="wrap">
-        <div class="join-plate" data-reveal>
+        <div class="stage join-plate" data-reveal>
           <Waitlist client:visible />
         </div>
       </div>
@@ -467,9 +463,10 @@ const faq: [string, string][] = [
 </Base>
 
 <script>
-  // Small page behaviours, none of them needed to read the page: reveal on scroll, the tour's phone,
-  // the share tabs and the pack card's tilt.
+  // Small page behaviours, none of them needed to read the page: reveal on scroll, the records that gather
+  // into a folder, the tour's phone, and the share fan.
   const calm = window.matchMedia('(prefers-reduced-motion: reduce)').matches
+  const clamp = (n: number) => Math.min(1, Math.max(0, n))
 
   const reveal = new IntersectionObserver(
     (entries) => {
@@ -495,35 +492,116 @@ const faq: [string, string][] = [
     seen.observe(el)
   })
 
-  // The tour: the step in the middle of the window picks the phone's screen
+  // Scattered → one folder. The records follow the scroll: they start all over the place and land in the folder
+  // as the block moves up the window. Scroll back and they scatter again.
+  const messStage = document.querySelector<HTMLElement>('.mess-stage')
+  if (messStage) {
+    if (calm) {
+      messStage.classList.add('is-in')
+      messStage.querySelectorAll<HTMLElement>('.mess-item').forEach((el) => el.style.setProperty('--q', '1'))
+    } else {
+      const items = [...messStage.querySelectorAll<HTMLElement>('.mess-item')]
+      const folder = messStage.querySelector<HTMLElement>('.mess-folder') ?? messStage
+      const ease = (t: number) => (t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2)
+      let queued = false
+      const frame = () => {
+        queued = false
+        // 0 when the folder's top edge comes in at the bottom of the window, 1 when the folder is in the middle of it
+        const box = folder.getBoundingClientRect()
+        const from = window.innerHeight * 0.96
+        const to = Math.max(96, (window.innerHeight - box.height) / 2)
+        const p = clamp((from - box.top) / (from - to))
+        items.forEach((el, i) => el.style.setProperty('--q', ease(clamp((p - i * 0.08) / 0.68)).toFixed(3)))
+        messStage.classList.toggle('is-in', p > 0.86)
+      }
+      const onScroll = () => {
+        if (queued) return
+        queued = true
+        requestAnimationFrame(frame)
+      }
+      new IntersectionObserver(([e]) => {
+        if (e.isIntersecting) window.addEventListener('scroll', onScroll, { passive: true })
+        else window.removeEventListener('scroll', onScroll)
+        frame()
+      }).observe(messStage)
+      window.addEventListener('resize', onScroll)
+    }
+  }
+
+  // The tour. Wide screens: a line on the left picks the phone's screen, and until someone picks one the phone
+  // walks through them by itself (the line on top of the step fills while it waits). Phones: the screens are
+  // swiped sideways, and a tap brings that one into view.
+  const tourBox = document.querySelector<HTMLElement>('.tour')
   const steps = [...document.querySelectorAll<HTMLElement>('[data-tour]')]
   const screens = [...document.querySelectorAll<HTMLElement>('[data-screen]')]
-  const halo = document.querySelector<HTMLElement>('.tour-halo')
+  const tints = [...document.querySelectorAll<HTMLElement>('.tour-tints i')]
+  const dots = [...document.querySelectorAll<HTMLElement>('.tour-dots i')]
+  const wide = window.matchMedia('(min-width: 900px)')
   const show = (n: number) => {
-    steps.forEach((s, i) => s.classList.toggle('is-on', i === n))
+    steps.forEach((s, i) => {
+      s.classList.toggle('is-on', i === n)
+      s.querySelector('button')?.setAttribute('aria-pressed', String(i === n))
+    })
     screens.forEach((s) => s.classList.toggle('is-on', Number(s.dataset.screen) === n))
-    if (halo) halo.style.background = steps[n].dataset.glow ?? ''
+    tints.forEach((t, i) => t.classList.toggle('is-on', i === n))
+    dots.forEach((d, i) => d.classList.toggle('is-on', i === n))
   }
-  show(0)
-  const mid = new IntersectionObserver(
-    (entries) => {
-      for (const e of entries) if (e.isIntersecting) show(Number((e.target as HTMLElement).dataset.tour))
-    },
-    { rootMargin: '-50% 0px -50% 0px' },
-  )
-  steps.forEach((s) => mid.observe(s))
+  let walking = !calm
+  steps.forEach((s, i) => {
+    s.querySelector('button')?.addEventListener('click', () => {
+      walking = false
+      tourBox?.classList.remove('is-walking')
+      show(i)
+      if (!wide.matches) s.scrollIntoView({ behavior: calm ? 'auto' : 'smooth', inline: 'start', block: 'nearest' })
+    })
+    // The line has filled: on to the next screen
+    s.querySelector('.tour-bar')?.addEventListener('animationend', () => {
+      if (walking && tourBox?.classList.contains('is-walking')) show((i + 1) % steps.length)
+    })
+  })
+  // On a phone the screen that has been swiped into view is the one on show: the dots and the stage's colour follow
+  const row = document.querySelector<HTMLElement>('.tour-steps')
+  if (row) {
+    const swiped = new IntersectionObserver(
+      (entries) => {
+        if (wide.matches) return
+        for (const e of entries) if (e.isIntersecting) show(steps.indexOf(e.target as HTMLElement))
+      },
+      { root: row, threshold: 0.6 },
+    )
+    steps.forEach((s) => swiped.observe(s))
+  }
+  if (tourBox && walking) {
+    new IntersectionObserver(([e]) => tourBox.classList.toggle('is-walking', walking && e.isIntersecting && wide.matches), {
+      threshold: 0.45,
+    }).observe(tourBox)
+  }
 
-  // Share: tabs
+  // Share: the tabs pick which PDF is on top of the fan
   const tabs = [...document.querySelectorAll<HTMLButtonElement>('.share-tab')]
+  const sheets = [...document.querySelectorAll<HTMLElement>('.share-sheet')]
   const pick = (tab: HTMLButtonElement, focus = false) => {
-    for (const t of tabs) {
-      const on = t === tab
-      t.setAttribute('aria-selected', String(on))
-      t.tabIndex = on ? 0 : -1
+    const on = tabs.indexOf(tab)
+    tabs.forEach((t, i) => {
+      t.setAttribute('aria-selected', String(i === on))
+      t.tabIndex = i === on ? 0 : -1
       const panel = document.getElementById(t.getAttribute('aria-controls') ?? '')
-      if (panel) panel.hidden = !on
+      if (panel) panel.hidden = i !== on
+    })
+    // The sheets go round in a ring: two stay on each side of the one on top
+    const half = Math.floor(sheets.length / 2)
+    sheets.forEach((s, i) => {
+      const d = ((i - on + half + sheets.length) % sheets.length) - half
+      s.style.setProperty('--d', String(d))
+      s.style.setProperty('--a', String(Math.abs(d)))
+      s.classList.toggle('is-on', i === on)
+    })
+    // On a phone the tabs are a row that scrolls sideways: keep the picked one in sight
+    const row = tab.parentElement
+    if (row && row.scrollWidth > row.clientWidth) {
+      row.scrollTo({ left: tab.offsetLeft - (row.clientWidth - tab.offsetWidth) / 2, behavior: calm ? 'auto' : 'smooth' })
     }
-    if (focus) tab.focus()
+    if (focus) tab.focus({ preventScroll: true })
   }
   tabs.forEach((tab, i) => {
     tab.addEventListener('click', () => pick(tab))
@@ -532,26 +610,5 @@ const faq: [string, string][] = [
       if (e.key === 'ArrowLeft') pick(tabs[(i - 1 + tabs.length) % tabs.length], true)
     })
   })
-
-  // The pack card leans towards the pointer (or the finger)
-  document.querySelectorAll<HTMLElement>('[data-tilt]').forEach((el) => {
-    if (calm) return
-    const lean = (e: PointerEvent) => {
-      const r = el.getBoundingClientRect()
-      const x = (e.clientX - r.left) / r.width - 0.5
-      const y = (e.clientY - r.top) / r.height - 0.5
-      el.classList.add('is-live')
-      el.style.setProperty('--ry', `${x * 22}deg`)
-      el.style.setProperty('--rx', `${y * -18}deg`)
-      el.style.setProperty('--gx', `${(x + 0.5) * 100}%`)
-      el.style.setProperty('--gy', `${(y + 0.5) * 100}%`)
-    }
-    const rest = () => {
-      el.classList.remove('is-live')
-      for (const v of ['--ry', '--rx', '--gx', '--gy']) el.style.removeProperty(v)
-    }
-    el.addEventListener('pointermove', lean)
-    el.addEventListener('pointerleave', rest)
-    el.addEventListener('pointercancel', rest)
-  })
+  sheets.forEach((sheet, i) => sheet.addEventListener('click', () => pick(tabs[i])))
 </script>

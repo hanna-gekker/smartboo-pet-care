@@ -1,9 +1,7 @@
 // Takes sharp pictures of the real app for the marketing site: opens the app in headless Chrome at iPhone size (3×),
-// loads the sample pets, saves the screens the page shows (today, papers, folder, schedule, and Rocky's pack card),
-// then walks Boo → the sample vet paper → the review card and saves that too. Everything lands in
-// site/src/assets/shots/ as <name>-light.png / <name>-dark.png. Nothing here calls the AI: the sample paper is read
-// by the stand-in Boo. After a run, cut the pack card out of its sheet (the page shows card-*.png):
-//   sips -c 1240 1010 --cropOffset 765 62 packcard-light.png --out card-light.png   (and the same for dark)
+// loads the sample pets, saves the screens the page shows (today, papers, folder, schedule), then walks
+// Boo → the sample vet paper → the review card and saves that too. Everything lands in site/src/assets/shots/ as
+// <name>-light.png / <name>-dark.png. Nothing here calls the AI: the sample paper is read by the stand-in Boo.
 //
 //   1. start the app:  npm run dev -- --port 5174
 //   2. run:            node site/scripts/shots.mjs [light|dark]
@@ -97,15 +95,10 @@ try {
   await debug('papers')
   await tap('Pets', 'exact')
   await sleep(800)
-  await shot('pets')
-  await debug('pets')
   await tap('Rocky', 'starts')
   await sleep(1200)
   await shot('folder')
   await debug('folder')
-  await tap('pack card')
-  await sleep(1500)
-  await shot('packcard')
   await send('Page.navigate', { url: APP })
   await sleep(3000)
   await tap('Schedule', 'exact')
