@@ -289,9 +289,9 @@ function Board({ theme }: { theme: 'light' | 'dark' }) {
       </Section>
 
       <Section title="Colour swatch" note="Chosen · focus on the chosen one · disabled">
-        <ColorSwatches label="Frame colour" value="ocean" onChange={() => {}} />
-        <ColorSwatches label="Frame colour" value="ocean" onChange={() => {}} data-state="focus" />
-        <ColorSwatches label="Frame colour" value="ocean" onChange={() => {}} disabled />
+        <ColorSwatches label="Color" value="ocean" onChange={() => {}} />
+        <ColorSwatches label="Color" value="ocean" onChange={() => {}} data-state="focus" />
+        <ColorSwatches label="Color" value="ocean" onChange={() => {}} disabled />
       </Section>
 
       <Section title="Species tile" note="Default · pressed · focus · disabled · selected">

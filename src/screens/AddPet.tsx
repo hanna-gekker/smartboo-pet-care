@@ -237,7 +237,7 @@ export function AddPet() {
 
         {step === 'photo' && (
           <>
-            <Question title="Got a photo?" sub={!photo ? 'We’ll cut your pet out and put them in a frame.' : shot?.sticker ? 'Background removed. Looks good?' : undefined} />
+            <Question title="Got a photo?" sub={!photo ? 'We’ll turn your photo into a sticker.' : shot?.sticker ? 'Background removed. Looks good?' : undefined} />
             {shot?.sticker ? (
               // Two versions of the photo: the owner keeps one
               <div className="mt-24">
@@ -263,9 +263,9 @@ export function AddPet() {
               </div>
               <TextField label="Name" required value={name} onChange={(e) => setName(e.target.value)} autoComplete="off" />
               <Card className="p-16">
-                <p className="mb-8 text-caption font-medium text-text-secondary">Frame colour</p>
+                <p className="mb-8 text-caption font-medium text-text-secondary">Color</p>
                 <ColorSwatches
-                  label="Frame colour"
+                  label="Color"
                   value={color}
                   onChange={(c) => c !== 'none' && setColor(c)}
                 />

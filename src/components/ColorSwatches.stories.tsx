@@ -6,7 +6,7 @@ import { ColorSwatches } from './ColorSwatches'
 const meta = {
   title: 'Patterns/ColorSwatches',
   component: ColorSwatches,
-  args: { label: 'Frame colour', value: 'ocean', onChange: () => {} },
+  args: { label: 'Color', value: 'ocean', onChange: () => {} },
   decorators: [(Story) => <div className="rounded-24 bg-surface-panel p-16 ring-1 ring-inset ring-border-card"><Story /></div>],
 } satisfies Meta<typeof ColorSwatches>
 
@@ -21,7 +21,7 @@ export const Focus: Story = { parameters: { pseudo: { focusVisible: ['[aria-chec
 /** Tap a colour */
 function Picker() {
   const [value, setValue] = useState<PetColor | 'none'>('ocean')
-  return <ColorSwatches label="Frame colour" allowNone value={value} onChange={setValue} />
+  return <ColorSwatches label="Color" allowNone value={value} onChange={setValue} />
 }
 export const Interactive: Story = { render: () => <Picker /> }
 export const Disabled: Story = { args: { disabled: true } }

@@ -21,7 +21,7 @@ const COLORS: { value: PetColor; label: string; fill: string }[] = [
 ]
 
 type ColorSwatchesProps = {
-  /** The group's name, read by VoiceOver ("Frame colour"). */
+  /** The group's name, read by VoiceOver ("Color"). */
   label: string
   value: PetColor | 'none'
   onChange: (color: PetColor | 'none') => void

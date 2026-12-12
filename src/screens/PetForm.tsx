@@ -113,9 +113,9 @@ export function PetForm() {
 
         {/* Figma 14: the frame colour on its own card */}
         <Card>
-          <p className="mb-8 text-caption font-medium text-text-secondary">Frame colour</p>
+          <p className="mb-8 text-caption font-medium text-text-secondary">Color</p>
           <ColorSwatches
-            label="Frame colour"
+            label="Color"
             value={pet.color ?? (existing ? petColor(existing, pets) : 'ocean')}
             onChange={(c) => c !== 'none' && set({ color: c, noFrame: undefined })}
           />
