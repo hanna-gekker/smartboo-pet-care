@@ -95,6 +95,7 @@ Boo takes three kinds of input:
 
 ### Voice and rules
 
+- The owner talks or types to Boo in any language (the language to listen in is picked next to the mic); Boo keeps the records and replies in English.
 - English. Short and warm: "Got it — Cleo, 950 g. That's 30 g less than last week."
 - Replies as text in the sheet + a light haptic on save. Spoken replies come later.
 - Never makes things up: missing data stays empty or becomes a question.

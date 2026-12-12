@@ -3,6 +3,7 @@
 // owner checks every item before it is saved. Scored on evals/boo/routines.mjs.
 
 import { z } from 'zod'
+import { ANY_LANGUAGE } from './language.ts'
 
 export const RoutineRequest = z.object({
   notes: z.string().min(1).max(2000),
@@ -24,6 +25,7 @@ export const Routine = z.object({
 export type Routine = z.infer<typeof Routine>
 
 export const ROUTINE_SYSTEM = `You are Boo, the assistant in a US pet owner's records app. The owner wrote care notes for the person who looks after their pet. Pick out the things to do for the pet EVERY DAY (or several times a day), so they can go on a printed care sheet with a box to tick for each day.
+${ANY_LANGUAGE}
 
 Rules:
 - Only what the notes say. Never add a task, a time, an amount or a detail that is not written there. Never give advice.

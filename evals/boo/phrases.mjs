@@ -102,4 +102,22 @@ export const PHRASES = [
   { before: 'Is Rocky up to date on his shots?', text: 'same for Milo', kinds: ['question'], petIds: ['milo'], topics: ['shots'] },
   { before: 'What meds is Rocky on?', text: 'Cleo weighs 4 kilos', note: 'stands on its own: the earlier phrase is ignored', kinds: ['weight'], petIds: ['cleo'], weight: { value: 4, unit: 'kg' } },
   { before: 'Rocky weighs 25 lb', text: 'Remind me to buy cat litter on Friday', note: 'no pet taken from the earlier phrase', kinds: ['which-pet', 'reminder'], petIds: [], petIdsAny: true },
+  // Any language (COMPONENTS §63): the owner speaks Russian, Ukrainian or Spanish; the records are in English.
+  // `like` must match what Boo wrote; `english` means no letters of another alphabet in it.
+  { text: 'Роки весит 25 фунтов', kinds: ['weight'], petIds: ['rocky'], weight: { value: 25, unit: 'lb' } },
+  { text: 'Клео сейчас весит 4,1 кило', kinds: ['weight'], petIds: ['cleo'], weight: { value: 4.1, unit: 'kg' } },
+  { text: 'Майло вырвало сегодня утром', kinds: ['symptom'], petIds: ['milo'], english: true, like: /threw up|vomit/i },
+  { text: 'Майло сьогодні зранку вирвало', note: 'Ukrainian', kinds: ['symptom'], petIds: ['milo'], english: true, like: /threw up|vomit/i },
+  { text: 'Когда у Роки прививка от бешенства?', kinds: ['question'], petIds: ['rocky'], vaccineIds: ['v1'] },
+  { text: 'Сколько весит Клео?', kinds: ['question'], petIds: ['cleo'], topics: ['weight'] },
+  { text: 'Напомни записать Роки на груминг в пятницу в 15:00', kinds: ['reminder'], petIds: ['rocky'], reminder: { date: '2026-11-27', time: '15:00' }, english: true, like: /groom/i },
+  { text: 'Капли в уши для Клео два раза в день 10 дней', kinds: ['meds'], petIds: ['cleo'], meds: { perDay: 2, days: 10, often: 'every day' }, english: true, like: /ear drops/i },
+  { text: 'Мы помыли Роки сегодня', kinds: ['record'], petIds: ['rocky'], english: true, like: /bath|wash/i },
+  { text: 'У нас новый кот Барсик, ему 2 года', kinds: ['new-pet'], petIds: [], newPet: { name: 'Barsik', species: 'cat', ageMonths: null }, english: true },
+  { text: 'Напомни купить наполнитель в пятницу', note: 'no pet said: Boo asks', kinds: ['which-pet', 'reminder'], petIds: [], petIdsAny: true },
+  { text: 'Rocky pesa 25 libras', note: 'Spanish', kinds: ['weight'], petIds: ['rocky'], weight: { value: 25, unit: 'lb' } },
+  { text: 'Milo vomitó esta mañana', kinds: ['symptom'], petIds: ['milo'], like: /threw up|vomit/i, likeNot: /vomitó|mañana/i },
+  { text: '¿Cuándo le toca la vacuna de la rabia a Rocky?', kinds: ['question'], petIds: ['rocky'], vaccineIds: ['v1'] },
+  { text: 'Recuérdame llevar a Cleo al veterinario el viernes a las 3 de la tarde', kinds: ['reminder'], petIds: ['cleo'], reminder: { date: '2026-11-27', time: '15:00' }, like: /vet/i, likeNot: /veterinario|llevar/i },
+  { text: 'Роки весит 25 фунтов и напомни записать его на груминг в пятницу', note: 'two things, in Russian', kinds: ['weight', 'reminder'], petIds: ['rocky'], parts: 2 },
 ]

@@ -100,7 +100,7 @@ Real vet documents used to test Boo live in a local `boo-tests/` folder that is 
 - Receives a photo/PDF or a text phrase plus context (the household's pets, active tasks, current date) and returns strict JSON: records, vaccines, tasks, questions, or an answer.
 - The AI key is stored as a Cloudflare secret and never ships in the app.
 - Per-device rate limit using an anonymous device ID from `@capacitor/device`; a monthly spending cap set in the AI provider's console.
-- Documents and phrases are not stored after parsing. No audio ever leaves the phone — speech is transcribed on the device.
+- Documents and phrases are not stored after parsing. Speech is transcribed on the device when the phone has the chosen language there; otherwise by Apple's dictation service, as the keyboard's mic does. No audio reaches our server.
 - The AI model is chosen during the Boo spike, after testing on real vet documents.
 - An anonymous event counter (no personal data) for the success metric.
 

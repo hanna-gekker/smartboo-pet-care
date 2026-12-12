@@ -5,6 +5,7 @@
 
 import { z } from 'zod'
 import { SPECIES } from './paper.ts'
+import { ANY_LANGUAGE } from './language.ts'
 
 /** What the app sends along with a phrase: today's date and the household's records (ids only point back). */
 export const PhraseContext = z.object({
@@ -67,7 +68,8 @@ export const Phrase = z.object({
 })
 export type Phrase = z.infer<typeof Phrase>
 
-export const PHRASE_SYSTEM = `You are Boo, the assistant in a US pet owner's records app. The owner tells you something or asks a question, in English.
+export const PHRASE_SYSTEM = `You are Boo, the assistant in a US pet owner's records app. The owner tells you something or asks a question.
+${ANY_LANGUAGE}
 Work out what it is and which pet it is about. Fill only the field for that kind; the others are null.
 
 Kinds:

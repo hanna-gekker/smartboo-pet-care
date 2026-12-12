@@ -17,6 +17,7 @@ import { MAX_DAYS, stayLabel } from '../lib/careSheet'
 import { addDays, daysBetween } from '../lib/dates'
 import { whenLabel } from '../lib/routine'
 import { canListen, listen } from '../lib/speech'
+import { useSpeechLanguage } from '../lib/useSpeechLanguage'
 
 const ASK = 'Tell Boo about the trip…'
 
@@ -44,8 +45,12 @@ export function CareSheetBoo({ pet, onStay, start, onStarted }: { pet: Pet; onSt
     setListening(false)
   }
   useEffect(() => () => rec.current?.stop(), [])
-  const talk = () => {
+  const { language, languages, setLanguage } = useSpeechLanguage()
+  const talk = (lang = language) => {
     if (listening) return stop()
+    hear(lang)
+  }
+  const hear = (lang: string) => {
     const before = text.trim()
     setListening(true)
     rec.current = listen(
@@ -59,7 +64,15 @@ export function CareSheetBoo({ pet, onStay, start, onStarted }: { pet: Pet; onSt
         onUnavailable: stop,
       },
       [pet.name],
+      lang,
     )
+  }
+  /** Another language: remembered, and the mic (if it is on) starts again in it, keeping what was heard. */
+  const pickLanguage = (lang: string) => {
+    setLanguage(lang)
+    if (!listening) return
+    rec.current?.stop()
+    hear(lang)
   }
 
   const close = () => {
@@ -168,7 +181,10 @@ export function CareSheetBoo({ pet, onStay, start, onStarted }: { pet: Pet; onSt
               onSend={() => send()}
               busy={busy}
               listening={listening}
-              onTalk={canListen() ? talk : undefined}
+              onTalk={canListen() ? () => talk() : undefined}
+              languages={languages}
+              language={language}
+              onLanguage={pickLanguage}
             />
           )
         )}
