@@ -1,7 +1,9 @@
 // The care sheet as a PDF — Figma "Pet sitter · care sheet 2.0 · PDF" (✏️ Drafts, Dec 1), COMPONENTS §50: US
 // Letter, made to be printed and put on the fridge. Per pet one page (with dates: one per week of the stay): the
 // header, the pet, the table of things to do in its groups (Every day … Meds now … While you're away) with a photo
-// where there is one, then Good to know, If something's wrong and lines for the sitter's own notes.
+// where there is one, then Good to know, If something's wrong and lines for the sitter's own notes. A pet with a
+// packing list gets one more page, "Rocky's things": a box to tick when the sitter gets each thing and one for when
+// it comes back (COMPONENTS §52).
 // Without dates the table has a "when" column; with dates a box on each day a row is due and a dash on the others.
 // Colours are the light theme's (paper is white), as in lib/pdf.ts. Meaning never rides on colour alone.
 
@@ -91,9 +93,14 @@ export async function makeCareSheetPdf(sheet: CareSheet): Promise<Blob> {
       first = false
       page(p, table, thumbs, sheet.days.slice(w * WEEK, w * WEEK + WEEK), w * WEEK, photo)
     }
+    if (p.packing.length) {
+      doc.addPage()
+      things(p, photo)
+    }
   }
 
-  function page(p: CarePet, table: CareGroup[], thumbs: Map<string, string | undefined>, days: string[], offset: number, photo?: string) {
+  /** The top of every page: the wordmark, Care sheet and the dates, then the pet. Gives back where the page goes on. */
+  function head(p: CarePet, photo?: string): number {
     let y = M
     // Header: the wordmark; Care sheet and the dates on the right
     const lh = 22
@@ -130,7 +137,70 @@ export async function makeCareSheetPdf(sheet: CareSheet): Promise<Blob> {
       doc.line(x + 12, y + 58, x + 12, y + 58.4)
       doc.text(fit(text, pw - 28), x + 22, y + 59.5)
     }
-    y += 64 + 20
+    return y + 64 + 20
+  }
+
+  /** The line and the words at the bottom of every page. */
+  function foot() {
+    doc.setDrawColor(LINE)
+    doc.setLineWidth(0.6)
+    doc.line(M, H - 40, W - M, H - 40)
+    font(8.5, MUTED)
+    doc.text('Made with SmartBoo · Boo keeps your pet’s records. It isn’t a vet.', M, H - 24)
+  }
+
+  /** "Rocky's things": the packing list, with a box for the sitter to tick when they get each thing and one for when
+   *  it comes back. Food and meds get used up, so they have a dash under Back. */
+  function things(p: CarePet, photo?: string) {
+    let y = head(p, photo)
+    const CW = 64
+    const col = (i: number) => W - M - CW * (2 - i) + CW / 2
+    const heads = () => {
+      font(10, ACCENT, 'bold')
+      doc.text(fit(`${p.pet.name}’s things`, W - 2 * M - 2 * CW - 8), M, y)
+      font(8.5, INK, 'bold')
+      doc.text('Got it', col(0), y, { align: 'center' })
+      doc.text('Back', col(1), y, { align: 'center' })
+      y += 6
+      doc.setDrawColor(LINE)
+      doc.setLineWidth(0.8)
+      doc.line(M, y, W - M, y)
+    }
+    y += 14
+    heads()
+    const rowH = 30
+    for (const r of p.packing) {
+      if (y + rowH > H - 48) {
+        foot()
+        doc.addPage()
+        y = M + 20
+        heads()
+      }
+      const mid = y + rowH / 2
+      font(10.5, INK)
+      doc.text(fit(r.title, W - 2 * M - 2 * CW - 8), M, mid + 3.5)
+      const back = r.from !== 'routine' && r.from !== 'meds'
+      ;[true, back].forEach((box, i) => {
+        if (box) {
+          doc.setDrawColor(BOX)
+          doc.setLineWidth(1)
+          doc.roundedRect(col(i) - 9, mid - 9, 18, 18, 3.5, 3.5, 'S')
+        } else {
+          doc.setDrawColor(TERTIARY)
+          doc.setLineWidth(1)
+          doc.line(col(i) - 3, mid, col(i) + 3, mid)
+        }
+      })
+      y += rowH
+      doc.setDrawColor(LINE)
+      doc.setLineWidth(0.8)
+      doc.line(M, y, W - M, y)
+    }
+    foot()
+  }
+
+  function page(p: CarePet, table: CareGroup[], thumbs: Map<string, string | undefined>, days: string[], offset: number, photo?: string) {
+    let y = head(p, photo)
 
     // The table: when · what (and a photo) · a column per day with dates
     const DW = withDates ? 36 : 0
@@ -259,11 +329,7 @@ export async function makeCareSheetPdf(sheet: CareSheet): Promise<Blob> {
       doc.setLineWidth(0.6)
       for (let ly = y + 22; ly <= H - 56; ly += 22) doc.line(M, ly, W - M, ly)
     }
-    doc.setDrawColor(LINE)
-    doc.setLineWidth(0.6)
-    doc.line(M, H - 40, W - M, H - 40)
-    font(8.5, MUTED)
-    doc.text('Made with SmartBoo · Boo keeps your pet’s records. It isn’t a vet.', M, H - 24)
+    foot()
   }
 
   return doc.output('blob')
