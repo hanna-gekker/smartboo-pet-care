@@ -1,6 +1,11 @@
 # Cloudflare Pages project "smartboo-site": the marketing site for smartboo.app (built into site/dist).
 # It sits here so Cloudflare finds it first and never reads the app's wrangler.toml in the repository root.
-# No functions, bindings or secrets: the site is plain static HTML.
+# One function (functions/api/waitlist) and its storage. No secrets.
 name = "smartboo-site"
 pages_build_output_dir = "dist"
 compatibility_date = "2026-11-01"
+
+# The waitlist: one entry per email address, with the day it was added; nothing else is stored
+[[kv_namespaces]]
+binding = "WAITLIST"
+id = "00000ea0cd064fa2a0a56ea1e3602bf2"

@@ -1,0 +1,31 @@
+---
+// Privacy for the website smartboo.app (not the app's own policy): what the site keeps and what it doesn't.
+// Every line here describes what the code does: site/functions/api/waitlist.ts and the page itself.
+import Base from '../layouts/Base.astro'
+---
+
+<Base title="Privacy — SmartBoo" description="What the website smartboo.app keeps about you: your email address, if you join the waitlist. Nothing else." nav={false}>
+  <main class="prose">
+    <h1>Privacy</h1>
+    <p>Last updated: December 5, 2026</p>
+
+    <h2>This website</h2>
+    <p>smartboo.app is the website about the SmartBoo app. You can read it without telling us anything.</p>
+    <ul>
+      <li>The site sets no cookies of its own.</li>
+      <li>No advertising or tracking scripts.</li>
+      <li>The demos on the page are samples with made-up pets. Nothing you tap or type in them is sent anywhere.</li>
+    </ul>
+
+    <h2>The waitlist</h2>
+    <p>If you join the waitlist, we keep your email address and the day you joined. That is all: no name, no IP address, no details about your browser.</p>
+    <p>We use the address for one thing: to tell you when SmartBoo is ready. We don’t sell it or share it with anyone.</p>
+    <p>The website is hosted by Cloudflare, and the waitlist is stored there.</p>
+
+    <h2>The app</h2>
+    <p>In the SmartBoo app, your pets’ records are kept on your phone. There is no account and no sign-in.</p>
+    <p>To read a vet paper or a phrase, Boo sends your photo or words to an AI service. Nothing is kept after that. Before the first time, the app asks if that’s OK, and it keeps working by hand if you say “Not now”.</p>
+
+    <p><a href="/">Back to SmartBoo</a></p>
+  </main>
+</Base>
