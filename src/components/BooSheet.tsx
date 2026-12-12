@@ -994,6 +994,20 @@ function ResultView({ result, phrase, onBack, onPick }: { result: BooResult; phr
             </Button>
           )}
           {pet && (
+            // What an emergency vet asks for, ready to hand over (COMPONENTS §60)
+            <Button
+              full
+              variant="secondary"
+              icon="share"
+              onClick={() => {
+                useUi.getState().closeBoo()
+                navigate(`/share?pet=${pet.id}&set=emergency`)
+              }}
+            >
+              Share emergency record
+            </Button>
+          )}
+          {pet && (
             <Button
               full
               variant="ghost"

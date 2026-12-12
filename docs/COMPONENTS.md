@@ -797,3 +797,10 @@ On a calm Today (nothing up next and no "I don't know Milo's shots yet" hint), i
 
 Closing a hole from the Dec 11 review. The PDFs (the care sheet, the shared records) use jsPDF's built-in Helvetica, which has Western European letters only ("Zoë", "Señor", "½", "€" were always fine); a name or a note in Cyrillic, Greek, Chinese, or with an emoji, came out as garbage. Embedding fonts for every script would add megabytes, so a line with such letters is drawn by the phone onto a small canvas and placed as a picture at the same spot, size, weight and colour (`lib/pdfText.ts`, `anyLetters(doc)`); plain lines stay real, selectable text. Cutting a long line with "…" and right-aligned text work for both.
 
+## 60. Share from where it is needed (Dec 11, 2026; copy to be checked by Anna)
+
+The second half of the share entry points (the first: the Share with tiles in a pet's folder, §49). No new components.
+
+- **A claim reminder.** The sheet of a "File a claim · …" reminder has **File a claim** as its main button: it opens Share for that pet on the Insurance claim record ("Which visit?"). **Done** moves to the quiet row (Done · Skip · Edit); Snooze is left out there, Edit moves the day.
+- **A red flag.** Under "That sounds worth a call to your vet today." and Call: **Share emergency record** (Secondary, share icon) opens Share for that pet on the Emergency record (meds now, allergies, the last two weeks of symptoms, vet, weight), then "I'll watch {Name} — save it" as before. Only when Boo knows which pet it is about.
+

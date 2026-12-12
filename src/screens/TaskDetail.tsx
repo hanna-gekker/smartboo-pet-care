@@ -2,6 +2,7 @@
 // Edit (move it to another day or time) and Delete (with Undo). Checking it off stays on the row's circle.
 
 import { useState, type ChangeEvent } from 'react'
+import { useNavigate } from 'react-router'
 import { BottomSheet } from '../components/BottomSheet'
 import { Button } from '../components/Button'
 import { TextField } from '../components/TextField'
@@ -28,6 +29,7 @@ export function TaskDetail({ taskId, onClose }: { taskId: string | null; onClose
   const [editing, setEditing] = useState(false)
   const showToast = useUi((s) => s.showToast)
   const task = tasks.find((x) => x.id === taskId)
+  const navigate = useNavigate()
   const pet = task && petById(pets, task.petId)
   if (!task || !pet) return null
   const close = () => {
@@ -65,7 +67,16 @@ export function TaskDetail({ taskId, onClose }: { taskId: string | null; onClose
         primary={
           task.doneAt || task.skippedAt
             ? undefined
-            : {
+            : task.kind === 'insurance'
+              ? {
+                  // A claim to file (COMPONENTS §60): the thing to do is the claim pack itself; Done moves to the quiet row
+                  label: 'File a claim',
+                  onClick: () => {
+                    close()
+                    navigate(`/share?pet=${task.petId}&set=claim`)
+                  },
+                }
+              : {
                 label: 'Done',
                 onClick: () => {
                   toggleTask(task.id)
@@ -79,6 +90,18 @@ export function TaskDetail({ taskId, onClose }: { taskId: string | null; onClose
           task.doneAt || task.skippedAt
             ? undefined
             : [
+                ...(task.kind === 'insurance'
+                  ? [
+                      {
+                        label: 'Done',
+                        onClick: () => {
+                          toggleTask(task.id)
+                          showToast(`${task.title} — done`, () => toggleTask(task.id))
+                          close()
+                        },
+                      },
+                    ]
+                  : []),
                 {
                   // Not doing it this time: it stays on its day, greyed, and is no longer asked for
                   label: 'Skip',
@@ -88,14 +111,19 @@ export function TaskDetail({ taskId, onClose }: { taskId: string | null; onClose
                     close()
                   },
                 },
-                {
-                  label: 'Snooze',
-                  onClick: () => {
-                    updateTask(task.id, { date: addDays(today(), 1) })
-                    showToast('Moved to tomorrow', () => restore({ tasks }))
-                    close()
-                  },
-                },
+                // (a claim has Done in this row instead: Edit moves its day)
+                ...(task.kind === 'insurance'
+                  ? []
+                  : [
+                      {
+                        label: 'Snooze',
+                        onClick: () => {
+                          updateTask(task.id, { date: addDays(today(), 1) })
+                          showToast('Moved to tomorrow', () => restore({ tasks }))
+                          close()
+                        },
+                      },
+                    ]),
               ]
         }
         onDelete={() => {
