@@ -21,6 +21,8 @@ import { getsVaccines } from '../lib/species'
 import { lastEvent } from '../lib/records'
 import { isOpen, nextUpMeta, petStatus, rowDetail, taskMeta, taskPill, taskState } from '../lib/tasks'
 import { joinNames, shortVaccine } from '../lib/vaccines'
+import { makeBackup } from '../lib/backup'
+import { shareFile } from '../lib/shareFile'
 import { TaskDetail } from './TaskDetail'
 
 const byUrgency = (a: Task, b: Task) => (a.date + (a.time ?? '99')).localeCompare(b.date + (b.time ?? '99'))
@@ -68,6 +70,23 @@ export function Today() {
   // vet paper in place of the Boo card (Not now: a week of quiet). A busy Today keeps the Boo card (Figma 1).
   const hintHidden = !!settings.gapHintHiddenUntil && settings.gapHintHiddenUntil > t
   const noShots = hintHidden || nextUp ? undefined : pets.find((p) => getsVaccines(p.species) && !vaccines.some((v) => v.petId === p.id))
+
+  // COMPONENTS §58: the records live only on this phone, so on a calm Today (nothing up next, no other hint) Boo
+  // offers a backup file once there is something to lose and none was made in the last 30 days (Not now: 30 days).
+  const backupDue =
+    !nextUp &&
+    !noShots &&
+    records.length >= 5 &&
+    (!settings.lastBackupAt || settings.lastBackupAt <= addDays(t, -30)) &&
+    !(settings.backupHintHiddenUntil && settings.backupHintHiddenUntil > t)
+  const exportBackup = async () => {
+    try {
+      await shareFile(await makeBackup(), `SmartBoo backup ${t}.json`, 'SmartBoo backup')
+      updateSettings({ lastBackupAt: t })
+    } catch {
+      useUi.getState().showToast('Couldn’t make the backup. Try again.')
+    }
+  }
 
   const birthdays = pets.flatMap((pet) => {
     const b = pet.birthApprox ? undefined : birthdaySoon(pet.birthDate, 7, t)
@@ -186,6 +205,21 @@ export function Today() {
             }
           >
             I don’t know {noShots.name}’s shots yet. Snap the last vet paper?
+          </BooHint>
+        ) : backupDue ? (
+          <BooHint
+            actions={
+              <>
+                <Button icon="share" onClick={exportBackup}>
+                  Export backup
+                </Button>
+                <Button variant="ghost" onClick={() => updateSettings({ backupHintHiddenUntil: addDays(t, 30) })}>
+                  Not now
+                </Button>
+              </>
+            }
+          >
+            Everything lives on this phone. Save a backup file, just in case?
           </BooHint>
         ) : (
           <section aria-label="Boo" className="flex flex-col gap-16 rounded-24 bg-ai-card p-24 ring-1 ring-inset ring-border-ai-card shadow-card">

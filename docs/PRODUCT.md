@@ -164,6 +164,7 @@ Tab bar: a floating capsule with **Today · Papers · Pets**, and **Boo** to the
 ### Settings · Backup (Nov 30)
 
 There is no account or server copy yet, so this file is the only way to keep the records when the phone is lost.
+- **A reminder from Boo** (Dec 11): on a calm Today, once there are a few records and no backup in the last 30 days, Boo says "Everything lives on this phone. Save a backup file, just in case?" — **Export backup** / **Not now** (30 days of quiet).
 - **Export backup** — "Everything in one file": all pets, records, tasks, settings and the kept vet papers in one JSON file (`SmartBoo backup YYYY-MM-DD.json`) through the share sheet (Files, AirDrop, Mail…). On failure: "Couldn’t make the backup. Try again."
 - **Restore from a backup** — "Replaces what’s on this phone": pick the file → a sheet "This replaces everything on this phone with the backup from {date}: {N} pet(s)." [Restore] [Cancel] → "Restored {N} pet(s)" with Undo. A file that isn't a SmartBoo backup: "That file isn’t a SmartBoo backup."
 - The phone keeps its own anonymous Boo id and AI consent; a backup never carries the Boo id. A backup made by the app always reads back (checked by `scripts/check-backup.mjs` in `npm run lint`).
