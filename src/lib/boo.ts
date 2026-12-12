@@ -2,7 +2,7 @@
 // The real Boo is src/lib/booClient.ts, which calls the server function functions/api/boo.
 
 import type { Paper } from '../../server/boo/paper.ts'
-import type { Pet, PetDocument, PetRecord, Repeat, RoutineOften, Species, Task, Vaccine, WeightUnit } from '../data/types'
+import type { Med, Pet, PetDocument, PetRecord, Repeat, RoutineOften, Species, Task, Vaccine, WeightUnit } from '../data/types'
 import { addDays, addMonths, formatDay, relative, today } from './dates'
 
 const wait = (ms: number) => new Promise((r) => setTimeout(r, ms))
@@ -98,6 +98,8 @@ export type BooResult =
       /** A vaccine that is due: Book vet (the pet's vet) and Remind me (the open task to remind about tomorrow). */
       petId?: string
       taskId?: string
+      /** A button under the answer (COMPONENTS §53): Call the vet, or Done for the one thing asked about. */
+      action?: { kind: 'call'; phone: string } | { kind: 'done'; taskId: string }
     }
   /** Figma 8c: something that needs a vet today. No diagnosis, just a call and an option to save it. */
   | { kind: 'red-flag'; petId?: string; text: string }
@@ -181,7 +183,7 @@ export function vaccineAnswer(petName: string, vaccine: string, due: string): st
 /** The stand-in Boo: simple patterns only (VITE_BOO=fake, Storybook). */
 export async function understandFake(
   text: string,
-  ctx: { pets: Pet[]; vaccines: Vaccine[]; records: PetRecord[]; documents?: PetDocument[]; tasks?: Task[] },
+  ctx: { pets: Pet[]; vaccines: Vaccine[]; records: PetRecord[]; documents?: PetDocument[]; tasks?: Task[]; meds?: Med[] },
 ): Promise<BooResult> {
   await wait(900)
   const lower = text.toLowerCase().trim()

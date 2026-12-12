@@ -995,9 +995,31 @@ function ResultView({ result, phrase, onBack, onPick }: { result: BooResult; phr
             </Button>
           </div>
         ) : (
-          <Button variant="ghost" onClick={onBack} className="-ml-16 self-start">
-            Ask something else
-          </Button>
+          <>
+            {result.action?.kind === 'call' && (
+              <Button full icon="phone" onClick={() => call(result.action!.kind === 'call' ? result.action!.phone : '')}>
+                Call
+              </Button>
+            )}
+            {result.action?.kind === 'done' && (
+              <Button
+                full
+                onClick={() => {
+                  const id = result.action!.kind === 'done' ? result.action!.taskId : ''
+                  const done = app.tasks.find((t) => t.id === id)
+                  if (!done) return
+                  app.toggleTask(id)
+                  showToast(`${done.title} — done`, () => app.toggleTask(id))
+                  closeBoo()
+                }}
+              >
+                Done
+              </Button>
+            )}
+            <Button variant="ghost" onClick={onBack} className="-ml-16 self-start">
+              Ask something else
+            </Button>
+          </>
         )}
       </div>
     )

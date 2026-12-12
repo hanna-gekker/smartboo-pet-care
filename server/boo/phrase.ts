@@ -12,6 +12,10 @@ export const PhraseContext = z.object({
   pets: z.array(z.object({ id: z.string(), name: z.string(), species: z.string(), breed: z.string().optional() })).max(30),
   vaccines: z.array(z.object({ id: z.string(), petId: z.string(), name: z.string(), given: z.string().optional(), due: z.string().optional() })).max(200),
   records: z.array(z.object({ id: z.string(), petId: z.string(), date: z.string(), type: z.string(), title: z.string() })).max(150),
+  // The rest of the picture (since Dec 11; older builds of the app don't send them): what is still to do, and the
+  // meds being given now
+  tasks: z.array(z.object({ id: z.string(), petId: z.string(), date: z.string(), time: z.string().optional(), title: z.string(), done: z.boolean().optional() })).max(170).optional(),
+  meds: z.array(z.object({ id: z.string(), petId: z.string(), name: z.string() })).max(60).optional(),
 })
 export type PhraseContext = z.infer<typeof PhraseContext>
 
@@ -43,6 +47,12 @@ export const Phrase = z.object({
     vaccine: z.string().nullable().describe('the vaccine asked about, as the owner said it'),
     vaccineIds: z.array(z.string()).describe('ids of matching vaccines from the records'),
     recordIds: z.array(z.string()).describe('ids of records that answer the question, newest first'),
+    // Not nullable on purpose (see reminder.repeat)
+    topics: z
+      .array(z.enum(['vaccine', 'event', 'due', 'task', 'given', 'meds', 'weight', 'allergies', 'vet', 'insurance', 'spent', 'shots', 'age', 'microchip', 'other']))
+      .describe('what is asked, one per question in the phrase, in the order asked (usually one; "who is his vet and is he allergic to anything?" is two)'),
+    period: z.enum(['not said', 'today', 'tomorrow', 'this week', 'this month']).describe('for due: the stretch of time asked about, only as said'),
+    taskIds: z.array(z.string()).describe('for task: ids of the matching things to do, soonest first; otherwise empty'),
   }).nullable(),
   newPet: z.object({
     name: z.string(),
@@ -65,7 +75,10 @@ Kinds:
 - reminder: the owner asks to be reminded of something to do for a pet, or says a plan with a day ("remind me to book Rocky's grooming on Friday at 3", "Cleo's vet visit is on Dec 12"). Title: what to do, short. Work out the day from Today ("Friday" is the next Friday, "tomorrow" is the day after Today); if no day is said, date is null. Never invent a time. repeat only when the owner says how often ("every day", "weekly", "every month", "once a year"); otherwise "none".
 - symptom: something about the pet's health (threw up, limping, not eating, scratching). Title in the owner's words; question is ONE short, kind follow-up in Boo's voice, e.g. "Just once? Is Rocky eating normally?" Never a diagnosis or advice.
 - record: an everyday event or note (fed, walked, groomed, a bath, "loves the new toy"). Short title in the owner's words.
-- question: the owner asks something. Point to the records that answer it: vaccineIds for a vaccine, recordIds for events. Never answer from general knowledge and never compute dates yourself; if nothing in the records answers it, leave both lists empty.
+- question: the owner asks something. You never write the answer: you say what is asked (topic) and point to the records, and the app answers from its own data. Never answer from general knowledge and never compute dates yourself.
+  topics: vaccine = when ONE vaccine is due or was given (vaccineIds). shots = the vaccines as a whole: is the pet up to date, which shots it has. event = when something happened, or happened last ("when was his last vet visit?") — recordIds, newest first. due = what is due, overdue, coming up or left to do, in general ("what's due this week?", "anything for Milo today?", "what did I forget?"); period only as said. task = when ONE planned thing is ("when is Rocky's grooming?", "what time is the vet?") — taskIds from To do. given = whether something on today's list was done or given ("did I give Milo his ear drops?", "has Rocky been fed today?") — taskIds of today's matching things, done or not. meds = which medicines the pet is on now, or whether it is still on one. weight = how much the pet weighs, or whether it gained or lost. allergies = what the pet is allergic to. vet = who the vet is, the clinic, the phone number. insurance = whether the pet is insured, with whom. spent = how much money was spent on the pet. age = how old the pet is, its birthday or date of birth. microchip = the chip number. other = anything else, and anything that asks for advice.
+  One phrase can ask two or three things about the same pet: list a topic for each.
+  If nothing in the lists answers a vaccine, event or task question, leave the id lists empty. A "due" question about no pet in particular ("what's due this week?") has empty petIds: it is about all of them.
 - red-flag: signs that need a vet today: seizure, collapse, trouble breathing / not breathing, heavy bleeding, ate poison / chocolate / xylitol / grapes / medicine, bloated hard belly, can't pee, hit by a car, eye injury. Use this even if it's also a symptom.
 - which-pet: it is about one pet but you can't tell which. petIds = the possible pets.
 - unclear: not about the pets, or you can't tell what it means.
@@ -80,6 +93,8 @@ ${ctx.pets.map((p) => `- ${p.id}: ${p.name}, ${p.species}${p.breed ? `, ${p.bree
 Vaccines:
 ${ctx.vaccines.map((v) => `- ${v.id} (pet ${v.petId}): ${v.name}${v.given ? `, given ${v.given}` : ''}${v.due ? `, due ${v.due}` : ''}`).join('\n') || '(none)'}
 Recent records:
-${ctx.records.map((r) => `- ${r.id} (pet ${r.petId}) ${r.date} ${r.type}: ${r.title}`).join('\n') || '(none)'}
+${ctx.records.map((r) => `- ${r.id} (pet ${r.petId}) ${r.date} ${r.type}: ${r.title}`).join('\n') || '(none)'}${
+  ctx.tasks ? `\nTo do:\n${ctx.tasks.map((t) => `- ${t.id} (pet ${t.petId}) ${t.date}${t.time ? ` ${t.time}` : ''}: ${t.title}${t.done ? ' [done]' : ''}`).join('\n') || '(nothing)'}` : ''
+}${ctx.meds ? `\nMeds now:\n${ctx.meds.map((m) => `- ${m.id} (pet ${m.petId}): ${m.name}`).join('\n') || '(none)'}` : ''}
 
 The owner says: """${text}"""`

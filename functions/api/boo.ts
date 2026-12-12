@@ -165,6 +165,7 @@ function onlyKnownIds(p: Phrase, ctx: PhraseContext): Phrase {
   const pets = new Set(ctx.pets.map((x) => x.id))
   const vaccines = new Set(ctx.vaccines.map((x) => x.id))
   const records = new Set(ctx.records.map((x) => x.id))
+  const tasks = new Set((ctx.tasks ?? []).map((x) => x.id))
   return {
     ...p,
     petIds: p.petIds.filter((id) => pets.has(id)),
@@ -172,6 +173,7 @@ function onlyKnownIds(p: Phrase, ctx: PhraseContext): Phrase {
       ...p.question,
       vaccineIds: p.question.vaccineIds.filter((id) => vaccines.has(id)),
       recordIds: p.question.recordIds.filter((id) => records.has(id)),
+      taskIds: p.question.taskIds.filter((id) => tasks.has(id)),
     },
   }
 }

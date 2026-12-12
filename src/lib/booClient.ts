@@ -11,6 +11,7 @@ import type { Trip } from '../../server/boo/trip.ts'
 import { useApp } from '../data/useApp'
 import type { Pet, RoutineOften, Species } from '../data/types'
 import { RED_FLAGS, routineFake, tripFake, understandFake, vaccineAnswer, type BooResult, type PaperPet, type ParsedPaper } from './boo'
+import { ageAnswer, allergiesAnswer, dueAnswer, givenAnswer, insuranceAnswer, medsAnswer, microchipAnswer, shotsAnswer, spentAnswer, taskAnswer, vetAnswer, weightAnswer, type Answer } from './booAnswers'
 import { BooPaperError } from './booErrors'
 import { currentVaccines } from './vaccines'
 import { addDays, addMonths, formatDay, relative, today } from './dates'
@@ -149,6 +150,16 @@ export async function understand(text: string, ctx: Ctx): Promise<BooResult> {
     pets: ctx.pets.map((p) => ({ id: p.id, name: p.name, species: p.species, ...(p.breed && { breed: p.breed }) })),
     vaccines: ctx.vaccines.slice(-200).map((v) => ({ id: v.id, petId: v.petId, name: v.name, ...(v.given && { given: v.given }), ...(v.due && { due: v.due }) })),
     records: [...ctx.records].sort((a, b) => b.date.localeCompare(a.date)).slice(0, 150).map((r) => ({ id: r.id, petId: r.petId, date: r.date, type: r.type, title: r.title })),
+    // The rest of the picture: what is still to do (soonest first), and the meds being given now
+    // (and what was checked off today, for "did I give him his drops?")
+    tasks: [
+      ...(ctx.tasks ?? []).filter((t) => t.doneAt && t.date === today()).slice(0, 20),
+      ...(ctx.tasks ?? [])
+        .filter((t) => !t.doneAt && !t.skippedAt)
+        .sort((a, b) => a.date.localeCompare(b.date))
+        .slice(0, 150),
+    ].map((t) => ({ id: t.id, petId: t.petId, date: t.date, ...(t.time && { time: t.time }), title: t.title, ...(t.doneAt && { done: true }) })),
+    meds: (ctx.meds ?? []).filter((m) => !m.until || m.until >= today()).slice(0, 60).map((m) => ({ id: m.id, petId: m.petId, name: m.name })),
   }
   const { phrase } = await ask<{ phrase: Phrase }>({ type: 'phrase', text, context })
   return toResult(phrase, text, ctx)
@@ -157,6 +168,11 @@ export async function understand(text: string, ctx: Ctx): Promise<BooResult> {
 function toResult(p: Phrase, text: string, ctx: Ctx): BooResult {
   const pet: Pet | undefined = p.petIds.length === 1 ? ctx.pets.find((x) => x.id === p.petIds[0]) : undefined
   const needsPet = ['weight', 'record', 'symptom', 'meds', 'reminder', 'question'].includes(p.kind)
+  // "What's due this week?" is about every pet (or the ones named): no "which one?"
+  if (p.kind === 'question' && p.question?.topics[0] === 'due' && p.petIds.length !== 1 && ctx.pets.length) {
+    const asked = ctx.pets.filter((x) => p.petIds.includes(x.id))
+    return { kind: 'answer', ...dueAnswer(asked.length ? asked : ctx.pets, ctx.tasks ?? [], p.question.period) }
+  }
   // Never guess a pet: anything about a pet that isn't clear goes back as "which one?" (a course of meds can be
   // for several pets at once; a note for two pets is picked with "Both" in the sheet)
   if (p.kind === 'which-pet' || (needsPet && !pet && !(p.kind === 'meds' && p.petIds.length > 1))) {
@@ -214,6 +230,46 @@ function toResult(p: Phrase, text: string, ctx: Ctx): BooResult {
 
 /** Boo's answer, written from the records Claude pointed to (Figma 10). Dates never come from the AI. */
 function answer(p: Phrase, pet: Pet, ctx: Ctx): BooResult {
+  // The whole picture (COMPONENTS §53): the app writes these from its own records, one per thing asked
+  const q = p.question
+  const tasks = ctx.tasks ?? []
+  const pointed = tasks.filter((t) => q?.taskIds.includes(t.id) && t.petId === pet.id)
+  const next = pointed.filter((t) => !t.doneAt && !t.skippedAt).sort((a, b) => a.date.localeCompare(b.date))[0]
+  const whole = [...new Set(q?.topics ?? [])]
+    .slice(0, 3)
+    .map((topic): Answer | undefined => {
+      switch (topic) {
+        case 'due':
+          return dueAnswer([pet], tasks, q!.period)
+        case 'task':
+          return next && taskAnswer(pet, next)
+        case 'given':
+          return givenAnswer(pet, pointed, tasks)
+        case 'meds':
+          return medsAnswer(pet, ctx.meds ?? [], tasks)
+        case 'weight':
+          return weightAnswer(pet, ctx.records)
+        case 'allergies':
+          return allergiesAnswer(pet)
+        case 'vet':
+          return vetAnswer(pet)
+        case 'insurance':
+          return insuranceAnswer(pet)
+        case 'spent':
+          return spentAnswer(pet, ctx.records)
+        case 'shots':
+          return shotsAnswer(pet, ctx.vaccines)
+        case 'age':
+          return ageAnswer(pet)
+        case 'microchip':
+          return microchipAnswer(pet)
+        default:
+          return undefined
+      }
+    })
+    .filter((a): a is Answer => !!a)
+  // Two things asked: both answers, one after the other; the source and the button of the first that has one
+  if (whole.length) return { kind: 'answer', text: whole.map((a) => a.text).join(' '), source: whole.find((a) => a.source)?.source, action: whole.find((a) => a.action)?.action }
   const v = ctx.vaccines.find((x) => p.question?.vaccineIds.includes(x.id) && x.petId === pet.id && x.due)
   if (v?.due) {
     const doc = ctx.documents?.find((d) => d.id === v.documentId)

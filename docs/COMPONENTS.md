@@ -714,3 +714,36 @@ The owner can delete any of them; a deleted one does not come back.
 Flow (`screens/CareSheetBoo.tsx`): the field → the form → the one-time AI consent if it wasn't given → Boo reads (`/api/boo`, type `trip`, `server/boo/trip.ts`) → the review → **Looks right** saves the ticked lines: the dates become the sheet's dates away, routine items are added to the pet's routine, things to its packing list; a toast "Added to Milo’s care sheet". Nothing is saved before that. Nothing found: a toast "I didn’t catch anything for the care sheet. Try again." Offline, the daily limit and a failed read use Boo's usual lines.
 
 Boo's rules here (checked by `evals/boo/trips.mjs`, `node scripts/boo-eval.mjs --only=trips`): only what the owner said, never a made-up date, time, task or thing; something to DO is routine, an OBJECT to hand over is a thing ("feed twice a day" vs "bring the food"); a medicine never goes into the routine and never with a dose (meds come from the pet's records), though "pack the ear drops" is a thing by its name; habits, don'ts and contacts are left out. The app then drops what the pet already has (the same routine item at the same time, the same thing), cuts a stay to 28 days, and keeps "every other day" only when the first day away is known.
+
+## 53. Boo sees the whole picture (Dec 11, 2026; approved by Anna)
+
+Step 1 of "smarter Boo". Boo stays a bottom sheet; no new components. With a phrase the app now also sends what is still to do (open tasks, soonest first) and the meds being given now, and what was checked off today, and Boo's answer to a question carries its **topics** (one per thing asked). The AI only says what was asked and points to ids; every answer is written by the app from its own records (`src/lib/booAnswers.ts`), so no name, number or date in an answer comes from the AI.
+
+| Asked | Topic | Boo says |
+|---|---|---|
+| "What's due this week for Milo?" | `due` | "This week for Milo: Flea drops (5 days late), Ear drops today at 8 PM, Rabies Fri." Up to five things, then "and 2 more"; a thing that comes back is listed once. None: "Nothing due for Milo this week." |
+| "What's due this week?" (no pet) | `due` | Every pet with something: "This week: Milo — Flea drops (5 days late); Cleo — Bloodwork recheck tomorrow." Boo does not ask which pet. None: "Nothing due this week." |
+| "Anything today / tomorrow / this month?" | `due` + period | "Today for Milo: …", "Tomorrow: Cleo — Bloodwork recheck." Overdue things count for every stretch but tomorrow. No period said: this week |
+| "When is Rocky's grooming?" | `task` | "Book grooming is on Fri, Dec 18 at 3 PM — in 7 days." Today: "… is today at 3 PM." Overdue: "… was due on Fri, Dec 4 — that's 7 days ago." |
+| "What meds is Milo on?" | `meds` | "Milo is on Ear drops: Mon, Wed, Fri, until Dec 16." Several: "Milo is on Revolution Plus & Ear drops (Mon, Wed, Fri, until Dec 16)." How often is said only when the records say it. None: "Milo isn't on any meds right now." |
+| "How much does Milo weigh?" | `weight` | "Milo weighed 11.7 lb on Nov 24. That's 0.5 lb more than on Sep 30." ("less than", "The same as on …"; one weight only: the first sentence) |
+| "Is Rocky allergic to anything?" | `allergies` | "Rocky is allergic to chicken." / "No allergies in Rocky's profile." |
+| "Who is Rocky's vet?" | `vet` | "Rocky's vet is Dr. Lee at Paws & Claws, (415) 555-0142." / "No vet in Rocky's profile." |
+| "Does Rocky have insurance?" | `insurance` | "Rocky is insured with Trupanion." / "No insurance in Rocky's profile." |
+| "Did I give Milo his ear drops today?" | `given` | By what is checked off today: "Yes. Ear drops was checked off today at 8:12 AM." · "Not yet. Ear drops isn't checked off today." · "1 of 2 today. Ear drops still has 1 to go." |
+| "Is Rocky up to date on his shots?" | `shots` | "Rocky is up to date: Rabies (due Nov 1, 2027), DHPP (due Nov 1, 2027)." · "Not quite. Rocky's Rabies & DHPP are overdue." · "I don't know Rocky's shots yet." |
+| "How much did I spend on Rocky this year?" | `spent` | "You've spent $148.00 on Rocky this year." / "No expenses for Rocky this year." |
+| "How old is Cleo?", "When is Cleo's birthday?" | `age` | "Cleo is 3 years old, born Feb 20, 2023." An age worked out from "he's 7": "Rocky is about 7 years old." None: "No date of birth in Cleo's profile." |
+| "What's Rocky's microchip number?" | `microchip` | "Rocky's microchip number is 985 141 000 123 456." / "No microchip in Rocky's profile." |
+
+**Two things in one question** ("Who is Milo's vet and is he allergic to anything?"): up to three topics, each answered in turn in one reply ("Milo's vet is Dr. Lee at Paws & Claws, (415) 555-0142. No allergies in Milo's profile."), with the source and the button of the first answer that has one.
+
+**A button under the answer** (Primary, full width, above "Ask something else"): **Call** on a vet answer with a phone number; **Done** on an answer about one thing that is due today or overdue (a `task` or `given` answer): it checks the task off ("Ear drops — done" + Undo) and closes Boo.
+
+Sources under the answer: "Source: schedule" (opens Schedule), "Source: Milo's meds", "Source: weight · Nov 24, 2026", "Source: Rocky's profile", "Source: Rocky's expenses" (open the pet's folder), "Source: Rocky's vaccines" (opens Vaccines). An answer with nothing in the records has no source. Anything else, and advice ("how much should I feed him?"), still gets "I don't have that in Milo's records yet."
+
+Older builds of the app don't send tasks and meds and ignore the topic: the server takes both.
+
+Checked by `evals/boo/phrases.mjs` (21 new phrases; `node scripts/boo-eval.mjs --only=phrases`).
+
+**Next** (own changes): several actions from one phrase; the main Boo understands a trip.

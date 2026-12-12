@@ -55,6 +55,11 @@ if (!ONLY || ONLY === 'phrases') {
       check('pets', c.petIdsSubset ? got.petIds.length > 1 && got.petIds.every((id) => c.petIds.includes(id)) : ids === want, got.petIds)
       if (c.weight) check('weight', got.weight?.value === c.weight.value && got.weight?.unit === c.weight.unit, got.weight)
       if (c.vaccineIds) check('vaccines', (got.question?.vaccineIds ?? []).join(',') === c.vaccineIds.join(','), got.question?.vaccineIds)
+      if (c.topics) check('topics', (got.question?.topics ?? []).join() === c.topics.join(), got.question?.topics)
+      if (c.topicsNot) check('topics', !(got.question?.topics ?? []).some((t) => c.topicsNot.includes(t)), got.question?.topics)
+      if (c.taskIdsAny) check('tasks', (got.question?.taskIds ?? []).length > 0 && got.question.taskIds.every((id) => c.taskIdsAny.includes(id)), got.question?.taskIds)
+      if (c.period) check('period', got.question?.period === c.period, got.question?.period)
+      if (c.taskIds) check('tasks', (got.question?.taskIds ?? [])[0] === c.taskIds[0], got.question?.taskIds)
       if (c.recordIds) check('records', (got.question?.recordIds ?? [])[0] === c.recordIds[0], got.question?.recordIds)
       if (c.meds)
         check(
