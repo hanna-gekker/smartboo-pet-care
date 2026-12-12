@@ -43,7 +43,7 @@ export function Share() {
   const app = useApp()
   const showToast = useUi((s) => s.showToast)
   // Back from Edit (adding care notes): the same record and step are still here
-  const kept = useLocation().state as { set?: SetKey; step?: 1 | 2 | 3; chosen?: string[]; stay?: { from: string; to: string }; /** From Boo: the words about a trip, to read on this pet's sheet */ trip?: { petId: string; text: string } } | null
+  const kept = useLocation().state as { set?: SetKey; step?: 1 | 2 | 3; chosen?: string[]; stay?: { from: string; to: string }; /** From Boo: the words about a trip, to read on this pet's sheet */ trip?: { petIds: string[]; text: string } } | null
   // Opened from a pet's folder: that pet is already picked, so "Which pets?" is skipped (Back from the preview
   // still opens it, to add another pet)
   const fromPet = params.get('pet')
@@ -89,6 +89,8 @@ export function Share() {
   const [datesOpen, setDatesOpen] = useState(false)
   // Told to Boo on another screen ("I'm away Dec 14 to 21…"): read once here, and not again on coming back
   const [trip] = useState(kept?.trip)
+  // Several pets named: one pet's review after another
+  const [tripAt, setTripAt] = useState(0)
   useEffect(() => {
     // (the address keeps its ?set=…&pet=…, so Back still leaves Share from here)
     if (kept?.trip) navigate({ search: window.location.search }, { replace: true, state: { set, step, chosen, stay } })
@@ -288,7 +290,7 @@ export function Share() {
               )}
 
               <div className="mt-16">
-                <CareSheetBoo pet={p.pet} onStay={setStay} start={trip?.petId === p.pet.id ? trip.text : undefined} />
+                <CareSheetBoo pet={p.pet} onStay={setStay} start={trip?.petIds[tripAt] === p.pet.id ? trip.text : undefined} onStarted={() => setTripAt((n) => n + 1)} />
               </div>
 
               <SectionTitle action={p.packing.length > 0 ? <span className="text-caption text-text-secondary">{`${p.packing.filter((r) => r.packed).length} of ${p.packing.length} packed`}</span> : undefined}>Packing list</SectionTitle>

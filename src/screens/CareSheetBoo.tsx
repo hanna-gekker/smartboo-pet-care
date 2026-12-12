@@ -22,8 +22,9 @@ const ASK = 'Tell Boo about the trip…'
 
 type Found = { stay?: { from: string; to: string }; routine: RoutineItem[]; things: { id: string; title: string }[] }
 
-/** `start`: words already told to Boo on another screen; they are read as soon as the sheet opens. */
-export function CareSheetBoo({ pet, onStay, start }: { pet: Pet; onStay: (stay: { from: string; to: string }) => void; start?: string }) {
+/** `start`: words already told to Boo on another screen; they are read as soon as they arrive. `onStarted` is called
+ *  when that reading is over (saved, put off, or nothing found), so the next pet's can begin. */
+export function CareSheetBoo({ pet, onStay, start, onStarted }: { pet: Pet; onStay: (stay: { from: string; to: string }) => void; start?: string; onStarted?: () => void }) {
   const { settings, updateSettings, updatePet } = useApp()
   const showToast = useUi((s) => s.showToast)
   const [step, setStep] = useState<'ask' | 'consent' | 'review'>()
@@ -31,6 +32,8 @@ export function CareSheetBoo({ pet, onStay, start }: { pet: Pet; onStay: (stay: 
   const [busy, setBusy] = useState(false)
   const [found, setFound] = useState<Found>()
   const [off, setOff] = useState<string[]>([])
+  /** Words handed over from Boo's own sheet (`start`): not read yet, being read, or dealt with. */
+  const started = useRef<'reading' | 'done'>(undefined)
 
   // Talk: what is heard is added after what was already typed
   const rec = useRef<{ stop: () => void } | null>(null)
@@ -63,6 +66,11 @@ export function CareSheetBoo({ pet, onStay, start }: { pet: Pet; onStay: (stay: 
     stop()
     setStep(undefined)
     setBusy(false)
+    // The words from Boo's own sheet are dealt with: on to the next pet, if there is one
+    if (started.current === 'reading') {
+      started.current = 'done'
+      onStarted?.()
+    }
   }
 
   /** `consented`: just said yes (Settings in this render still says no). */
@@ -74,7 +82,10 @@ export function CareSheetBoo({ pet, onStay, start }: { pet: Pet; onStay: (stay: 
     try {
       const trip = await tripFromWords(words, pet)
       const next = tidy(trip, pet)
-      if (!next.stay && !next.routine.length && !next.things.length) showToast('I didn’t catch anything for the care sheet. Try again.')
+      if (!next.stay && !next.routine.length && !next.things.length) {
+        showToast('I didn’t catch anything for the care sheet. Try again.')
+        if (started.current === 'reading') close()
+      }
       else {
         setFound(next)
         setOff([])
@@ -88,13 +99,13 @@ export function CareSheetBoo({ pet, onStay, start }: { pet: Pet; onStay: (stay: 
   }
 
   // Words from Boo's own sheet: read them once, right away
-  const started = useRef(false)
   useEffect(() => {
     if (!start || started.current) return
-    started.current = true
+    started.current = 'reading'
+    setText(start)
     void send(settings.booConsent, start)
-    // eslint-disable-next-line react-hooks/exhaustive-deps -- once, on opening
-  }, [])
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- once, when the words arrive
+  }, [start])
 
   const accept = () => {
     if (!found) return
