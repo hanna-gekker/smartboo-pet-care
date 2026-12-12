@@ -746,4 +746,22 @@ Older builds of the app don't send tasks and meds and ignore the topic: the serv
 
 Checked by `evals/boo/phrases.mjs` (21 new phrases; `node scripts/boo-eval.mjs --only=phrases`).
 
-**Next** (own changes): several actions from one phrase; the main Boo understands a trip.
+**Next** (own change): the main Boo understands a trip.
+
+## 54. Several things in one phrase (Dec 11, 2026; approved by Anna)
+
+Step 2 of "smarter Boo". No new components; the Boo sheet (`BooSheet.tsx`) gets a queue.
+
+"Rocky weighs 25 pounds and remind me to book his grooming on Friday" is two things. Boo splits the phrase into its separate things (at most three), each as a phrase of its own with the pet named, and handles them one after another, each exactly as if it had been said alone:
+
+- a simple one (a weight, a note) is saved right away with its "Saved · Undo" toast, and Boo goes on to the next;
+- one that needs a look (a reminder, a course of meds, a symptom, "which pet?") shows its usual card; when the card is finished, the next thing comes;
+- an answer shows as usual with **Next** (Secondary, full width) in place of "Ask something else" while something is still waiting.
+
+While there is a queue, a card has **"1 of 2"** (SB/Caption, `text/secondary`, centred) over the owner's words, and those words are only the part the card is about. After the last thing Boo closes. Closing the sheet, an error, or leaving for another screen (the source row of an answer) drops what was still waiting: nothing is saved without its own card or toast.
+
+Not split, on purpose: a question, even with two topics (one reply, §53); one event or one medicine for several pets ("both got their flea drops"); a medicine with its dose and schedule; a reminder with its day and time; a symptom with its details; a red flag (handled alone).
+
+How: the server's answer to a phrase has `parts` (`server/boo/phrase.ts`); the fields describe the first part. The app reads the other parts one by one with a call each (`understandAll` in `lib/booClient.ts`), against the records as they are after the thing before. Checked by `evals/boo/phrases.mjs` (6 new phrases; every phrase is also checked for not being split when it is one thing).
+
+**Next** (own change): the main Boo understands a trip.

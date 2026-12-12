@@ -136,14 +136,20 @@ type Ctx = Parameters<typeof understandFake>[1]
 
 /** What a phrase is about. Throws BooPaperError ('offline' | 'limit' | 'failed') when Boo can't be asked. */
 export async function understand(text: string, ctx: Ctx): Promise<BooResult> {
+  return (await understandAll(text, ctx)).result
+}
+
+/** The same, for a phrase that may say several things at once ("Rocky weighs 25 lb and remind me to book grooming"):
+ *  the first thing as a result, and the others as phrases of their own, to be read one after another (COMPONENTS §54). */
+export async function understandAll(text: string, ctx: Ctx): Promise<{ result: BooResult; /** The owner's words for this first thing */ said: string; more: string[] }> {
   // Answers come from the vaccines as they stand now (an older entry of the same vaccine is history)
   ctx = { ...ctx, vaccines: ctx.pets.flatMap((p) => currentVaccines(ctx.vaccines, p.id)) }
-  if (FAKE) return understandFake(text, ctx)
+  if (FAKE) return { result: await understandFake(text, ctx), said: text, more: [] }
   const lower = text.toLowerCase()
   const named = ctx.pets.filter((p) => new RegExp(`\\b${p.name.toLowerCase()}\\b`).test(lower))
 
   // Red flags don't wait for the AI (and work offline): a fixed list, checked here first
-  if (RED_FLAGS.some((f) => lower.includes(f))) return { kind: 'red-flag', petId: named.length === 1 ? named[0].id : ctx.pets.length === 1 ? ctx.pets[0].id : undefined, text }
+  if (RED_FLAGS.some((f) => lower.includes(f))) return { result: { kind: 'red-flag', petId: named.length === 1 ? named[0].id : ctx.pets.length === 1 ? ctx.pets[0].id : undefined, text }, said: text, more: [] }
 
   const context: PhraseContext = {
     today: today(),
@@ -162,7 +168,9 @@ export async function understand(text: string, ctx: Ctx): Promise<BooResult> {
     meds: (ctx.meds ?? []).filter((m) => !m.until || m.until >= today()).slice(0, 60).map((m) => ({ id: m.id, petId: m.petId, name: m.name })),
   }
   const { phrase } = await ask<{ phrase: Phrase }>({ type: 'phrase', text, context })
-  return toResult(phrase, text, ctx)
+  // Several things: the fields are about the first one, and so are the owner's words kept with it
+  const parts = phrase.parts ?? []
+  return { result: toResult(phrase, parts[0] ?? text, ctx), said: parts[0] ?? text, more: parts.slice(1, 3) }
 }
 
 function toResult(p: Phrase, text: string, ctx: Ctx): BooResult {

@@ -166,8 +166,11 @@ function onlyKnownIds(p: Phrase, ctx: PhraseContext): Phrase {
   const vaccines = new Set(ctx.vaccines.map((x) => x.id))
   const records = new Set(ctx.records.map((x) => x.id))
   const tasks = new Set((ctx.tasks ?? []).map((x) => x.id))
+  // Two or three separate things, or none
+  const parts = p.parts.map((x) => x.trim()).filter(Boolean).slice(0, 3)
   return {
     ...p,
+    parts: parts.length > 1 ? parts : [],
     petIds: p.petIds.filter((id) => pets.has(id)),
     question: p.question && {
       ...p.question,

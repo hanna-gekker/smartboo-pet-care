@@ -82,4 +82,11 @@ export const PHRASES = [
   { text: 'What’s Rocky’s microchip number?', kinds: ['question'], petIds: ['rocky'], topics: ['microchip'] },
   { text: 'Who is Milo’s vet and is he allergic to anything?', note: 'two things asked', kinds: ['question'], petIds: ['milo'], topics: ['vet', 'allergies'] },
   { text: 'How much does Rocky weigh and what meds is he on?', note: 'two things asked', kinds: ['question'], petIds: ['rocky'], topics: ['weight', 'meds'] },
+  // Several things at once (Dec 11): `parts` is how many separate things; the kind and pets are of the FIRST
+  { text: 'Rocky weighs 25 pounds and remind me to book his grooming on Friday', kinds: ['weight'], petIds: ['rocky'], weight: { value: 25, unit: 'lb' }, parts: 2, partsLike: [/25/i, /grooming.*friday|friday.*grooming/i] },
+  { text: 'Milo threw up this morning, and Cleo is 4 kilos now', kinds: ['symptom'], petIds: ['milo'], parts: 2, partsLike: [/milo/i, /cleo/i] },
+  { text: 'Rocky had a bath, weighs 26 lb, and remind me to buy his food tomorrow', kinds: ['record'], petIds: ['rocky'], parts: 3, partsLike: [/bath/i, /26/i, /food.*tomorrow|tomorrow.*food/i] },
+  { text: 'Remind me to book Rocky’s grooming on Friday at 3pm and to call the vet on Monday', kinds: ['reminder'], petIds: ['rocky'], parts: 2, partsLike: [/grooming/i, /vet.*monday|monday.*vet/i] },
+  { text: 'Rocky and Milo both got their flea drops today', note: 'one event for two pets: not split', kinds: ['record', 'meds'], petIds: ['rocky', 'milo'], parts: 0 },
+  { text: 'Cleo needs ear drops twice a day for 10 days starting tomorrow', note: 'one course with its schedule: not split', kinds: ['meds'], petIds: ['cleo'], parts: 0 },
 ]

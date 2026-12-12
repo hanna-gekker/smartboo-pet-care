@@ -91,6 +91,7 @@ Boo takes three kinds of input:
 - A symptom's follow-up answers are chips: **Once** · **More than once**, **Eating fine** · **Not eating**.
 - **A new course of meds** (decided Dec 3) can be every day, every other day (counted from its first day), every week or on some days (Mon, Wed, Fri…). Boo's card "New course of meds" asks what the phrase or paper didn't say, as chips: **How many times a day?**, **How often?**, and **Which day?** / **Which days?** for "3 times a week" or "every week". Boo never picks the days itself, and Looks right waits until all of it is known. Doses are planned only on the med's days; a course with no end gets reminders that come back on those days. Older meds without "how often" stay every day.
 - If it's unclear which pet is meant, Boo doesn't guess — it asks: [Milo] [Cleo] [Both].
+- **Several things at once** (Dec 11): "Rocky weighs 25 pounds and remind me to book his grooming on Friday" is two things. Boo takes them one after another, each as if it had been said alone: the weight is saved with its toast, then the reminder's card comes, marked "2 of 2". At most three; an answer in the middle has **Next**. Closing Boo drops what was still waiting.
 
 ### Voice and rules
 

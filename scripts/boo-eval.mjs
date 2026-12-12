@@ -20,9 +20,11 @@ const ONLY = option('only')
 const DEVICE = option('device') ?? 'eval-script'
 const MEDIA = { '.jpg': 'image/jpeg', '.png': 'image/png', '.pdf': 'application/pdf' }
 
+// There are more test cases than one device may ask in a day, so every 40 calls go out under the next made-up id
+let calls = 0
 const ask = async (body) => {
   const started = performance.now()
-  const res = await fetch(URL_, { method: 'POST', headers: { 'Content-Type': 'application/json', 'X-Boo-Device': DEVICE }, body: JSON.stringify(body) })
+  const res = await fetch(URL_, { method: 'POST', headers: { 'Content-Type': 'application/json', 'X-Boo-Device': `${DEVICE}-${Math.floor(calls++ / 40)}` }, body: JSON.stringify(body) })
   return { status: res.status, json: await res.json().catch(() => null), sec: ((performance.now() - started) / 1000).toFixed(1) }
 }
 
@@ -55,6 +57,9 @@ if (!ONLY || ONLY === 'phrases') {
       check('pets', c.petIdsSubset ? got.petIds.length > 1 && got.petIds.every((id) => c.petIds.includes(id)) : ids === want, got.petIds)
       if (c.weight) check('weight', got.weight?.value === c.weight.value && got.weight?.unit === c.weight.unit, got.weight)
       if (c.vaccineIds) check('vaccines', (got.question?.vaccineIds ?? []).join(',') === c.vaccineIds.join(','), got.question?.vaccineIds)
+      // Every phrase: how many separate things it was split into (none unless the case says so)
+      check('parts', (got.parts ?? []).length === (c.parts ?? 0), got.parts)
+      if (c.partsLike) check('parts say', c.partsLike.every((re, i) => re.test(got.parts?.[i] ?? '')), got.parts)
       if (c.topics) check('topics', (got.question?.topics ?? []).join() === c.topics.join(), got.question?.topics)
       if (c.topicsNot) check('topics', !(got.question?.topics ?? []).some((t) => c.topicsNot.includes(t)), got.question?.topics)
       if (c.taskIdsAny) check('tasks', (got.question?.taskIds ?? []).length > 0 && got.question.taskIds.every((id) => c.taskIdsAny.includes(id)), got.question?.taskIds)
