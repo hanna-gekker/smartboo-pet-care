@@ -52,7 +52,7 @@ function Initial({ pet }: { pet?: Pet }) {
 }
 
 /** Hero "add photo" badge. */
-function AddPhoto({ pet, onClick }: { pet?: Pet; onClick: () => void }) {
+function AddPhoto({ pet, onClick, corner }: { pet?: Pet; onClick: () => void; /** A sticker has no circle to sit on: the badge goes to the box's corner, clear of the paws */ corner?: boolean }) {
   return (
     // Figma: a 32 badge at 45° bottom right, its centre 0.45 × size from the avatar centre along the diagonal (58 on a 128);
     // the tap area around it is 44
@@ -60,7 +60,7 @@ function AddPhoto({ pet, onClick }: { pet?: Pet; onClick: () => void }) {
       type="button"
       aria-label={`Add a photo of ${pet?.name ?? 'your pet'}`}
       onClick={onClick}
-      className="press absolute top-[calc(82%-22px)] left-[calc(82%-22px)] flex size-control-44 items-center justify-center rounded-full"
+      className={`press absolute flex size-control-44 items-center justify-center rounded-full ${corner ? 'top-[calc(92%-22px)] left-[calc(92%-22px)]' : 'top-[calc(82%-22px)] left-[calc(82%-22px)]'}`}
     >
       <span className="shadow-card flex size-control-32 items-center justify-center rounded-full bg-surface-card text-text-primary ring-1 ring-border-card ring-inset">
         <Icon name="camera" size={18} />
@@ -92,7 +92,7 @@ export function PetAvatar({ pet, size, dueSoon, outlined, color, onAddPhoto, ini
       )}
       {dueSoon && <span className="absolute top-0 right-0 size-12 rounded-full border-2 border-surface-card bg-status-waiting-dot" />}
       {initial && <Initial pet={pet} />}
-      {onAddPhoto && <AddPhoto pet={pet} onClick={onAddPhoto} />}
+      {onAddPhoto && <AddPhoto pet={pet} onClick={onAddPhoto} corner={!pet?.photo || sticker} />}
     </span>
   )
 }
