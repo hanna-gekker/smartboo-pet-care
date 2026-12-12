@@ -12,7 +12,7 @@ import { RecordSheet } from '../components/RecordSheet'
 import { medOfRecord, petById, useApp } from '../data/useApp'
 import { useUi } from '../data/useUi'
 import type { Pet, PetRecord } from '../data/types'
-import { answersLine, SYMPTOM_CHOICES } from '../lib/boo'
+import { answersLine, SYMPTOM_CHOICES, SYMPTOM_CHOICES_BEFORE } from '../lib/boo'
 import { formatDay, formatTime, today } from '../lib/dates'
 import { formatUsd } from '../lib/money'
 import { openPaperPdf, paperIsPdf, paperPicture } from '../lib/papers'
@@ -88,7 +88,7 @@ export function RecordDetail({ recordId, onClose }: { recordId: string | null; o
         said={record.said}
         saidWhen={[formatDay(record.date), time].filter(Boolean).join(', ')}
         question={record.question}
-        choices={record.question ? SYMPTOM_CHOICES : undefined}
+        choices={record.question ? (record.answers?.some((a) => SYMPTOM_CHOICES_BEFORE[1].includes(a)) ? SYMPTOM_CHOICES_BEFORE : SYMPTOM_CHOICES) : undefined}
         answers={record.answers}
         onAnswer={(answers) =>
           updateRecord(record.id, {

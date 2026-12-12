@@ -98,11 +98,14 @@ export function ageLong(birthDate?: string): string {
   return `${years} year${years === 1 ? '' : 's'}`
 }
 
-/** Short age, as in the Pets list: "7 y", "5 mo". */
+/** Short age, as in the Pets list: "7 y", "5 mo", "1 y 6 mo" (under three years). */
 export function ageShort(birthDate?: string): string {
   if (!birthDate) return ''
   const months = Math.floor(daysBetween(birthDate, today()) / 30.44)
-  return months < 12 ? `${months} mo` : `${Math.floor(months / 12)} y`
+  if (months < 12) return `${months} mo`
+  // A young or short-lived pet: "1 y 6 mo" says more than "1 y" (a hamster lives about two years)
+  const rest = months % 12
+  return months < 36 && rest ? `${Math.floor(months / 12)} y ${rest} mo` : `${Math.floor(months / 12)} y`
 }
 
 export function greeting(): string {

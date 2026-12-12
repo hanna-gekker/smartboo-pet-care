@@ -15,6 +15,8 @@ import type { ShowState } from './showState'
 
 type ListRowProps = {
   title: ReactNode
+  /** A long title wraps onto as many lines as it needs instead of being cut off (Meds now with two medicines). */
+  wrap?: boolean
   subtitle?: ReactNode
   /** Small grey text above the title (Figma Summary row "Label"). */
   label?: string
@@ -46,7 +48,7 @@ type ListRowProps = {
   'data-state'?: ShowState
 }
 
-export function ListRow({ title, subtitle, label, value, note, icon, iconTone = 'accent', pet, petColor, photo, emoji, trailing, href, onClick, selected, 'data-state': state }: ListRowProps) {
+export function ListRow({ title, wrap, subtitle, label, value, note, icon, iconTone = 'accent', pet, petColor, photo, emoji, trailing, href, onClick, selected, 'data-state': state }: ListRowProps) {
   const pill = trailing && trailing !== 'chevron' ? trailing : undefined
   // The row opens and the pill has its own link: two tap targets side by side
   const split = !!(pill?.href && onClick)
@@ -60,7 +62,7 @@ export function ListRow({ title, subtitle, label, value, note, icon, iconTone = 
   const text = (
     <span className="flex min-w-0 flex-1 flex-col gap-2 text-left">
       {label && <span className="text-caption text-text-secondary">{label}</span>}
-      <span className="truncate text-body font-medium text-text-primary">{title}</span>
+      <span className={`${wrap ? 'break-words' : 'truncate'} text-body font-medium text-text-primary`}>{title}</span>
       {subtitle && <span className={`${label ? 'text-caption' : 'text-body-s'} text-text-secondary`}>{subtitle}</span>}
     </span>
   )

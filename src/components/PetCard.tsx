@@ -121,7 +121,8 @@ function Header({ pet, meta, size }: { pet: Pet; meta?: string; size: PetCardSiz
     <span className="flex min-w-0 items-start gap-8">
       <span className="flex min-w-0 flex-1 flex-col">
         <span className={`truncate text-text-primary ${name}`}>{pet.name}</span>
-        {meta && <span className={`truncate text-text-secondary ${size === 'compact' ? 'text-caption' : 'text-body-s'}`}>{meta}</span>}
+        {/* A long breed takes a second line on a big card; a compact row keeps one */}
+        {meta && <span className={`text-text-secondary ${size === 'compact' ? 'truncate text-caption' : 'line-clamp-2 text-body-s'}`}>{meta}</span>}
       </span>
       {size !== 'compact' && <Icon name="chevron-right" size={24} className="mt-2 shrink-0 text-text-secondary" />}
     </span>

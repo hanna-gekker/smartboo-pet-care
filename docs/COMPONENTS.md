@@ -804,3 +804,29 @@ The second half of the share entry points (the first: the Share with tiles in a 
 - **A claim reminder.** The sheet of a "File a claim · …" reminder has **File a claim** as its main button: it opens Share for that pet on the Insurance claim record ("Which visit?"). **Done** moves to the quiet row (Done · Skip · Edit); Snooze is left out there, Edit moves the day.
 - **A red flag.** Under "That sounds worth a call to your vet today." and Call: **Share emergency record** (Secondary, share icon) opens Share for that pet on the Emergency record (meds now, allergies, the last two weeks of symptoms, vet, weight), then "I'll watch {Name} — save it" as before. Only when Boo knows which pet it is about.
 
+## 61. Quick fixes from the Dec 11 review: species and lists (copy and the Today order to be checked by Anna)
+
+No new components.
+
+**Species.**
+- **Shots are asked about only where they are usual** (`asksAboutShots` in `lib/species.ts`: dog, cat, ferret, rabbit). A hamster, rat, guinea pig, chinchilla, hedgehog or "other" no longer gets "I don't know {Name}'s shots yet" (Today, the pet folder), and its Health card has no Vaccines row until a vaccine is filed. A vaccine can still be filed for them.
+- **No Vaccine chip** in the folder of a pet that gets no vaccines (fish, birds, reptiles, frogs).
+- **Reminder ideas by kind of animal** (names only, as before): ferret — Flea & tick, Heartworm, Nail trim, Clean the cage, Vet checkup · snake, frog — Clean the tank, Vet checkup · lizard, turtle — Clean the tank, Nail trim, Vet checkup · bird, parrot — Clean the cage, Nail trim, Beak trim, Vet checkup · rabbit, guinea pig, chinchilla — Clean the cage, Nail trim, Teeth check, Vet checkup · other — Nail trim, Vet checkup. Hamster, rat, hedgehog, dog, cat and fish are unchanged.
+- **Routine and packing ideas:** lizard — "Feed" and "Fresh water" instead of "Feed crickets", "Fresh greens" and "Bath"; snake gains "Feed"; a ferret packs Carrier, Litter box, Litter, Hammock, Bowls, Treats. "Often on a …'s list" no longer uses "Mixed breed" or "I'm not sure" as the kind of animal.
+- **Weight units.** A new turtle is offered g · oz · lb · kg and a new "other" pet lb · kg · g · oz (a turtle can be 50 g or 40 kg; "other" can be a chick or a horse). A pet that already has weights keeps its unit.
+- **Age in months.** Add your pet → "I don't know the exact date": **Age in years** and **Months** side by side. The short age under three years shows the months: "1 y 6 mo".
+
+**Lists.**
+- **The doses of one med on one day are one row** in Today → Coming up and in the pet folder → Coming up (`collapseDoses` in `lib/tasks.ts`): "Ear drops · Milo · 8 AM, 8 PM". Ticking it checks the soonest dose and the row then shows the next. Everything overdue of one med is one row too. Schedule keeps every dose on its own row.
+- **Cut-off lines wrap.** Meds now in the pet folder (List row `wrap`) and the breed line on a big Pet card take a second line instead of "…".
+- **Today: Coming up sits right under Next up**, and Boo's card follows it, so what is due is in sight when the app opens (it was under the fold on an iPhone). Boo is still one tap away in the tab bar.
+
+## 62. A symptom is a diary entry (Dec 11, 2026; decided by Anna, the line's copy to be checked)
+
+Boo keeps records and isn't a vet, so it files a symptom and never weighs it. Species-specific warning signs and follow-up questions were considered and dropped: no list for 17 species is ever complete, and a warning on one symptom makes silence on another read as "it's fine".
+
+- **One neutral question** on the Symptom review card, the same for every animal: **"Just once?"** with **Once · More than once**. The question about eating is gone (it meant nothing for a snake that eats every two weeks). The question no longer comes from the AI: it is the app's own (`SYMPTOM_QUESTION` in `lib/boo.ts`).
+- **The same quiet line under every Symptom card:** "Worried? Your vet is one tap away." with **Call** (Secondary, phone icon: the pet's vet, or any vet in the app; without a vet, the line alone). It is there for a hamster and for a dog, for a sneeze and for a limp: Boo does not decide which symptom deserves it.
+- **The short list of plain emergencies stays as it was** (seizure, not breathing, poison, hit by a car, heavy bleeding…): "That sounds worth a call to your vet today." It is not extended per species.
+- A record made before this change keeps its eating answer on its sheet.
+

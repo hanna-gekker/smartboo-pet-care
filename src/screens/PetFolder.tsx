@@ -27,8 +27,8 @@ import { ActionTile } from '../components/ActionTile'
 import { RecordDetail } from './RecordDetail'
 import { TaskDetail } from './TaskDetail'
 import { TaskRow } from '../components/TaskRow'
-import { isOpen, rowDetail, taskMeta, taskState } from '../lib/tasks'
-import { getsVaccines, speciesLabel } from '../lib/species'
+import { collapseDoses, isOpen, rowDetail, taskMeta, taskState } from '../lib/tasks'
+import { asksAboutShots, getsVaccines, speciesLabel } from '../lib/species'
 
 // `expense` shows everything with an amount: invoices Boo read and expenses added by hand
 const filters: { key: 'all' | RecordType; label: string }[] = [
@@ -83,9 +83,11 @@ export function PetFolder() {
   // Mark done on the Attention card: the overdue vaccine tasks (as Done on Today)
   // Coming up (Dec 1): this pet's open tasks — reminders, vaccines, meds — overdue first, then by date. Daily chores
   // (feeding) stay in Schedule. A repeating task shows once, on its next date, with "Every month" in its line.
-  const comingUp = tasks
-    .filter((x) => x.petId === pet.id && x.kind !== 'chore' && isOpen(x, t))
-    .sort((a, b) => (a.date + (a.time ?? '99')).localeCompare(b.date + (b.time ?? '99')))
+  const doses = collapseDoses(
+    tasks.filter((x) => x.petId === pet.id && x.kind !== 'chore' && isOpen(x, t)).sort((a, b) => (a.date + (a.time ?? '99')).localeCompare(b.date + (b.time ?? '99'))),
+    t,
+  )
+  const comingUp = doses.tasks
   const routineCount = pet.routine?.length ?? 0
   const overdueVaxTasks = tasks.filter((x) => x.petId === pet.id && x.kind === 'vaccine' && !x.doneAt && !x.skippedAt && x.date < t)
   const callVet = pet.vet
@@ -166,7 +168,7 @@ export function PetFolder() {
       {/* Add by hand: compact chips (as in the Boo card on Today) under the Attention card, so the overdue card comes
           first after the header; the pet is already picked */}
       <div className="mt-24">
-        <QuickAdd plain onAdd={(what) => openBoo('hand', '', { what, petId: pet.id })} />
+        <QuickAdd plain vaccine={getsVaccines(pet.species)} onAdd={(what) => openBoo('hand', '', { what, petId: pet.id })} />
       </div>
 
       {/* Share with: every record the owner may be asked for, named by who it is for and one tap away for this pet
@@ -188,7 +190,7 @@ export function PetFolder() {
                 key={x.id}
                 title={x.title}
                 detail={rowDetail(x)}
-                meta={taskMeta(x, undefined, { showDate: x.date !== t })}
+                meta={taskMeta(x, undefined, { showDate: x.date !== t, alsoAt: doses.alsoAt[x.id] })}
                 state={taskState(x)}
                 pet={pet}
                 onToggle={() => toggleTask(x.id)}
@@ -201,7 +203,7 @@ export function PetFolder() {
 
       {/* Health: only the health facts (vaccines, meds, weight, allergies) */}
       <SectionTitle>Health</SectionTitle>
-      {isNew && getsVaccines(pet.species) ? (
+      {isNew && asksAboutShots(pet.species) ? (
         <BooHint
           actions={
             <Button icon="camera" onClick={() => openBoo('snap')}>
@@ -213,7 +215,8 @@ export function PetFolder() {
         </BooHint>
       ) : (
         <Card variant="list" className="overflow-hidden">
-          {getsVaccines(pet.species) && (
+          {/* Vaccines: for the species that usually get them, or once one is filed (a hamster isn't asked, §61) */}
+          {getsVaccines(pet.species) && (asksAboutShots(pet.species) || petVax.length > 0) && (
             <ListRow
               icon="syringe"
               label="Vaccines"
@@ -226,8 +229,18 @@ export function PetFolder() {
           <ListRow
             icon="pill"
             label="Meds now"
+            wrap
             // "Ear drops twice a day · Mon, Wed, Fri": the days, when it isn't every day
-            title={medsNow.length ? medsNow.map((m) => [`${m.name} ${m.dose}`, oftenText(m)].filter(Boolean).join(' · ')).join(', ') : 'None'}
+            title={
+              medsNow.length
+                ? // Each medicine on its own line
+                  medsNow.map((m) => (
+                    <span key={m.id} className="block">
+                      {[`${m.name} ${m.dose}`, oftenText(m)].filter(Boolean).join(' · ')}
+                    </span>
+                  ))
+                : 'None'
+            }
             subtitle={medsNow.length === 1 ? courseLine(medsNow[0].start, medsNow[0].until, t) : undefined}
             trailing="chevron"
             onClick={() => showHistory('meds')}

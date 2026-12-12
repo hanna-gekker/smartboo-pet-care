@@ -78,7 +78,7 @@ const IDEAS: Partial<Record<Species, string[]>> = {
   chinchilla: HAY,
   hamster: SMALL,
   rat: SMALL,
-  ferret: SMALL,
+  ferret: ['Carrier', 'Litter box', 'Litter', 'Hammock', 'Bowls', 'Treats'],
   hedgehog: SMALL,
   bird: BIRD,
   parrot: BIRD,

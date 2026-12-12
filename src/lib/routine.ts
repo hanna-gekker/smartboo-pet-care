@@ -70,8 +70,8 @@ const IDEAS: Partial<Record<Species, string[]>> = {
   parrot: ['Fresh food', 'Fresh water', 'Time out of the cage', 'Cover the cage at night', 'Clean the cage'],
   fish: ['Feed', 'Check the water temperature', 'Lights on', 'Lights off'],
   turtle: ['Feed', 'Basking lamp on', 'Fresh water', 'Check the water temperature'],
-  lizard: ['Mist the tank', 'Check the heat lamp', 'Fresh greens', 'Feed crickets', 'Bath', 'Spot-clean the tank'],
-  snake: ['Fresh water', 'Check the heat', 'Check the humidity', 'Spot-clean the tank'],
+  lizard: ['Mist the tank', 'Check the heat lamp', 'Feed', 'Fresh water', 'Spot-clean the tank'],
+  snake: ['Fresh water', 'Check the heat', 'Check the humidity', 'Spot-clean the tank', 'Feed'],
   frog: ['Mist the tank', 'Feed', 'Fresh water', 'Check the temperature'],
 }
 
@@ -83,6 +83,8 @@ export function routineIdeas(species: Species, routine: RoutineItem[] = []): str
 
 /** "Often on a dog’s list", "…on a bearded dragon’s list": the species for a dog or a cat, otherwise the breed. */
 export function ideasKind(pet: { species: Species; breed?: string }): string {
-  const name = pet.species !== 'dog' && pet.species !== 'cat' && pet.breed ? pet.breed : pet.species.replace('-', ' ')
+  // ("Mixed breed" or "I'm not sure" is not a kind of animal)
+  const kind = pet.breed && !/mix|not sure|unknown/i.test(pet.breed) ? pet.breed : undefined
+  const name = pet.species !== 'dog' && pet.species !== 'cat' && kind ? kind : pet.species.replace('-', ' ')
   return name.toLowerCase()
 }
