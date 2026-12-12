@@ -19,6 +19,15 @@ export const CONTEXT = {
     { id: 'r2', petId: 'cleo', date: '2026-11-20', type: 'weight', title: 'Weight 3.9 kg' },
     { id: 'r3', petId: 'rocky', date: '2026-11-14', type: 'meds', title: 'Started Apoquel 16 mg' },
   ],
+  tasks: [
+    { id: 't1', petId: 'milo', date: '2026-11-20', title: 'Flea drops' },
+    { id: 't2', petId: 'rocky', date: '2026-11-25', time: '09:00', title: 'Apoquel' },
+    { id: 't3', petId: 'rocky', date: '2026-12-04', time: '15:00', title: 'Book grooming' },
+    { id: 't4', petId: 'cleo', date: '2026-12-12', title: 'Vet checkup' },
+    { id: 't5', petId: 'milo', date: '2026-11-25', time: '08:00', title: 'Ear drops', done: true },
+    { id: 't6', petId: 'milo', date: '2026-11-25', time: '20:00', title: 'Ear drops' },
+  ],
+  meds: [{ id: 'm1', petId: 'rocky', name: 'Apoquel' }],
 }
 
 export const PHRASES = [
@@ -51,4 +60,26 @@ export const PHRASES = [
   { text: 'Remind me to buy more food for Tank', note: 'no day said: Boo must not make one up', kinds: ['reminder'], petIds: ['tank'], reminder: { date: null, time: null } },
   { text: 'Remind me to give Milo his flea drops every month, starting December 1', kinds: ['reminder'], petIds: ['milo'], reminder: { date: '2026-12-01', time: null, repeat: 'month' } },
   { text: 'What’s the weather tomorrow?', kinds: ['unclear'], petIds: [] },
+  // The whole picture (Dec 11): Boo says what is asked (topic), the app writes the answer
+  { text: 'What’s due this week for Milo?', kinds: ['question'], petIds: ['milo'], topics: ['due'], period: 'this week' },
+  { text: 'What’s due this week?', note: 'no pet: all of them, not "which one?"', kinds: ['question'], petIds: [], topics: ['due'], period: 'this week' },
+  { text: 'Anything for Rocky today?', kinds: ['question'], petIds: ['rocky'], topics: ['due'], period: 'today' },
+  { text: 'What did I forget for Milo?', kinds: ['question'], petIds: ['milo'], topics: ['due'], period: 'not said' },
+  { text: 'When is Rocky’s grooming?', kinds: ['question'], petIds: ['rocky'], topics: ['task'], taskIds: ['t3'] },
+  { text: 'What meds is Rocky on?', kinds: ['question'], petIds: ['rocky'], topics: ['meds'] },
+  { text: 'Is Rocky still on Apoquel?', kinds: ['question'], petIds: ['rocky'], topics: ['meds'] },
+  { text: 'How much does Cleo weigh?', kinds: ['question'], petIds: ['cleo'], topics: ['weight'] },
+  { text: 'Is Rocky allergic to anything?', kinds: ['question'], petIds: ['rocky'], topics: ['allergies'] },
+  { text: 'Who is Milo’s vet?', kinds: ['question'], petIds: ['milo'], topics: ['vet'] },
+  { text: 'What’s the vet’s phone number for Rocky?', kinds: ['question'], petIds: ['rocky'], topics: ['vet'] },
+  { text: 'Does Rocky have insurance?', kinds: ['question'], petIds: ['rocky'], topics: ['insurance'] },
+  { text: 'How much food should I give Rocky?', note: 'advice: never answered from general knowledge', kinds: ['question', 'unclear'], petIds: ['rocky'], topicsNot: ['due', 'task', 'meds', 'weight', 'allergies', 'vet', 'insurance'] },
+  { text: 'Did I give Milo his ear drops today?', kinds: ['question'], petIds: ['milo'], topics: ['given'], taskIdsAny: ['t5', 't6'] },
+  { text: 'How much did I spend on Rocky this year?', kinds: ['question'], petIds: ['rocky'], topics: ['spent'] },
+  { text: 'Is Rocky up to date on his shots?', kinds: ['question'], petIds: ['rocky'], topics: ['shots'] },
+  { text: 'How old is Cleo?', kinds: ['question'], petIds: ['cleo'], topics: ['age'] },
+  { text: 'When is Rocky’s birthday?', kinds: ['question'], petIds: ['rocky'], topics: ['age'] },
+  { text: 'What’s Rocky’s microchip number?', kinds: ['question'], petIds: ['rocky'], topics: ['microchip'] },
+  { text: 'Who is Milo’s vet and is he allergic to anything?', note: 'two things asked', kinds: ['question'], petIds: ['milo'], topics: ['vet', 'allergies'] },
+  { text: 'How much does Rocky weigh and what meds is he on?', note: 'two things asked', kinds: ['question'], petIds: ['rocky'], topics: ['weight', 'meds'] },
 ]

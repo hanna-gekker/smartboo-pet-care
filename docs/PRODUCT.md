@@ -66,7 +66,7 @@ Boo takes three kinds of input:
 | 📄 Document | photo of a vaccine certificate, PDF invoice | Finds the pet, vaccines, dates, meds, clinic, amount → review card → reminders |
 | 🎙️ Event | "Cleo weighs 950 grams", "Rocky threw up", "Ear drops twice a day for 10 days" | Files it in the folder, creates a course of meds, asks one follow-up question for a symptom |
 | ⏰ Reminder | "Remind me to book Rocky's grooming on Friday at 3" | A review card marked **Reminder**: title, Date and Time, all editable. Boo works out the day from what was said; if no day was said the Date is empty and must be filled in before Looks right |
-| ❓ Question | "When is Rocky's rabies due?", "When did Rocky last throw up?" | Answers only from the records and shows the source |
+| ❓ Question | "When is Rocky's rabies due?", "When did Rocky last throw up?", "What's due this week?", "What meds is Milo on?", "How much does Milo weigh?", "Who is Rocky's vet?" | Answers only from the records and shows the source. Since Dec 11 Boo sees the whole picture: what is due (for one pet or all of them, today, tomorrow, this week, this month), one planned thing, the meds now, the weight and how it changed, allergies, the vet (with a **Call** button), insurance, whether today's dose was given (with **Done**), whether the shots are up to date, what was spent this year, the age and birthday, the microchip number. Two things can be asked at once. The AI only says what was asked; the app writes the answer from its records |
 
 ### What is saved right away vs. reviewed
 
