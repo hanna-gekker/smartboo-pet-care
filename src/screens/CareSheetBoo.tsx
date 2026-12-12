@@ -22,11 +22,12 @@ const ASK = 'Tell Boo about the trip…'
 
 type Found = { stay?: { from: string; to: string }; routine: RoutineItem[]; things: { id: string; title: string }[] }
 
-export function CareSheetBoo({ pet, onStay }: { pet: Pet; onStay: (stay: { from: string; to: string }) => void }) {
+/** `start`: words already told to Boo on another screen; they are read as soon as the sheet opens. */
+export function CareSheetBoo({ pet, onStay, start }: { pet: Pet; onStay: (stay: { from: string; to: string }) => void; start?: string }) {
   const { settings, updateSettings, updatePet } = useApp()
   const showToast = useUi((s) => s.showToast)
   const [step, setStep] = useState<'ask' | 'consent' | 'review'>()
-  const [text, setText] = useState('')
+  const [text, setText] = useState(start ?? '')
   const [busy, setBusy] = useState(false)
   const [found, setFound] = useState<Found>()
   const [off, setOff] = useState<string[]>([])
@@ -65,13 +66,13 @@ export function CareSheetBoo({ pet, onStay }: { pet: Pet; onStay: (stay: { from:
   }
 
   /** `consented`: just said yes (Settings in this render still says no). */
-  const send = async (consented = settings.booConsent) => {
+  const send = async (consented = settings.booConsent, words = text) => {
     stop()
     if (!consented) return setStep('consent')
     setStep('ask')
     setBusy(true)
     try {
-      const trip = await tripFromWords(text, pet)
+      const trip = await tripFromWords(words, pet)
       const next = tidy(trip, pet)
       if (!next.stay && !next.routine.length && !next.things.length) showToast('I didn’t catch anything for the care sheet. Try again.')
       else {
@@ -85,6 +86,15 @@ export function CareSheetBoo({ pet, onStay }: { pet: Pet; onStay: (stay: { from:
       setBusy(false)
     }
   }
+
+  // Words from Boo's own sheet: read them once, right away
+  const started = useRef(false)
+  useEffect(() => {
+    if (!start || started.current) return
+    started.current = true
+    void send(settings.booConsent, start)
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- once, on opening
+  }, [])
 
   const accept = () => {
     if (!found) return

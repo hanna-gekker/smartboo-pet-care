@@ -746,7 +746,6 @@ Older builds of the app don't send tasks and meds and ignore the topic: the serv
 
 Checked by `evals/boo/phrases.mjs` (21 new phrases; `node scripts/boo-eval.mjs --only=phrases`).
 
-**Next** (own change): the main Boo understands a trip.
 
 ## 54. Several things in one phrase (Dec 11, 2026; approved by Anna)
 
@@ -764,4 +763,12 @@ Not split, on purpose: a question, even with two topics (one reply, §53); one e
 
 How: the server's answer to a phrase has `parts` (`server/boo/phrase.ts`); the fields describe the first part. The app reads the other parts one by one with a call each (`understandAll` in `lib/booClient.ts`), against the records as they are after the thing before. Checked by `evals/boo/phrases.mjs` (6 new phrases; every phrase is also checked for not being split when it is one thing).
 
-**Next** (own change): the main Boo understands a trip.
+## 55. The main Boo understands a trip (Dec 11, 2026; approved by Anna)
+
+Step 3 of "smarter Boo". No new components and no new copy.
+
+Said to Boo anywhere (Today, the Boo button): "I'm away Dec 14 to 21. Dinner at 6pm, half a can. Bring Milo's carrier and two toys." Boo recognises a **trip**, closes its sheet and opens that pet's care sheet (Share → Pet sitter), where the same words are read straight away by "Tell Boo about the trip…" (§52): the review **"Care sheet for Milo"** with Dates away, Routine and Packing list. **Looks right** saves the ticked lines; **Not now** saves nothing and leaves the care sheet open. Back from the care sheet returns to where Boo was opened.
+
+- Which pet: named, or the only one; otherwise Boo asks [Milo] [Cleo] as for anything else. Several pets named: the care sheet opens for all of them and Boo fills in the first one's.
+- A trip is one thing: it is never split into several (§54). "Remind me to pack Rocky's bed on Friday" is a reminder, not a trip.
+- How: a `trip` kind in `server/boo/phrase.ts`; the Boo sheet navigates to `/share?set=sitter&pet=…` with the words in the navigation state, and `CareSheetBoo` reads them once (`start`). Checked by 5 new phrases in `evals/boo/phrases.mjs`.

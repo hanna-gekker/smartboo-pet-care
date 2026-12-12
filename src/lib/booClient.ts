@@ -175,7 +175,7 @@ export async function understandAll(text: string, ctx: Ctx): Promise<{ result: B
 
 function toResult(p: Phrase, text: string, ctx: Ctx): BooResult {
   const pet: Pet | undefined = p.petIds.length === 1 ? ctx.pets.find((x) => x.id === p.petIds[0]) : undefined
-  const needsPet = ['weight', 'record', 'symptom', 'meds', 'reminder', 'question'].includes(p.kind)
+  const needsPet = ['weight', 'record', 'symptom', 'meds', 'reminder', 'question', 'trip'].includes(p.kind)
   // "What's due this week?" is about every pet (or the ones named): no "which one?"
   if (p.kind === 'question' && p.question?.topics[0] === 'due' && p.petIds.length !== 1 && ctx.pets.length) {
     const asked = ctx.pets.filter((x) => p.petIds.includes(x.id))
@@ -183,7 +183,7 @@ function toResult(p: Phrase, text: string, ctx: Ctx): BooResult {
   }
   // Never guess a pet: anything about a pet that isn't clear goes back as "which one?" (a course of meds can be
   // for several pets at once; a note for two pets is picked with "Both" in the sheet)
-  if (p.kind === 'which-pet' || (needsPet && !pet && !(p.kind === 'meds' && p.petIds.length > 1))) {
+  if (p.kind === 'which-pet' || (needsPet && !pet && !((p.kind === 'meds' || p.kind === 'trip') && p.petIds.length > 1))) {
     if (!ctx.pets.length) return { kind: 'unclear', text }
     return { kind: 'which-pet', candidates: p.petIds.length ? p.petIds : ctx.pets.map((x) => x.id), text }
   }
@@ -227,6 +227,8 @@ function toResult(p: Phrase, text: string, ctx: Ctx): BooResult {
       const time = p.reminder.time && /^\d{2}:\d{2}$/.test(p.reminder.time) ? p.reminder.time : undefined
       return { kind: 'reminder', petId: pet!.id, title: p.reminder.title, date, time, repeat: p.reminder.repeat && p.reminder.repeat !== 'none' ? p.reminder.repeat : undefined }
     }
+    case 'trip':
+      return { kind: 'trip', petId: pet?.id ?? p.petIds[0], petIds: p.petIds, text }
     case 'question':
       return answer(p, pet!, ctx)
     case 'red-flag':

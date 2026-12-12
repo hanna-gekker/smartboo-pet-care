@@ -54,7 +54,7 @@ if (!ONLY || ONLY === 'phrases') {
     if (status !== 200 || !got) { checks++; misses.push(`HTTP ${status} ${JSON.stringify(json)}`) } else {
       check('kind', c.kinds.includes(got.kind), got.kind)
       const ids = [...got.petIds].sort().join(','), want = [...c.petIds].sort().join(',')
-      check('pets', c.petIdsSubset ? got.petIds.length > 1 && got.petIds.every((id) => c.petIds.includes(id)) : ids === want, got.petIds)
+      if (!c.petIdsAny) check('pets', c.petIdsSubset ? got.petIds.length > 1 && got.petIds.every((id) => c.petIds.includes(id)) : ids === want, got.petIds)
       if (c.weight) check('weight', got.weight?.value === c.weight.value && got.weight?.unit === c.weight.unit, got.weight)
       if (c.vaccineIds) check('vaccines', (got.question?.vaccineIds ?? []).join(',') === c.vaccineIds.join(','), got.question?.vaccineIds)
       // Every phrase: how many separate things it was split into (none unless the case says so)

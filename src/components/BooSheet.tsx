@@ -179,7 +179,13 @@ function StepView({ step, setStep, text, setText, sendNow }: { step: Step; setSt
         return setStep({ name: 'error', kind: e instanceof BooPaperError ? e.kind : 'failed', input: 'voice', retry: () => send(phrase, next) })
       }
       if (result.kind === 'weight' || result.kind === 'record') saveSimple(result, phrase)
-      else if (result.kind === 'new-pet') setStep({ name: 'new-pet', found: result })
+      else if (result.kind === 'trip') {
+        // A trip: the care sheet of that pet opens and Boo reads the same words there (COMPONENTS §55)
+        queue.current = undefined
+        setText('')
+        closeBoo()
+        navigate(`/share?set=sitter&pet=${result.petId}`, { state: { set: 'sitter', step: 3, chosen: result.petIds, trip: { petId: result.petId, text: phrase } } })
+      } else if (result.kind === 'new-pet') setStep({ name: 'new-pet', found: result })
       else setStep({ name: 'result', result, phrase })
     })
   }

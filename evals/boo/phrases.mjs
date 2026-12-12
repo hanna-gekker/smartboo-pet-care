@@ -89,4 +89,10 @@ export const PHRASES = [
   { text: 'Remind me to book Rocky’s grooming on Friday at 3pm and to call the vet on Monday', kinds: ['reminder'], petIds: ['rocky'], parts: 2, partsLike: [/grooming/i, /vet.*monday|monday.*vet/i] },
   { text: 'Rocky and Milo both got their flea drops today', note: 'one event for two pets: not split', kinds: ['record', 'meds'], petIds: ['rocky', 'milo'], parts: 0 },
   { text: 'Cleo needs ear drops twice a day for 10 days starting tomorrow', note: 'one course with its schedule: not split', kinds: ['meds'], petIds: ['cleo'], parts: 0 },
+  // A trip (Dec 11): the care sheet opens and reads the words; one thing, never split
+  { text: 'I’m away Dec 14 to 21. Dinner at 6pm, half a can. Bring Milo’s carrier and two toys.', kinds: ['trip'], petIds: ['milo'], parts: 0 },
+  { text: 'We’re on vacation next week, the sitter should walk Rocky twice a day and I’ll pack his bed', kinds: ['trip'], petIds: ['rocky'], parts: 0 },
+  { text: 'Going away for the weekend, Rocky and Milo are staying with my mom, bring their food', note: 'two pets', kinds: ['trip'], petIds: ['rocky', 'milo'], parts: 0 },
+  { text: 'I’m leaving on Friday for a week, the sitter needs to know about the feeding', note: 'four pets, none named: ask which', kinds: ['which-pet', 'trip'], petIds: [], petIdsAny: true, parts: 0 },
+  { text: 'Remind me to pack Rocky’s bed on Friday', note: 'a reminder, not a trip', kinds: ['reminder'], petIds: ['rocky'], parts: 0 },
 ]
