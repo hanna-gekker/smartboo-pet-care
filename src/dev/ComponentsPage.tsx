@@ -32,6 +32,8 @@ import { CarePetHeader } from '../components/CarePetHeader'
 import { ContactRow } from '../components/ContactRow'
 import { DatesAway } from '../components/DatesAway'
 import { RoutineCard } from '../components/RoutineCard'
+import { PackingItemForm } from '../components/PackingItemForm'
+import { PackingList } from '../components/PackingList'
 import { WeekdayPicker } from '../components/WeekdayPicker'
 import tankCut from '../stories/tank-cut.png?inline'
 import { PhotoStyleChoice } from '../components/PhotoStyleChoice'
@@ -409,6 +411,29 @@ function Board({ theme }: { theme: 'light' | 'dark' }) {
         </div>
       </Section>
 
+      <Section title="Packing list" note="§52: the list (packed · from the app · the owner's own) · pressed · focus · empty · the item form (new · from the app)">
+        <div className="flex w-full max-w-[358px] flex-col gap-24">
+          {([undefined, 'pressed', 'focus'] as const).map((st) => (
+            <PackingList
+              key={st ?? 'plain'}
+              kind="dog"
+              rows={[
+                { id: 'food', title: 'Food · 8 days', from: 'From routine', packed: true },
+                { id: 'papers', title: 'Vaccine papers', from: 'From papers', packed: false },
+                { id: 'leash', title: 'Leash and harness', packed: false },
+              ]}
+              ideas={['Bowls', 'Bed', 'Treats', 'Crate']}
+              onToggle={() => {}}
+              onOpen={() => {}}
+              onAdd={() => {}}
+              data-state={st}
+            />
+          ))}
+          <PackingList kind="cat" rows={[]} ideas={['Carrier', 'Litter box', 'Litter', 'Bowls', 'Bed']} onToggle={() => {}} onOpen={() => {}} onAdd={() => {}} />
+          <PackingItemForm title="" isNew onSave={() => {}} onDelete={() => {}} />
+          <PackingItemForm title="Food · 8 days" from="From routine" isNew={false} onSave={() => {}} onDelete={() => {}} />
+        </div>
+      </Section>
       <Section title="Care sheet 2.0" note="§50: Routine card (plain · photo · day strip · Meds now · pressed · focus) · Dates away off · on · Weekday picker · Contact row · Care pet header">
         <div className="flex w-full max-w-[358px] flex-col gap-12">
           <CarePetHeader pet={rocky} color="ocean" meta="Dog · Beagle · 7 yrs · 24.6 lb" />
