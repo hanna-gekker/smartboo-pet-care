@@ -174,6 +174,9 @@ export type Settings = {
   theme?: Theme
   /** An anonymous id made once, sent to Boo's server only for its daily limit. */
   deviceId?: string
+  /** The days away set on the care sheet (COMPONENTS §56): kept until the trip is over, then cleared together
+   *  with the packing lists' ticks. */
+  away?: { from: string; to: string }
 }
 
 export type AppData = {

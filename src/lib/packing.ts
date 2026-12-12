@@ -46,6 +46,19 @@ export function removePack(pet: Pet, row: PackRow): PackItem[] {
   return [...stored.filter((s) => s.key !== row.id), { id: row.id, key: row.id, title: row.title, off: true }]
 }
 
+/** A trip is over when its last day has passed: the dates go, and so do the ticks on every packing list (the
+ *  things stay, for the next trip). Returns what to change, or nothing while the trip is still on. */
+export function afterTrip(data: Pick<AppData, 'pets' | 'settings'>, now: string): { pets: Pet[]; settings: AppData['settings'] } | undefined {
+  const away = data.settings.away
+  if (!away || away.to >= now) return undefined
+  const { away: _, ...settings } = data.settings
+  return {
+    settings,
+    // A thing the app put in is stored only for its tick or for being deleted: without the tick, only a deleted one stays
+    pets: data.pets.map((p) => (p.packing ? { ...p, packing: p.packing.filter((i) => !i.key || i.off).map(({ packed: _p, ...i }) => i) } : p)),
+  }
+}
+
 /** Adds one of the owner's things, or renames it. */
 export function savePack(pet: Pet, id: string, title: string): PackItem[] {
   const stored = pet.packing ?? []

@@ -2,6 +2,7 @@
 
 import { create } from 'zustand'
 import { addDays, nowTime, today } from '../lib/dates'
+import { afterTrip } from '../lib/packing'
 import { pickPetColor } from '../lib/petColors'
 import { drawSamplePaper } from '../lib/samplePapers'
 import { syncReminders } from '../lib/reminders'
@@ -76,7 +77,9 @@ export const useApp = create<AppState>((set, get) => ({
     const saved = await loadData()
     // The first launch is empty and shows Welcome; "Try with sample pets" there (and "Load sample pets" in
     // Settings) fills the app with the sample household.
-    set({ ...(saved ?? emptyData()), loaded: true })
+    const data = saved ?? emptyData()
+    // A trip that is over: its dates and the packing lists' ticks are cleared (COMPONENTS §56)
+    set({ ...data, ...afterTrip(data, today()), loaded: true })
   },
 
   // Checking off a vaccine task means the owner says it was given today: the vaccine is filed as given today
