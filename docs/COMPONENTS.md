@@ -793,3 +793,7 @@ Closing a hole from the Dec 11 review: the records live only on the phone, a bac
 
 On a calm Today (nothing up next and no "I don't know Milo's shots yet" hint), in place of the Boo card: **"Everything lives on this phone. Save a backup file, just in case?"** with **Export backup** (Primary, share icon: makes the file and opens the share sheet, as in Settings) and **Not now** (Ghost: 30 days of quiet). Shown once there are at least five records and no backup was made in the last 30 days. Export backup, here or in Settings, sets `settings.lastBackupAt`; Not now sets `settings.backupHintHiddenUntil`. On failure: "Couldn't make the backup. Try again."
 
+## 59. PDFs print any letters (Dec 11, 2026)
+
+Closing a hole from the Dec 11 review. The PDFs (the care sheet, the shared records) use jsPDF's built-in Helvetica, which has Western European letters only ("Zoë", "Señor", "½", "€" were always fine); a name or a note in Cyrillic, Greek, Chinese, or with an emoji, came out as garbage. Embedding fonts for every script would add megabytes, so a line with such letters is drawn by the phone onto a small canvas and placed as a picture at the same spot, size, weight and colour (`lib/pdfText.ts`, `anyLetters(doc)`); plain lines stay real, selectable text. Cutting a long line with "…" and right-aligned text work for both.
+
