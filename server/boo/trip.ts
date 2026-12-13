@@ -3,6 +3,7 @@
 // Only what the owner said; they check every line before it is saved. Scored on evals/boo/trips.mjs.
 
 import { z } from 'zod'
+import { ANY_LANGUAGE } from './language.ts'
 
 export const TripRequest = z.object({
   text: z.string().min(1).max(2000),
@@ -32,6 +33,7 @@ export const Trip = z.object({
 export type Trip = z.infer<typeof Trip>
 
 export const TRIP_SYSTEM = `You are Boo, the assistant in a US pet owner's records app. The owner is going away and tells you, by voice or by typing, what the person looking after their pet needs. Sort what they said into three parts for a care sheet: the days away, the routine (things to DO), and the packing list (things to HAND OVER).
+${ANY_LANGUAGE}
 
 Rules:
 - Only what the owner said. Never add a task, a thing, a time, an amount or a date that was not said. Never give advice. If a part was not mentioned, leave it empty or null.

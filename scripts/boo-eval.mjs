@@ -77,6 +77,11 @@ if (!ONLY || ONLY === 'phrases') {
           got.meds,
         )
       if (c.reminder) check('reminder', (got.reminder?.date ?? null) === c.reminder.date && (got.reminder?.time ?? null) === c.reminder.time && (got.reminder?.repeat ?? 'none') === (c.reminder.repeat ?? 'none'), got.reminder)
+      // What Boo wrote, without the owner's own words it hands back (parts)
+      const wrote = JSON.stringify({ ...got, parts: undefined, said: undefined })
+      if (c.english) check('english', !/[\u0400-\u04FF\u3040-\u30FF\u4E00-\u9FFF]/.test(wrote), wrote)
+      if (c.like) check('wording', c.like.test(wrote), wrote)
+      if (c.likeNot) check('wording', !c.likeNot.test(wrote), wrote)
       if (c.newPet) check('new pet', got.newPet?.name === c.newPet.name && got.newPet?.species === c.newPet.species && got.newPet?.ageMonths === c.newPet.ageMonths, got.newPet)
     }
     ok += checks - misses.length; all += checks

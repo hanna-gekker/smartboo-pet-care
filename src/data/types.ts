@@ -180,6 +180,8 @@ export type Settings = {
   /** The day of the last Export backup (YYYY-MM-DD), and until when Boo's reminder about it is put off (§58). */
   lastBackupAt?: string
   backupHintHiddenUntil?: string
+  /** The language the owner talks to Boo in, as a locale ("ru-RU"; COMPONENTS §63). Missing = English (US). */
+  speechLanguage?: string
 }
 
 export type AppData = {

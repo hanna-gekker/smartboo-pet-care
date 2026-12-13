@@ -139,6 +139,7 @@ const settings = z.looseObject({
   away: opt(z.object({ from: day, to: day })),
   lastBackupAt: opt(day),
   backupHintHiddenUntil: opt(day),
+  speechLanguage: opt(z.string().max(20)),
 })
 
 const appData = z.looseObject({

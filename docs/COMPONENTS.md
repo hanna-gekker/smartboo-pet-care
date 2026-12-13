@@ -830,3 +830,15 @@ Boo keeps records and isn't a vet, so it files a symptom and never weighs it. Sp
 - **The short list of plain emergencies stays as it was** (seizure, not breathing, poison, hit by a car, heavy bleeding…): "That sounds worth a call to your vet today." It is not extended per species.
 - A record made before this change keeps its eating answer on its sheet.
 
+## 63. Talk in any language; dictation keeps what was said (Dec 12, 2026; asked by Anna, the label to be checked)
+
+Two things Anna hit on build 27, telling Boo about a trip by voice.
+
+- **Dictation lost what was said before a pause.** The iPhone's recogniser starts its text afresh after a pause (a finished sentence, then the next one from nothing), and the app showed only the latest piece. Now `lib/speech.ts` keeps every finished piece in front of the next one (`pieces`, `startsAfresh`), in the trip field and in Boo's Talk alike. A correction of a word is not taken for a fresh start.
+- **Boo heard English only.** The recogniser hears one language at a time and cannot tell which one is spoken, so the owner picks it: **Language pick**, a round 40 chip (44 tap area) with the language's short code ("EN", "RU") next to the mic in "Tell Boo about the trip" and next to Cancel in Boo's Talk. It is a native select under the chip (as in the Picker row): a tap opens the iPhone's own list, every language in its own name ("Español", "Русский"), the phone's languages first. One entry per language (Chinese keeps its regions). The choice is kept in Settings (`speechLanguage`; English until picked) and travels in a backup. Changing it while the mic is on starts listening again in the new language and keeps what was heard. With one language or none, the chip is not shown. VoiceOver label: "Language you talk in".
+- **Boo understands any language and writes in English.** One rule shared by the phrase, trip and care-notes prompts (`server/boo/language.ts`): understand the owner's language as English, write titles, details and things in US English, add nothing; names stay as they are, in Latin letters; a pet's name heard in another alphabet ("Роки") is the owner's pet with the closest name, never a new one. The same goes for typed text. The app's own texts and Boo's answers stay in English.
+- **States:** plain, pressed, focus (the outline follows the circle), disabled (while Boo reads).
+- **Where the voice goes:** when the phone has the chosen language on the device, the voice stays there; otherwise Apple's dictation service hears it, the way the keyboard's mic does. That was already so for English.
+- **Tests:** `evals/boo/phrases.mjs` and `evals/boo/trips.mjs` have Russian, Ukrainian and Spanish cases; `english` and `like` check that what comes back is in English.
+- Not done: finding the language by itself (it needs speech recognition on a server).
+

@@ -34,6 +34,7 @@ import { DatesAway } from '../components/DatesAway'
 import { RoutineCard } from '../components/RoutineCard'
 import { PackingItemForm } from '../components/PackingItemForm'
 import { PackingList } from '../components/PackingList'
+import { LanguagePick } from '../components/LanguagePick'
 import { TripAskField, TripAskForm } from '../components/TripAsk'
 import { TripReview } from '../components/TripReview'
 import { WeekdayPicker } from '../components/WeekdayPicker'
@@ -436,13 +437,21 @@ function Board({ theme }: { theme: 'light' | 'dark' }) {
           <PackingItemForm title="Food · 8 days" from="From routine" isNew={false} onSave={() => {}} onDelete={() => {}} />
         </div>
       </Section>
+      <Section title="Language pick" note="§63: the language you talk to Boo in, next to a mic (plain · pressed · focus · disabled)">
+        <div className="flex items-center gap-12">
+          <LanguagePick languages={[{ value: 'en-US', label: 'English', code: 'EN' }, { value: 'es-US', label: 'Español', code: 'ES' }, { value: 'ru-RU', label: 'Русский', code: 'RU' }]} value="en-US" onChange={() => {}} />
+          <LanguagePick languages={[{ value: 'en-US', label: 'English', code: 'EN' }, { value: 'es-US', label: 'Español', code: 'ES' }, { value: 'ru-RU', label: 'Русский', code: 'RU' }]} value="ru-RU" onChange={() => {}} data-state="pressed" />
+          <LanguagePick languages={[{ value: 'en-US', label: 'English', code: 'EN' }, { value: 'es-US', label: 'Español', code: 'ES' }, { value: 'ru-RU', label: 'Русский', code: 'RU' }]} value="es-US" onChange={() => {}} data-state="focus" />
+          <LanguagePick languages={[{ value: 'en-US', label: 'English', code: 'EN' }, { value: 'es-US', label: 'Español', code: 'ES' }, { value: 'ru-RU', label: 'Русский', code: 'RU' }]} value="en-US" onChange={() => {}} disabled />
+        </div>
+      </Section>
       <Section title="Tell Boo about the trip" note="§52: the field on the care sheet (plain · pressed · focus) · the form (empty · listening · reading) · the review">
         <div className="flex w-full max-w-[358px] flex-col gap-24">
           <TripAskField placeholder="Tell Boo about the trip…" onClick={() => {}} />
           <TripAskField placeholder="Tell Boo about the trip…" onClick={() => {}} data-state="pressed" />
           <TripAskField placeholder="Tell Boo about the trip…" onClick={() => {}} data-state="focus" />
           <TripAskForm label="Tell Boo about the trip" placeholder="We’re away Dec 14 to 21. Breakfast at 7:30, one cup of kibble. Bring his bed and leash." value="" onChange={() => {}} onSend={() => {}} onTalk={() => {}} />
-          <TripAskForm label="Tell Boo about the trip" placeholder="" value="We leave Dec 14" onChange={() => {}} onSend={() => {}} onTalk={() => {}} listening />
+          <TripAskForm label="Tell Boo about the trip" placeholder="" value="We leave Dec 14" onChange={() => {}} onSend={() => {}} onTalk={() => {}} listening languages={[{ value: 'en-US', label: 'English', code: 'EN' }, { value: 'es-US', label: 'Español', code: 'ES' }, { value: 'ru-RU', label: 'Русский', code: 'RU' }]} language="ru-RU" onLanguage={() => {}} />
           <TripAskForm label="Tell Boo about the trip" placeholder="" value="We leave Dec 14 and are back Dec 21." onChange={() => {}} onSend={() => {}} onTalk={() => {}} busy />
           <TripReview
             petName="Milo"

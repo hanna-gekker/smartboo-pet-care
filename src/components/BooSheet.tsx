@@ -12,6 +12,7 @@ import { openLibrary } from '../lib/library'
 import { answersLine, howOften, samplePaper, type BooResult, type PaperMed, type ParsedPaper } from '../lib/boo'
 import { readPaper, understand, understandAll } from '../lib/booClient'
 import { canListen, listen } from '../lib/speech'
+import { useSpeechLanguage } from '../lib/useSpeechLanguage'
 import { BOO_ERRORS, BooPaperError, type BooErrorCase } from '../lib/booErrors'
 import { askPermission, openAppSettings, spanLabel, syncReminders } from '../lib/reminders'
 import { addDays, ageShort, formatDay, nowTime, today } from '../lib/dates'
@@ -30,6 +31,7 @@ import { BooCharacter, type BooPose } from './BooCharacter'
 import { BooError } from './BooError'
 import { Button } from './Button'
 import { Card } from './Card'
+import { LanguagePick } from './LanguagePick'
 import { Icon } from './Icon'
 import { IconButton } from './IconButton'
 import { ListRow } from './ListRow'
@@ -1529,7 +1531,11 @@ function Talk({ onDone, onType, onNotHeard, onMicOff }: { onDone: (text: string)
   const [heard, setHeard] = useState('')
   const [supported, setSupported] = useState(canListen)
   const recRef = useRef<{ stop: () => void } | null>(null)
-  // Listening starts once; it reads the latest callbacks through a ref
+  const { language, languages, setLanguage } = useSpeechLanguage()
+  /** Heard before the language was changed: kept in front of what comes next. */
+  const before = useRef('')
+  const heardNow = useRef('')
+  // Listening starts once (and again in another language); it reads the latest callbacks through a ref
   const events = useRef({ onNotHeard, onMicOff })
   useEffect(() => {
     events.current = { onNotHeard, onMicOff }
@@ -1540,7 +1546,10 @@ function Talk({ onDone, onType, onNotHeard, onMicOff }: { onDone: (text: string)
     const names = useApp.getState().pets.map((p) => p.name)
     recRef.current = listen(
       {
-        onText: setHeard,
+        onText: (t) => {
+          heardNow.current = [before.current, t].filter(Boolean).join(' ')
+          setHeard(heardNow.current)
+        },
         onNothing: () => events.current.onNotHeard(),
         onDenied: () => events.current.onMicOff(),
         // In the iPhone app this is a passing failure (the audio didn't start): "I didn't catch that", try again.
@@ -1548,9 +1557,13 @@ function Talk({ onDone, onType, onNotHeard, onMicOff }: { onDone: (text: string)
         onUnavailable: () => (Capacitor.isNativePlatform() ? events.current.onNotHeard() : setSupported(false)),
       },
       names,
+      language,
     )
-    return () => recRef.current?.stop()
-  }, [])
+    return () => {
+      recRef.current?.stop()
+      before.current = heardNow.current
+    }
+  }, [language])
 
   return (
     <div className="flex flex-col items-center py-24 text-center">
@@ -1559,7 +1572,8 @@ function Talk({ onDone, onType, onNotHeard, onMicOff }: { onDone: (text: string)
         <>
           <p className="mt-16 font-display text-title font-medium">Listening…</p>
           <p className="mt-8 min-h-control-44 text-body text-text-secondary">{heard || 'Say something like “Rocky threw up this morning”'}</p>
-          <div className="mt-16 flex gap-8">
+          <div className="mt-16 flex items-center gap-8">
+            {languages.length > 1 && <LanguagePick languages={languages} value={language} onChange={setLanguage} />}
             <Button variant="ghost" onClick={() => onDone('')}>
               Cancel
             </Button>
