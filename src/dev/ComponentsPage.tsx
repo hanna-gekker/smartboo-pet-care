@@ -461,6 +461,7 @@ function Board({ theme }: { theme: 'light' | 'dark' }) {
               { title: 'Packing list', rows: [{ key: 't1', title: 'Carrier', keep: true }, { key: 't2', title: 'Two toys', keep: false }] },
             ]}
             onToggle={() => {}}
+            onEdit={() => {}}
             onAccept={() => {}}
             onCancel={() => {}}
           />

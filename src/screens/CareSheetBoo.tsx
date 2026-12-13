@@ -6,6 +6,8 @@ import { useEffect, useRef, useState } from 'react'
 import { BooCharacter } from '../components/BooCharacter'
 import { BottomSheet } from '../components/BottomSheet'
 import { Button } from '../components/Button'
+import { PackingItemForm } from '../components/PackingItemForm'
+import { RoutineItemForm } from '../components/RoutineItemForm'
 import { TripAskField, TripAskForm } from '../components/TripAsk'
 import { TripReview, type TripReviewGroup } from '../components/TripReview'
 import type { Pet, RoutineItem } from '../data/types'
@@ -18,6 +20,7 @@ import { addDays, daysBetween } from '../lib/dates'
 import { whenLabel } from '../lib/routine'
 import { canListen, listen } from '../lib/speech'
 import { useSpeechLanguage } from '../lib/useSpeechLanguage'
+import { DatesForm } from './DatesForm'
 
 const ASK = 'Tell Boo about the trip…'
 
@@ -33,6 +36,8 @@ export function CareSheetBoo({ pet, onStay, start, onStarted }: { pet: Pet; onSt
   const [busy, setBusy] = useState(false)
   const [found, setFound] = useState<Found>()
   const [off, setOff] = useState<string[]>([])
+  /** A line of the review opened to be changed: 'stay', or a routine item's or a thing's id. */
+  const [editing, setEditing] = useState<string>()
   /** Words handed over from Boo's own sheet (`start`): not read yet, being read, or dealt with. */
   const started = useRef<'reading' | 'done'>(undefined)
 
@@ -78,6 +83,7 @@ export function CareSheetBoo({ pet, onStay, start, onStarted }: { pet: Pet; onSt
   const close = () => {
     stop()
     setStep(undefined)
+    setEditing(undefined)
     setBusy(false)
     // The words from Boo's own sheet are dealt with: on to the next pet, if there is one
     if (started.current === 'reading') {
@@ -135,6 +141,14 @@ export function CareSheetBoo({ pet, onStay, start, onStarted }: { pet: Pet; onSt
     showToast(`Added to ${pet.name}’s care sheet`)
   }
 
+  // Changing a line of the review: nothing is saved until "Looks right"
+  const change = (next: Partial<Found>) => {
+    setFound((f) => f && { ...f, ...next })
+    setEditing(undefined)
+  }
+  const editItem = found?.routine.find((r) => r.id === editing)
+  const editThing = found?.things.find((t) => t.id === editing)
+
   const groups: TripReviewGroup[] = found
     ? [
         { title: 'Dates away', rows: found.stay ? [{ key: 'stay', title: stayLabel(found.stay.from, found.stay.to), keep: !off.includes('stay') }] : [] },
@@ -146,7 +160,7 @@ export function CareSheetBoo({ pet, onStay, start, onStarted }: { pet: Pet; onSt
   return (
     <>
       <TripAskField placeholder={ASK} onClick={() => setStep('ask')} />
-      <BottomSheet open={!!step} onClose={close} label={step === 'consent' ? 'AI consent' : step === 'review' ? `Care sheet for ${pet.name}` : 'Tell Boo about the trip'}>
+      <BottomSheet open={!!step} onClose={editing ? () => setEditing(undefined) : close} label={editing ? 'Change this line' : step === 'consent' ? 'AI consent' : step === 'review' ? `Care sheet for ${pet.name}` : 'Tell Boo about the trip'}>
         {step === 'consent' ? (
           // The same one-time question as in the Boo sheet (Figma 6j)
           <div className="flex flex-col gap-24 pb-24">
@@ -169,8 +183,26 @@ export function CareSheetBoo({ pet, onStay, start, onStarted }: { pet: Pet; onSt
               </Button>
             </div>
           </div>
+        ) : step === 'review' && found && editing === 'stay' ? (
+          <DatesForm stay={found.stay} onSave={(stay) => change({ stay })} />
+        ) : step === 'review' && found && editItem ? (
+          <RoutineItemForm
+            key={editItem.id}
+            item={editItem}
+            isNew={false}
+            onSave={(item) => change({ routine: found.routine.map((r) => (r.id === item.id ? item : r)) })}
+            onDelete={() => change({ routine: found.routine.filter((r) => r.id !== editItem.id) })}
+          />
+        ) : step === 'review' && found && editThing ? (
+          <PackingItemForm
+            key={editThing.id}
+            title={editThing.title}
+            isNew={false}
+            onSave={(title) => change({ things: found.things.map((t) => (t.id === editThing.id ? { ...t, title } : t)) })}
+            onDelete={() => change({ things: found.things.filter((t) => t.id !== editThing.id) })}
+          />
         ) : step === 'review' && found ? (
-          <TripReview petName={pet.name} groups={groups} onToggle={(key) => setOff((o) => (o.includes(key) ? o.filter((k) => k !== key) : [...o, key]))} onAccept={accept} onCancel={close} />
+          <TripReview petName={pet.name} groups={groups} onToggle={(key) => setOff((o) => (o.includes(key) ? o.filter((k) => k !== key) : [...o, key]))} onEdit={setEditing} onAccept={accept} onCancel={close} />
         ) : (
           step && (
             <TripAskForm

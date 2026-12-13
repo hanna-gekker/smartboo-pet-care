@@ -30,5 +30,6 @@ export default meta
 type Story = StoryObj<typeof meta>
 
 export const All: Story = {}
+export const CanEdit: Story = { args: { onEdit: fn() } }
 export const OnlyThings: Story = { args: { groups: [groups[2]] } }
 export const NothingTicked: Story = { args: { groups: [{ title: 'Packing list', rows: [{ key: 't1', title: 'Carrier', keep: false }] }] } }
