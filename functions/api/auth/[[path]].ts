@@ -48,7 +48,9 @@ export const onRequest: PagesFunction<AuthEnv> = async ({ request, env, params }
 
   const path = [params.path].flat().join('/')
   const route = `${request.method} ${path}`
-  const caller: Caller = { ip: request.headers.get('cf-connecting-ip') ?? undefined, userAgent: request.headers.get('User-Agent') ?? undefined }
+  // With the stand-in for WorkOS (scripts/auth-check.mjs, local only) the script says who is calling, to try the limit
+  const ip = (env.WORKOS_API_URL && request.headers.get('X-Check-Caller')) || request.headers.get('cf-connecting-ip') || undefined
+  const caller: Caller = { ip, userAgent: request.headers.get('User-Agent') ?? undefined }
   const body = async <T extends z.ZodType>(shape: T): Promise<z.infer<T> | null> => {
     const parsed = shape.safeParse(await request.json().catch(() => null))
     return parsed.success ? parsed.data : null

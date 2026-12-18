@@ -52,8 +52,10 @@ async function call(env: Ready, path: string, init: { method?: string; body?: un
 
 /** A refused request, in the app's words. `refused` is what a plain "no" means here (a wrong code, an ended session). */
 function problemOf(res: Response, refused: Problem): AuthError {
+  // For us, in the server log: which call, and how WorkOS answered. Never the body: it can name a person.
+  console.warn('workos', new URL(res.url || 'https://api.workos.com').pathname.replace(/\/users\/.+/, '/users/…'), res.status)
   if (res.status === 429) return new AuthError('limit', 429)
-  if (res.status >= 500) return new AuthError('server', 502)
+  if (res.status >= 500 || refused === 'server') return new AuthError('server', 502)
   return new AuthError(refused, 401)
 }
 

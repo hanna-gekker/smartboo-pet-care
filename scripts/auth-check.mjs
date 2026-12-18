@@ -46,6 +46,7 @@ const standIn = http.createServer(async (req, res) => {
     if (!keyed) return send(401, { message: 'Unauthorized' })
     if (body.email === 'slow@example.com') return send(429, { message: 'Rate limit exceeded' })
     if (body.email === 'down@example.com') return send(500, { message: 'Oops' })
+    if (body.email === 'off@example.com') return send(400, { error: 'authentication_method_not_allowed' })
     const code = String(100000 + ((n++ * 7919) % 900000))
     codes.set(body.email, code)
     return send(201, { object: 'magic_auth', id: `magic_auth_${n}`, email: body.email, code })
@@ -88,10 +89,12 @@ const standIn = http.createServer(async (req, res) => {
 await new Promise((r) => standIn.listen(PORT, r))
 
 // ---- The checks ----
-const call = async (path, { method = 'POST', body, origin = APP, token } = {}) => {
+// Each run is a caller of its own, so the limit on code requests starts from zero
+const RUN = `check-${Date.now()}`
+const call = async (path, { method = 'POST', body, origin = APP, token, caller = RUN } = {}) => {
   const res = await fetch(`${BASE}${path}`, {
     method,
-    headers: { ...(origin && { Origin: origin }), ...(body && { 'Content-Type': 'application/json' }), ...(token && { Authorization: `Bearer ${token}` }) },
+    headers: { 'X-Check-Caller': caller, ...(origin && { Origin: origin }), ...(body && { 'Content-Type': 'application/json' }), ...(token && { Authorization: `Bearer ${token}` }) },
     body: body && JSON.stringify(body),
   })
   return { status: res.status, headers: res.headers, text: await res.clone().text(), json: await res.json().catch(() => null) }
@@ -120,6 +123,9 @@ try {
   check('WorkOS saying "too many" reaches the app as a limit', slow.status === 429 && slow.json?.error === 'limit', slow.json)
   const down = await call('/code', { body: { email: 'down@example.com' } })
   check('WorkOS being down is a server problem, not a crash', down.status === 502 && down.json?.error === 'server', down.json)
+
+  const off = await call('/code', { body: { email: 'off@example.com' } })
+  check('WorkOS refusing to make a code (sign-in by code switched off) is a server problem', off.status === 502 && off.json?.error === 'server', off.json)
 
   const shape = await call('/sign-in', { body: { email: EMAIL, code: '12ab' } })
   check('a code that is not 6 digits is refused here', shape.status === 400, shape.status)
@@ -171,6 +177,13 @@ try {
   check('the account can be deleted', del.status === 200 && !users.has(EMAIL), del.json)
   const afterDel = await call('/refresh', { body: { refreshToken: second.json?.refreshToken } })
   check('after deleting, its session is dead', afterDel.status === 401, afterDel.status)
+
+  // Our own limit: 5 code requests per caller in 10 minutes
+  const flood = []
+  for (let i = 0; i < 6; i++) flood.push((await call('/code', { body: { email: `flood-${i}@example.com` }, caller: `${RUN}-flood` })).status)
+  check('the sixth code request from one caller in 10 minutes is refused', flood.join() === '200,200,200,200,200,429', flood)
+  const reached = seen.filter((r) => r.url === '/user_management/magic_auth' && /^flood-/.test(r.body.email)).length
+  check('and it never reaches WorkOS', reached === 5, reached)
 
   const unknown = await call('/nope', { body: {} })
   check('an unknown path is refused', unknown.status === 404, unknown.status)
