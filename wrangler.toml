@@ -10,3 +10,10 @@ compatibility_flags = ["nodejs_compat"]
 [[kv_namespaces]]
 binding = "BOO_LIMITS"
 id = "61a9f3760de348289d8a59ebadd31751"
+
+# Accounts (functions/api/auth): the email address, sessions and sign-in codes. Tables: migrations/.
+[[d1_databases]]
+binding = "DB"
+database_name = "smartboo"
+database_id = "1e1d08b5-6ab0-49d4-ac58-431762c6dbd8"
+migrations_dir = "migrations"

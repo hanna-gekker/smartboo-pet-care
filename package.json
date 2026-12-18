@@ -15,7 +15,9 @@
     "storybook": "storybook dev -p 6006",
     "build-storybook": "storybook build",
     "assets": "node scripts/make-splash.cjs && capacitor-assets generate --ios",
-    "functions": "npm run build && wrangler pages dev --port 8788"
+    "functions": "npm run build && wrangler pages dev --port 8788",
+    "functions:auth": "npm run build && wrangler pages dev --port 8788 -b AUTH_DEV=1 -b BETTER_AUTH_SECRET=$(openssl rand -hex 32)",
+    "db:local": "wrangler d1 migrations apply smartboo --local"
   },
   "dependencies": {
     "@anthropic-ai/sdk": "^1.14.0",
@@ -27,6 +29,7 @@
     "@capacitor/splash-screen": "^8.0.2",
     "@capacitor/status-bar": "^8.0.4",
     "@capgo/capacitor-speech-recognition": "^8.6.0",
+    "better-auth": "^1.7.30",
     "jspdf": "^4.2.1",
     "react": "^19.3.1",
     "react-dom": "^19.3.1",

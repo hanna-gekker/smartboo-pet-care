@@ -173,7 +173,7 @@ There is no account or server copy yet, so this file is the only way to keep the
 ## Not now
 
 - Household sharing, "who did it", double-dose protection — not built yet.
-- Backend, accounts and sign-in — later, together with a backup on a server and in-app account deletion (a backup to a file is in Settings now).
+- Accounts — being built (decided Dec 17): optional sign-in with Apple or a code by email, a copy of the records on the server, and account deletion in the app. Until it ships, a backup to a file is in Settings.
 - Expiring share links for boarding (need a backend) — PDF only for now.
 - Terrarium and aquarium logs as a separate "habitat", water parameters.
 - Spoken replies from Boo.
@@ -208,7 +208,7 @@ Notifications use the standard iOS prompt (no text of ours).
 
 ## Data
 
-- **Everything lives on the phone**, with no account and no sign-in. Storage goes through a single module so that we can later move to a server (Supabase) by rewriting only that module.
+- **Everything lives on the phone**, with no account and no sign-in. Storage goes through a single module, so a copy on a server can be added behind it. Accounts are being built (see Not now): optional, on Cloudflare; the server keeps the email address and, once the copy ships, the records of people who sign in.
 - **What we store:** pets (profile), records (type, data, time, source phrase or source document), tasks and reminders (repeat counted from the actual completion date), documents (original photo/PDF), vaccines, medications and courses, weight.
 - **Only Boo needs a server:** one server function (Cloudflare Pages Functions) parses documents and phrases with Claude (Anthropic API). The AI key never lives in the app. Per-device rate limit and a spending cap. Documents and phrases are not kept on the server after parsing.
 - No audio is stored — text only.
