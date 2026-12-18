@@ -11,6 +11,7 @@ import { PickerRow } from '../components/PickerRow'
 import { SegmentedControl } from '../components/SegmentedControl'
 import { SectionTitle, StackScreen } from '../components/ui'
 import type { AppData, Theme, Vet } from '../data/types'
+import { useAccount } from '../data/useAccount'
 import { useApp } from '../data/useApp'
 import { useUi } from '../data/useUi'
 import { makeBackup, readBackup, restoreBackup, type Backup } from '../lib/backup'
@@ -50,6 +51,7 @@ export function Settings() {
   const fromPets = [...new Map(pets.filter((p) => p.vet?.name).map((p) => [p.vet!.name, p.vet!])).values()]
   const vets: Vet[] = [...fromPets, ...(settings.vets ?? []).filter((v) => !fromPets.some((x) => x.name === v.name))]
   const owner = settings.owner
+  const account = useAccount((s) => s.user)
 
   // Backup: export everything to one file; restore reads a file, then asks before replacing what is here
   const fileInput = useRef<HTMLInputElement>(null)
@@ -103,6 +105,15 @@ export function Settings() {
           trailing="chevron"
           onClick={() => navigate('/settings/profile')}
         />
+      </Card>
+
+      <SectionTitle>Account</SectionTitle>
+      <Card variant="list" className="overflow-hidden">
+        {account ? (
+          <ListRow icon="user" iconTone="accent" label="Signed in as" title={<span className="break-words">{account.email}</span>} wrap trailing="chevron" onClick={() => navigate('/settings/account')} />
+        ) : (
+          <ListRow icon="shield-alert" iconTone="soft" title="Sign in" subtitle="Keep your records if you lose this phone" trailing="chevron" onClick={() => navigate('/settings/sign-in')} />
+        )}
       </Card>
 
       <SectionTitle>Vets</SectionTitle>

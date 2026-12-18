@@ -4,7 +4,7 @@
 // Where: one JSON file, smartboo/data.json, in the app's own Data directory (@capacitor/filesystem).
 // iOS may clear a web view's localStorage when space is low; the app's own files are kept.
 // In the browser (web version, Storybook) the same plugin keeps the file in IndexedDB.
-// After the demo: rewrite only this module for Supabase.
+// A copy on a server for people who sign in (docs/ARCHITECTURE.md, Accounts) is added behind this module.
 
 import { Directory, Encoding, Filesystem } from '@capacitor/filesystem'
 import { parseUsd } from '../lib/money'
@@ -48,6 +48,34 @@ export async function clearData(): Promise<void> {
     await Filesystem.rmdir({ path: PAPERS, directory: Directory.Data, recursive: true })
   } catch {
     // No papers kept.
+  }
+}
+
+// The account session (docs/ARCHITECTURE.md, Accounts): who is signed in and the tokens that prove it.
+// A file of its own, smartboo/session.json: it never goes into a backup, and "Start fresh" doesn't touch it.
+// It stays inside the app's own folder, which iOS keeps from other apps.
+const SESSION = { path: 'smartboo/session.json', directory: Directory.Data }
+export type StoredSession = { token: string; refreshToken: string; user: { id: string; email: string } }
+
+export async function loadSession(): Promise<StoredSession | null> {
+  try {
+    const { data } = await Filesystem.readFile({ ...SESSION, encoding: Encoding.UTF8 })
+    const s = JSON.parse(data as string) as Partial<StoredSession>
+    return s.token && s.refreshToken && s.user?.id && s.user.email ? (s as StoredSession) : null
+  } catch {
+    return null
+  }
+}
+
+export async function saveSession(session: StoredSession): Promise<void> {
+  await Filesystem.writeFile({ ...SESSION, data: JSON.stringify(session), encoding: Encoding.UTF8, recursive: true })
+}
+
+export async function clearSession(): Promise<void> {
+  try {
+    await Filesystem.deleteFile(SESSION)
+  } catch {
+    // Not signed in.
   }
 }
 

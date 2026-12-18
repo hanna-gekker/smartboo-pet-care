@@ -95,7 +95,7 @@ Real vet documents used to test Boo live in a local `boo-tests/` folder that is 
 - **App state:** a small store (Zustand) on top of `data/store`, so screens update instantly when Boo saves something.
 - **Reminders** are scheduled as local notifications from tasks; whenever a task changes, its notifications are rescheduled. Repeats are counted from the actual completion date.
 
-**Accounts** (decided Dec 17, moved to WorkOS on Dec 18; the server is built, the app's screens and the copy of the records come next):
+**Accounts** (decided Dec 17, moved to WorkOS on Dec 18; sign-in by a code works in the app, the copy of the records and Sign in with Apple come next):
 
 - **Optional.** The app works without an account, as before. Signing in is what lets a copy of the records be kept, so they come back on a new phone. Household sharing builds on it later.
 - **Who does what:** WorkOS (AuthKit) keeps the people and their sessions and emails the sign-in code; it is free up to a million people a month. Everything else stays on Cloudflare: the Pages Function `functions/api/auth` (all WorkOS calls are in `server/auth/workos.ts`), the D1 database `smartboo` (binding `DB`, for the records later) and R2 for files later. A first try with the Better Auth library on D1 (Dec 17) was dropped before any use.
@@ -105,6 +105,7 @@ Real vet documents used to test Boo live in a local `boo-tests/` folder that is 
 - **Sessions:** WorkOS answers with a short-lived access token (a signed JWT) and a refresh token. The app keeps both and sends the access token as a Bearer header; the function checks its signature against WorkOS's public keys, its expiry and that it was made for our app. Signing out ends the session at WorkOS; a token already issued still works until it expires.
 - **Limits:** 5 code requests per caller in 10 minutes (ours), plus WorkOS's own (3 codes a minute per email, 10 tries a minute).
 - **Secrets:** `WORKOS_API_KEY` and `WORKOS_CLIENT_ID` are Cloudflare secrets (locally in `.dev.vars`). Without them the function answers `not-configured`. Only the app, the web version and its previews may call it.
+- **In the app:** `src/lib/account.ts` calls the function, `src/data/useAccount.ts` holds who is signed in, and the session (both tokens, the id and the email) is kept by `src/data/store` in a file of its own, `smartboo/session.json`: it never goes into a backup. The screens are Settings → Account (`screens/settings/SignIn.tsx`, `Account.tsx`). Moving the tokens to the iPhone Keychain is a later step (it needs a native plugin).
 - **Account deletion** is built into the server (Apple asks for it in the app): it deletes the person at WorkOS.
 - **Checks:** `node scripts/auth-check.mjs` runs the whole path against a local server (`npm run functions:auth`) and a stand-in for WorkOS that the script starts itself. WorkOS itself (that the email arrives) is tried by hand with real keys.
 

@@ -5,6 +5,7 @@ import { BooSheet } from './components/BooSheet'
 import { Intro } from './components/Intro'
 import { TabBar, type Tab } from './components/TabBar'
 import { Toast } from './components/Toast'
+import { useAccount } from './data/useAccount'
 import { useApp } from './data/useApp'
 import { useUi } from './data/useUi'
 import { onReminderTap } from './lib/reminders'
@@ -19,7 +20,9 @@ import { PetList } from './screens/PetList'
 import { Schedule } from './screens/Schedule'
 import { Settings } from './screens/Settings'
 import { AddVet } from './screens/settings/AddVet'
+import { Account } from './screens/settings/Account'
 import { AiConsent } from './screens/settings/AiConsent'
+import { SignIn } from './screens/settings/SignIn'
 import { Privacy } from './screens/settings/Privacy'
 import { Profile } from './screens/settings/Profile'
 import { Share } from './screens/Share'
@@ -31,7 +34,7 @@ import { Welcome } from './screens/Welcome'
 const GOOD_NEWS = /^Saved|added to|— done$|reminders? set$/
 
 /** Screens without the tab bar: first launch and focused flows. */
-const NO_TAB_BAR = ['/welcome', '/pets/new', '/share', '/settings/profile', '/settings/vet']
+const NO_TAB_BAR = ['/welcome', '/pets/new', '/share', '/settings/profile', '/settings/vet', '/settings/sign-in', '/settings/account']
 
 /** The tab that is open for a path, if any (Settings has none). */
 function tabFor(pathname: string): Tab | undefined {
@@ -111,6 +114,8 @@ const router = createBrowserRouter([
       { path: '/settings/vet', element: <AddVet /> },
       { path: '/settings/privacy', element: <Privacy /> },
       { path: '/settings/ai', element: <AiConsent /> },
+      { path: '/settings/sign-in', element: <SignIn /> },
+      { path: '/settings/account', element: <Account /> },
       { path: '*', element: <Navigate to="/" replace /> },
     ],
   },
@@ -123,6 +128,8 @@ export default function App() {
 
   useEffect(() => {
     void init()
+    // Who is signed in, if anyone (an account is optional)
+    void useAccount.getState().init()
   }, [init])
 
   // Settings → Appearance
