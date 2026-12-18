@@ -162,6 +162,16 @@ Tab bar: a floating capsule with **Today · Papers · Pets**, and **Boo** to the
    - After Boo reads an **Invoice** for a pet that has insurance: "Remind you to file a claim with Trupanion?" — Yes sets a reminder "File a claim · Invoice $148.00" a week from now; Not now sets none.
    3. PDF preview → the iOS share sheet. The papers themselves go with it (decided Nov 30): Boarding & groomer gets the papers the current vaccines came from (the proof they ask for), New vet gets every kept paper, Emergency none. A paper kept as a photo becomes a page of the PDF under its title; one kept as a PDF is sent along as its own file. The preview lists them under **Vet papers**. Only papers read since the app started keeping originals have a file.
 
+### Settings · Account (Dec 18)
+
+An account is optional: SmartBoo works without one. In Settings, under the profile, **Account**:
+
+- Signed out: a row **"Sign in"** / "Keep your records if you lose this phone" → **Sign in**: Boo, "Sign in, and I’ll keep a copy of your records safe."; **Email**; **"Email me a code"**; a note "SmartBoo works without an account too." No password.
+- **Check your email**: "We sent a 6-digit code to {email}." · **Code** · **Continue** · "Send a new code" ("New code sent"). After the code: "Signed in", and the Account screen opens.
+- Signed in: the row shows "Signed in as" {email} → **Account**: **Sign out** ("Signed out"; "Signing out keeps your records on this phone.") and **Delete account**, asked once more in a sheet: "This deletes your account. Your records stay on this phone. This can’t be undone." [Delete account] [Cancel] → "Account deleted".
+- When something goes wrong (under the field): "That doesn’t look like an email address." · "That code didn’t work. Check it, or send a new one." · "Too many tries. Wait a few minutes, then try again." · "You’re offline. Try again when you’re back online." · "Something went wrong on my side. Try again in a minute?" · "Please sign in again."
+- Not built yet: the copy of the records itself (signing in keeps nothing yet, so this is not for a public build before it ships), "Welcome back" on a new phone, and Sign in with Apple.
+
 ### Settings · Backup (Nov 30)
 
 There is no account or server copy yet, so this file is the only way to keep the records when the phone is lost.
