@@ -91,9 +91,23 @@ Real vet documents used to test Boo live in a local `boo-tests/` folder that is 
 - **Where:** the app's own files via `@capacitor/filesystem` (Data directory): one JSON file with pets, records, vaccines, meds, tasks and reminders, plus original photos and PDFs as separate files.
 - **Why files and not browser storage:** inside a Capacitor app, iOS may clear the web view's localStorage/IndexedDB when the device is low on space. The app's own files are not cleared. In the browser (web version, Storybook), the same Filesystem plugin falls back to IndexedDB, so the code is the same.
 - **Why not SQLite:** a few hundred records per household don't need a database; a JSON file is simpler to read, debug and migrate.
-- **One module:** every read and write goes through `src/data/store`. After the demo, only this module is rewritten to use Supabase (backup, sign-in, household sharing).
+- **One module:** every read and write goes through `src/data/store`. A copy of the records on a server (for people who sign in) is added behind this module; the screens don't change.
 - **App state:** a small store (Zustand) on top of `data/store`, so screens update instantly when Boo saves something.
 - **Reminders** are scheduled as local notifications from tasks; whenever a task changes, its notifications are rescheduled. Repeats are counted from the actual completion date.
+
+**Accounts** (decided Dec 17; the server is built, the app's screens and the copy of the records come next):
+
+- **Optional.** The app works without an account, as before. Signing in is what lets a copy of the records be kept, so they come back on a new phone. Household sharing builds on it later.
+- **Everything stays on Cloudflare** (not Supabase, as planned earlier): one place, and a free start. Sign-in is the open-source library Better Auth in a Pages Function, `functions/api/auth` (rules in `server/auth/auth.ts`), on the D1 database `smartboo` (binding `DB`, tables in `migrations/`).
+- **Two ways in, no passwords:** a 6-digit code sent to the email (works for 5 minutes, 3 tries), and Sign in with Apple (next; in the app it must open Apple's own sheet, not a browser).
+- **What the server keeps:** the email address, sessions, and codes until they expire. Nothing else about the person.
+- **Sessions:** the iPhone app is another origin (`capacitor://localhost`), where a cookie would be a third-party one, so the app keeps the session token and sends it as a Bearer header. Only the app, the web version and its previews may call the function.
+- **Limits:** requests are counted per address in the database: 3 codes and 6 tries a minute.
+- **Secrets:** `BETTER_AUTH_SECRET` is a Cloudflare secret (it signs sessions). Without it the function answers "Accounts are not set up yet".
+- **Emails** go out through Cloudflare Email Service from `hello@smartboo.app`. Sending to any address needs the Workers Paid plan ($5 a month); on the free plan only our own verified addresses get them. Not switched on yet.
+- **Account deletion** is built into the server (Apple asks for it in the app).
+- **Backups:** D1 keeps its own history (Time Travel): 7 days on the free plan, 30 on the paid one.
+- **Checks:** `node scripts/auth-check.mjs` runs the whole path against a local server (`npm run db:local` once, then `npm run functions:auth`, which prints codes to the log instead of emailing them).
 
 **Boo's server function** (`functions/api/boo`, Cloudflare Pages Functions):
 
