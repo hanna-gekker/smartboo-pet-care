@@ -208,7 +208,7 @@ Notifications use the standard iOS prompt (no text of ours).
 
 ## Data
 
-- **Everything lives on the phone**, with no account and no sign-in. Storage goes through a single module, so a copy on a server can be added behind it. Accounts are being built (see Not now): optional, on Cloudflare; the server keeps the email address and, once the copy ships, the records of people who sign in.
+- **Everything lives on the phone**, with no account and no sign-in. Storage goes through a single module, so a copy on a server can be added behind it. Accounts are being built (see Not now): optional; WorkOS keeps the email address and the sessions, and our server on Cloudflare will keep the records of people who sign in, once the copy ships.
 - **What we store:** pets (profile), records (type, data, time, source phrase or source document), tasks and reminders (repeat counted from the actual completion date), documents (original photo/PDF), vaccines, medications and courses, weight.
 - **Only Boo needs a server:** one server function (Cloudflare Pages Functions) parses documents and phrases with Claude (Anthropic API). The AI key never lives in the app. Per-device rate limit and a spending cap. Documents and phrases are not kept on the server after parsing.
 - No audio is stored — text only.

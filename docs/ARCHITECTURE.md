@@ -95,19 +95,18 @@ Real vet documents used to test Boo live in a local `boo-tests/` folder that is 
 - **App state:** a small store (Zustand) on top of `data/store`, so screens update instantly when Boo saves something.
 - **Reminders** are scheduled as local notifications from tasks; whenever a task changes, its notifications are rescheduled. Repeats are counted from the actual completion date.
 
-**Accounts** (decided Dec 17; the server is built, the app's screens and the copy of the records come next):
+**Accounts** (decided Dec 17, moved to WorkOS on Dec 18; the server is built, the app's screens and the copy of the records come next):
 
 - **Optional.** The app works without an account, as before. Signing in is what lets a copy of the records be kept, so they come back on a new phone. Household sharing builds on it later.
-- **Everything stays on Cloudflare** (not Supabase, as planned earlier): one place, and a free start. Sign-in is the open-source library Better Auth in a Pages Function, `functions/api/auth` (rules in `server/auth/auth.ts`), on the D1 database `smartboo` (binding `DB`, tables in `migrations/`).
-- **Two ways in, no passwords:** a 6-digit code sent to the email (works for 5 minutes, 3 tries), and Sign in with Apple (next; in the app it must open Apple's own sheet, not a browser).
-- **What the server keeps:** the email address, sessions, and codes until they expire. Nothing else about the person.
-- **Sessions:** the iPhone app is another origin (`capacitor://localhost`), where a cookie would be a third-party one, so the app keeps the session token and sends it as a Bearer header. Only the app, the web version and its previews may call the function.
-- **Limits:** requests are counted per address in the database: 3 codes and 6 tries a minute.
-- **Secrets:** `BETTER_AUTH_SECRET` is a Cloudflare secret (it signs sessions). Without it the function answers "Accounts are not set up yet".
-- **Emails** go out through Cloudflare Email Service from `hello@smartboo.app`. Sending to any address needs the Workers Paid plan ($5 a month); on the free plan only our own verified addresses get them. Not switched on yet.
-- **Account deletion** is built into the server (Apple asks for it in the app).
-- **Backups:** D1 keeps its own history (Time Travel): 7 days on the free plan, 30 on the paid one.
-- **Checks:** `node scripts/auth-check.mjs` runs the whole path against a local server (`npm run db:local` once, then `npm run functions:auth`, which prints codes to the log instead of emailing them).
+- **Who does what:** WorkOS (AuthKit) keeps the people and their sessions and emails the sign-in code; it is free up to a million people a month. Everything else stays on Cloudflare: the Pages Function `functions/api/auth` (all WorkOS calls are in `server/auth/workos.ts`), the D1 database `smartboo` (binding `DB`, for the records later) and R2 for files later. A first try with the Better Auth library on D1 (Dec 17) was dropped before any use.
+- **Two ways in, no passwords:** a 6-digit code sent to the email (WorkOS Magic Auth, works for 10 minutes), and Sign in with Apple (next; through WorkOS it opens a system web sheet).
+- **Our own screens:** the app asks for the email and the code itself and sends them to our function, which talks to WorkOS with the API key. WorkOS has no SDK for Capacitor; its iOS SDK is for Swift apps.
+- **What is kept where:** WorkOS has the email address and the sessions. Our side keeps nothing about people, only a counter of code requests per caller (KV, 20 minutes).
+- **Sessions:** WorkOS answers with a short-lived access token (a signed JWT) and a refresh token. The app keeps both and sends the access token as a Bearer header; the function checks its signature against WorkOS's public keys, its expiry and that it was made for our app. Signing out ends the session at WorkOS; a token already issued still works until it expires.
+- **Limits:** 5 code requests per caller in 10 minutes (ours), plus WorkOS's own (3 codes a minute per email, 10 tries a minute).
+- **Secrets:** `WORKOS_API_KEY` and `WORKOS_CLIENT_ID` are Cloudflare secrets (locally in `.dev.vars`). Without them the function answers `not-configured`. Only the app, the web version and its previews may call it.
+- **Account deletion** is built into the server (Apple asks for it in the app): it deletes the person at WorkOS.
+- **Checks:** `node scripts/auth-check.mjs` runs the whole path against a local server (`npm run functions:auth`) and a stand-in for WorkOS that the script starts itself. WorkOS itself (that the email arrives) is tried by hand with real keys.
 
 **Boo's server function** (`functions/api/boo`, Cloudflare Pages Functions):
 
